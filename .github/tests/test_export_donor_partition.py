@@ -1,0 +1,65 @@
+"""Protect Android staging against unsupported permission changes on symlinks."""
+import errno
+import importlib.util
+import os
+from pathlib import Path
+import stat
+import struct
+import tempfile
+import unittest
+from unittest.mock import patch
+
+
+EXTRACTOR = Path(__file__).resolve().parents[2] / "prebuilts/samsung/m2sxxx/export_partition.py"
+SPEC = importlib.util.spec_from_file_location("export_partition", EXTRACTOR)
+EXPORT = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(EXPORT)
+
+
+class ExportTest(unittest.TestCase):
+    def test_scoped_copy_and_original_android_metadata(self):
+        with tempfile.TemporaryDirectory() as temp:
+            top = Path(temp)
+            mount, output = top / "mount", top / "out"
+            folder = mount / "bin"
+            folder.mkdir(parents=True)
+            output.mkdir()
+            binary = folder / "toybox"
+            binary.write_bytes(b"fixture")
+            binary.chmod(0o555)
+            (folder / "install").symlink_to("/system/bin/toybox")
+            os.link(binary, folder / "toybox-hardlink")
+            (mount / "lost+found").mkdir()
+
+            def xattr(path, name, *, follow_symlinks):
+                self.assertFalse(follow_symlinks)
+                if name == "security.selinux":
+                    return b"u:object_r:system_file:s0\0"
+                self.assertEqual("security.capability", name)
+                if path == binary:
+                    return struct.pack("<5I", 0x02000001, 1024, 0, 0, 0)
+                raise OSError(errno.ENODATA, "no capability")
+
+            unsupported = OSError(errno.EOPNOTSUPP, "no chmod support")
+            with patch.object(EXPORT.os.path, "ismount", return_value=True), \
+                 patch.object(EXPORT.os, "getxattr", side_effect=xattr), \
+                 patch.object(EXPORT.os, "chmod", side_effect=unsupported), \
+                 patch.object(EXPORT.subprocess, "run", side_effect=AssertionError("no rsync")):
+                EXPORT.export_partition(mount, "system", output, content_only=True)
+
+            stage = output / "system"
+            files = stage / "bin"
+            self.assertEqual(b"fixture", (files / "toybox").read_bytes())
+            self.assertEqual("/system/bin/toybox", os.readlink(files / "install"))
+            self.assertTrue(os.path.samefile(files / "toybox", files / "toybox-hardlink"))
+            self.assertEqual(0o700, stat.S_IMODE((files / "toybox").stat().st_mode))
+            self.assertFalse((stage / "lost+found").exists())
+            st = binary.stat()
+            self.assertIn(f"system/bin/toybox {st.st_uid} {st.st_gid} 555 capabilities=0x400",
+                          (output / "fs_config-system").read_text())
+            self.assertIn("/system/bin/install u:object_r:system_file:s0",
+                          (output / "file_context-system").read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()

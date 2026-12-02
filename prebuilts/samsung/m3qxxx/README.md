@@ -29,7 +29,7 @@ as the normal app user, before switching to root:
 
 ```bash
 pkg install root-repo
-pkg install android-tools erofs-utils lz4 python rsync util-linux
+pkg install android-tools erofs-utils lz4 python util-linux
 ```
 
 From the MonsterROM checkout in Termux's private home directory (not shared
@@ -51,7 +51,8 @@ the normal Termux prompt and grant access. Keep the donor tree itself in
 Termux private storage. `--termux` unmounts using Android's `umount` and
 hands the exported staging tree back to the Termux app user without
 dereferencing symlinks. The original owner, mode and label remain in the
-filesystem manifests.
+filesystem manifests. The Termux copy stages files and links without
+trying to apply the donor permissions to the Android host.
 
 The resulting tree is `out/fw/SM-S948B_EUX`. Its vendor and ODM are
 reference data only. Do not copy the Ultra's vendor, ODM, boot or modem

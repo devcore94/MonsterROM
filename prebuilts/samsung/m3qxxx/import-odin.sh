@@ -46,19 +46,24 @@ if [[ -e "$DEST" || -L "$DEST" ]]; then
     fi
     die "A different or incomplete firmware tree exists at $DEST; move it aside"
 fi
-for TOOL in lz4 simg2img lpunpack rsync mountpoint; do
+for TOOL in lz4 simg2img lpunpack mountpoint; do
     command -v "$TOOL" >/dev/null || die "Required tool missing: $TOOL"
 done
 MOUNTER="$(command -v erofsfuse || command -v fuse.erofs)" ||
     die "Missing EROFS FUSE mounter (erofsfuse or fuse.erofs)"
+COPY_FLAGS=()
 if [[ -n "$OWNER" ]]; then
     UNMOUNT=(/system/bin/umount)
+    COPY_FLAGS=(--content-only)
 elif command -v fusermount3 >/dev/null; then
     UNMOUNT=(fusermount3 -u)
 elif command -v fusermount >/dev/null; then
     UNMOUNT=(fusermount -u)
 else
     die "Missing fusermount3 or fusermount"
+fi
+if [[ -z "$OWNER" ]]; then
+    command -v rsync >/dev/null || die "Required tool missing: rsync"
 fi
 [[ -c /dev/fuse ]] || die "A Linux host with /dev/fuse is required to preserve Android SELinux labels and capabilities"
 ACTUAL="$(sha256sum < "$ODIN")"
@@ -85,7 +90,7 @@ for PART in system system_ext product vendor odm; do
     echo "Exporting $PART and Android filesystem metadata"
     lpunpack -p "${PART}_a" "$TEMP/super.img" "$TEMP"
     "$MOUNTER" "$TEMP/${PART}_a.img" "$TEMP/mount"
-    python3 "$HERE/../m2sxxx/export_partition.py" "$TEMP/mount" "$PART" "$TEMP/tree"
+    python3 "$HERE/../m2sxxx/export_partition.py" "${COPY_FLAGS[@]}" "$TEMP/mount" "$PART" "$TEMP/tree"
     "${UNMOUNT[@]}" "$TEMP/mount"
     rm "$TEMP/${PART}_a.img"
     LC_ALL=C sort -o "$TEMP/tree/fs_config-$PART" "$TEMP/tree/fs_config-$PART"
