@@ -1,9 +1,13 @@
 """Audit must not accept a mismatched receipt or generic host labels."""
+import hashlib
+import importlib.util
+import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 
@@ -55,6 +59,42 @@ class AuditTest(unittest.TestCase):
         r = self.audit()
         self.assertEqual(0, r.returncode, r.stderr)
         self.assertIn("vendor_diag-router_exec", r.stdout)
+
+    def test_stage_view_links_payload_and_copies_native_metadata_only(self):
+        spec = importlib.util.spec_from_file_location("audit_donor", HERE)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        native = self.metadata / "file_context-system"
+        original = self.donor / "file_context-system"
+        original.write_text("/ u:object_r:fuse:s0\n")
+        runtime = self.top / "dev.apex"
+        runtime.write_bytes(b"fixture")
+        pinned = hashlib.sha256(runtime.read_bytes()).hexdigest()
+        out = self.top / "ultra/fw/SM-S948B_EUX"
+        with patch.object(module, "DEV_ULTRA_RUNTIME", pinned):
+            module.stage_view(self.donor, self.metadata, runtime, out, "a" * 64)
+            with self.assertRaisesRegex(ValueError, "unused output directory"):
+                module.stage_view(self.donor, self.metadata, runtime, out, "a" * 64)
+        self.assertTrue((out / "system").is_symlink())
+        self.assertEqual(self.donor / "system", (out / "system").resolve())
+        self.assertEqual(native.read_bytes(), (out / native.name).read_bytes())
+        self.assertIn("fuse:s0", original.read_text())
+        self.assertEqual(runtime.read_bytes(),
+                         (out / ".runtime/system/system/apex/com.android.runtime.apex").read_bytes())
+        receipt = json.loads((out / ".monsterrom-ultra-inputs.json").read_text())
+        self.assertEqual(pinned, receipt["runtime_sha256"])
+        self.assertEqual(10, len(receipt["manifests_sha256"]))
+
+    def test_stage_refuses_wrong_runtime_without_writing(self):
+        spec = importlib.util.spec_from_file_location("audit_donor", HERE)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        runtime = self.top / "wrong.apex"
+        runtime.write_bytes(b"wrong")
+        with self.assertRaisesRegex(ValueError, "Wrong Ultra development runtime"):
+            module.stage_view(self.donor, self.metadata, runtime,
+                              self.top / "ultra/fw/SM-S948B_EUX", "a" * 64)
+        self.assertFalse((self.top / "ultra").exists())
 
     def test_generic_host_metadata_fails(self):
         (self.metadata / "file_context-system").write_text("/system u:object_r:fuse:s0\n")

@@ -68,6 +68,20 @@ reference data only. Do not copy the Ultra's vendor, ODM, boot or modem
 onto the SM-G996B. The S21+'s `t2s` firmware and kernel remain the target
 hardware base.
 
+To validate the two matching exports and stage a pinned development
+runtime without duplicating the firmware, run from the project root:
+
+```bash
+python3 prebuilts/samsung/m3qxxx/audit-donor.py \
+  --stage-runtime /path/to/Ultra-ZZKU-runtime-dev.apex
+```
+
+This creates `out/ultra/fw/SM-S948B_EUX` with links to the original donor
+partitions, verified copies of the native manifests, and a separate pinned
+runtime input and receipt. Treat the linked partition contents as
+read-only. The existing `out/fw` trees are unchanged. This input view is
+not automatically selected by `make_rom`.
+
 Before enabling this donor in the ROM build, validate the `m3q` source
 properties and system/product/system_ext overlays against the build's
 `m2s` assumptions. In particular, audit the runtime and i18n APEXs before
