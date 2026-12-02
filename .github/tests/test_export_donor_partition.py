@@ -17,6 +17,27 @@ SPEC.loader.exec_module(EXPORT)
 
 
 class ExportTest(unittest.TestCase):
+    @unittest.skipUnless(hasattr(os, "setxattr"), "host must support xattrs")
+    def test_libc_fallback_reads_binary_attributes_without_following_symlinks(self):
+        with tempfile.TemporaryDirectory() as temp:
+            top = Path(temp)
+            direct, link = top / "direct", top / "link"
+            direct.touch()
+            link.symlink_to(direct)
+            data = bytes(range(256)) * 4
+            try:
+                os.setxattr(direct, "user.fixture", data)
+            except OSError as error:
+                if error.errno in (errno.ENOTSUP, errno.EPERM):
+                    self.skipTest("test filesystem cannot set user xattrs")
+                raise
+            with patch.object(EXPORT.os, "getxattr", None):
+                self.assertEqual(data, EXPORT.read_xattr(direct, "user.fixture"))
+                for path, name in ((direct, "user.absent"), (link, "user.fixture")):
+                    with self.assertRaises(OSError) as caught:
+                        EXPORT.read_xattr(path, name)
+                    self.assertEqual(errno.ENODATA, caught.exception.errno)
+
     def test_scoped_copy_and_original_android_metadata(self):
         with tempfile.TemporaryDirectory() as temp:
             top = Path(temp)

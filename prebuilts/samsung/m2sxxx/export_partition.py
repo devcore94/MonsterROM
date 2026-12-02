@@ -3,6 +3,7 @@
 """Export a mounted Android partition and UN1CA's two filesystem manifests."""
 import argparse
 import errno
+from functools import lru_cache
 import os
 from pathlib import Path
 import re
@@ -12,9 +13,45 @@ import struct
 import subprocess
 
 
+@lru_cache(maxsize=1)
+def bionic_xattr_reader():
+    # Termux Python omits os.getxattr; Android libc still exposes lgetxattr.
+    import ctypes
+
+    libc = ctypes.CDLL(None, use_errno=True)
+    get = libc.lgetxattr
+    get.argtypes = (ctypes.c_char_p, ctypes.c_char_p, ctypes.c_void_p, ctypes.c_size_t)
+    get.restype = ctypes.c_ssize_t
+
+    def read(path, name):
+        encoded_path, encoded_name = os.fsencode(path), os.fsencode(name)
+        buffer = ctypes.create_string_buffer(512)
+        n = get(encoded_path, encoded_name, buffer, len(buffer))
+        if n < 0 and ctypes.get_errno() == errno.ERANGE:
+            size = get(encoded_path, encoded_name, None, 0)
+            if size < 0:
+                code = ctypes.get_errno()
+                raise OSError(code, os.strerror(code), path)
+            buffer = ctypes.create_string_buffer(size)
+            n = get(encoded_path, encoded_name, buffer, len(buffer))
+        if n < 0:
+            code = ctypes.get_errno()
+            raise OSError(code, os.strerror(code), path)
+        return buffer.raw[:n]
+
+    return read
+
+
+def read_xattr(path, name):
+    get = getattr(os, "getxattr", None)
+    if get is not None:
+        return get(path, name, follow_symlinks=False)
+    return bionic_xattr_reader()(path, name)
+
+
 def capabilities(path):
     try:
-        raw = os.getxattr(path, "security.capability", follow_symlinks=False)
+        raw = read_xattr(path, "security.capability")
     except OSError as error:
         if error.errno == errno.ENODATA:
             return 0
@@ -64,9 +101,7 @@ def export_partition(mount, partition, output, content_only=False):
     # Android system-as-root stores /system and the early root directory together.
     system_root = partition == "system" and (mount / "system").is_dir()
     destination = output / partition
-    if content_only:
-        copy_contents(mount, destination)
-    else:
+    if not content_only:
         destination.mkdir(exist_ok=True)
         subprocess.run(["rsync", "-aH", "--delete", "--no-owner", "--no-group",
                         "--chmod=Du+rwx,Fu+rw", "--exclude=/lost+found",
@@ -93,9 +128,12 @@ def export_partition(mount, partition, output, content_only=False):
             mode = stat.S_IMODE(metadata.st_mode)
             cap = capabilities(path)
             print(f"{entry} {metadata.st_uid} {metadata.st_gid} {mode:o} capabilities={cap:#x}", file=config)
-            label = os.getxattr(path, "security.selinux", follow_symlinks=False).rstrip(b"\0").decode()
+            label = read_xattr(path, "security.selinux").rstrip(b"\0").decode()
             escaped = re.sub(r"([\\.^$*+?{}\[\]()|\s])", r"\\\1", absolute)
             print(f"{escaped} {label}", file=contexts)
+
+    if content_only:
+        copy_contents(mount, destination)
 
 
 if __name__ == "__main__":
