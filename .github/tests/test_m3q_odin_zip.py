@@ -75,6 +75,32 @@ class OdinZipTest(unittest.TestCase):
         self.assertIn(b"Android FUSE host labels", r.stderr)
         self.assertTrue(donor.is_dir())
 
+    def test_native_mount_uses_short_partition_path(self):
+        image = self.archive.parent / ("long-staging-name-" * 5) / "system_a.img"
+        image.parent.mkdir()
+        image.touch()
+        mount = self.archive.parent / "mount"
+        script = (HERE / "import-odin.sh").read_text()
+        body = script.split("native_mount()\n", 1)[1].split("\nnative_unmount()", 1)[0]
+        body = body.replace("/system/bin/losetup", "fake_loop").replace("/system/bin/mount", "fake_mount")
+        shell = ("""
+set -eu
+fake_loop() {
+    [[ "$1" == -fsr && ${#2} -lt 64 && "$2" -ef "$expected_image" ]]
+    printf %s /dev/block/loop23
+}
+fake_mount() {
+    [[ "$5" == /dev/block/loop23 && "$6" == "$expected" ]]
+}
+expected="$2"
+expected_image="$1"
+NATIVE_TMP=$(dirname "$2")
+LOOP_DIR=""
+""" + "native_mount()\n" + body + '\nnative_mount "$1" "$2"\n')
+        r = subprocess.run(["bash", "-c", shell, "test", image, mount],
+                           capture_output=True, check=False)
+        self.assertEqual(0, r.returncode, r.stderr)
+
     def test_streams_only_the_super_image_from_ap(self):
         self.make_zip()
         r = self.invoke("stream-super")

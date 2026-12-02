@@ -77,9 +77,20 @@ for TOOL in lz4 simg2img lpunpack mountpoint; do
 done
 COPY_FLAGS=()
 LOOP=""
+LOOP_DIR=""
 native_mount()
 {
-    LOOP="$(/system/bin/losetup -fsr "$1")" || return 1
+    local LINK BYTES
+    # Toybox canonicalizes the input before storing it in lo_file_name.
+    # A hardlink in private Termux tmp gives it a genuinely short path.
+    if [[ -z "$LOOP_DIR" ]]; then
+        LOOP_DIR="$(mktemp -d "$NATIVE_TMP/m3q.XXXXXX")" || return 1
+    fi
+    LINK="$LOOP_DIR/i"
+    BYTES="$(printf %s "$LINK" | wc -c)"
+    [[ "$BYTES" -lt 64 ]] || die "Termux tmp path is too long for Android losetup: $LINK"
+    ln -- "$1" "$LINK" || die "Cannot make the short loop hardlink; keep the import on the Termux data filesystem"
+    LOOP="$(/system/bin/losetup -fsr "$LINK")" || return 1
     [[ "$LOOP" =~ ^/dev/(block/)?loop[0-9]+$ ]] || die "Unexpected Android loop device: $LOOP"
     /system/bin/mount -t erofs -o ro,nosuid,nodev,noexec "$LOOP" "$2"
 }
@@ -95,12 +106,18 @@ native_unmount()
         /system/bin/losetup -d "$LOOP" || return 1
     fi
     LOOP=""
+    if [[ -n "$LOOP_DIR" ]]; then
+        rm -f -- "$LOOP_DIR/i"
+    fi
 }
 
 if [[ -n "$OWNER" ]]; then
     for TOOL in losetup mount umount; do
         [[ -x "/system/bin/$TOOL" ]] || die "Missing Android /system/bin/$TOOL"
     done
+    NATIVE_TMP="$(realpath -e -- "$(dirname -- "$BASH")/../tmp")" ||
+        die "Missing private Termux temporary directory"
+    [[ -d "$NATIVE_TMP" && -w "$NATIVE_TMP" ]] || die "Termux temporary directory is not writable"
     grep -qw erofs /proc/filesystems || die "Kernel EROFS support is not available"
     MOUNT=(native_mount)
     UNMOUNT=(native_unmount)
@@ -129,8 +146,11 @@ ACTUAL="$(sha256sum < "$ODIN")"
 TEMP="$(mktemp -d "$FW_DIR/.m3q-XXXXXX")"
 cleanup()
 {
-    if [[ -n "$LOOP" ]] || mountpoint -q "$TEMP/mount"; then
+    if [[ -n "$LOOP_DIR" || -n "$LOOP" ]] || mountpoint -q "$TEMP/mount"; then
         "${UNMOUNT[@]}" "$TEMP/mount" || return 1
+    fi
+    if [[ -n "$LOOP_DIR" ]]; then
+        rmdir -- "$LOOP_DIR" || return 1
     fi
     rm -rf -- "$TEMP"
 }
