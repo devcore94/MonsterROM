@@ -73,10 +73,12 @@ printf 'SOURCE_FIRMWARE="%s"\nTARGET_CODENAME="%s"\n' "$SOURCE_FIRMWARE" "$1" > 
         fw.mkdir(parents=True)
         (fw / ".extracted").write_text("fixture")
         (self.root / "scripts/utils/build_utils.sh").write_text(
+            'echo "Smoke must not load full build dependencies" >&2\nreturn 1\n')
+        (self.root / "scripts/utils/common_utils.sh").write_text(
             'LOGE() { echo "$*" >&2; }\nLOG() { echo "$*"; }\n')
-        mkdir = self.root / "scripts/internal/create_work_dir.sh"
-        mkdir.write_text('#!/bin/bash\nmkdir -p "$WORK_DIR"\necho stage-only\n')
-        mkdir.chmod(0o755)
+        stage_script = self.root / "scripts/internal/create_work_dir.sh"
+        shutil.copyfile(REPO / "scripts/internal/create_work_dir.sh", stage_script)
+        stage_script.chmod(0o755)
         bin_dir = self.root / "out/tools/bin"
         bin_dir.mkdir(parents=True)
         rsync = bin_dir / "rsync"
@@ -88,11 +90,13 @@ printf 'SOURCE_FIRMWARE="%s"\nTARGET_CODENAME="%s"\n' "$SOURCE_FIRMWARE" "$1" > 
         self.assertIn("packaging is not enabled", no_zip.stderr)
         run = self.execute(command + 'bash scripts/make_rom.sh -x')
         self.assertEqual(0, run.returncode, run.stderr)
-        self.assertIn("stage-only", run.stdout)
         self.assertIn("Ultra smoke work tree ready:", run.stdout)
-        self.assertTrue((self.root / "out/ultra/smoke/t2s/work_dir").is_dir())
+        self.assertTrue((self.root / "out/ultra/smoke/t2s/work_dir/configs").is_dir())
         self.assertFalse((self.root / "out/ultra/smoke/t2s/work_dir/.completed").exists())
         self.assertFalse((self.root / "out/ultra/fw/SM-G990E_THL").exists())
+        regular = self.execute('MONSTERROM_ULTRA=false SRC_DIR="$PWD" bash scripts/make_rom.sh -x')
+        self.assertNotEqual(0, regular.returncode)
+        self.assertIn("Smoke must not load full build dependencies", regular.stderr)
         regular = self.execute("source buildenv.sh --ultra t2s")
         self.assertIn("Missing prepared local SM-G990E_THL", regular.stderr)
 

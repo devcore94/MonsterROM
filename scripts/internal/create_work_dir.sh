@@ -3,7 +3,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 # [
-source "$SRC_DIR/scripts/utils/build_utils.sh" || exit 1
+# Smoke staging only copies files and edits properties. Do not initialize
+# the signing/tool-building stack in either entry point.
+if [[ "${MONSTERROM_ULTRA:-false}" == true && "${MONSTERROM_ULTRA_SMOKE:-false}" == true ]]; then
+    source "$SRC_DIR/scripts/utils/common_utils.sh" || exit 1
+else
+    source "$SRC_DIR/scripts/utils/build_utils.sh" || exit 1
+fi
 
 SOURCE_FIRMWARE_PATH="$(cut -d "/" -f 1 -s <<< "$SOURCE_FIRMWARE")_$(cut -d "/" -f 2 -s <<< "$SOURCE_FIRMWARE")"
 TARGET_FIRMWARE_PATH="$(cut -d "/" -f 1 -s <<< "$TARGET_FIRMWARE")_$(cut -d "/" -f 2 -s <<< "$TARGET_FIRMWARE")"
