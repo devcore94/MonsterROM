@@ -77,7 +77,15 @@ COPY_SOURCE_FIRMWARE()
             EVAL "ln -sf \"/system/system_ext\" \"$WORK_DIR/system/system_ext\"" || exit 1
             SET_METADATA "system" "system_ext" 0 0 644 "u:object_r:system_file:s0"
             sed "s/^\/system_ext/\/system\/system_ext/g" "$FW_DIR/$SOURCE_FIRMWARE_PATH/file_context-system_ext" >> "$WORK_DIR/configs/file_context-system"
-            sed "s/^system_ext/system\/system_ext/g" "$FW_DIR/$SOURCE_FIRMWARE_PATH/fs_config-system_ext" >> "$WORK_DIR/configs/fs_config-system"
+            if [[ "${MONSTERROM_ULTRA:-false}" == true ]]; then
+                # The native partition exporter represents the root with an
+                # empty path. Preserve its stock uid/gid/mode when merging.
+                sed -e 's#^ #system/system_ext #' -e 's#^system_ext #system/system_ext #' \
+                    -e 's#^system_ext/#system/system_ext/#' \
+                    "$FW_DIR/$SOURCE_FIRMWARE_PATH/fs_config-system_ext" >> "$WORK_DIR/configs/fs_config-system" || exit 1
+            else
+                sed "s/^system_ext/system\/system_ext/g" "$FW_DIR/$SOURCE_FIRMWARE_PATH/fs_config-system_ext" >> "$WORK_DIR/configs/fs_config-system"
+            fi
 
             ADD_TO_WORK_DIR "b0sxxx" "system_ext" "etc/build_flags.json" 0 0 644 "u:object_r:system_file:s0" || exit 1
             DELETE_FROM_WORK_DIR "system" "system/system_ext/etc/NOTICE.xml.gz"

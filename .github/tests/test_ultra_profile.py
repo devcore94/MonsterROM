@@ -100,6 +100,43 @@ printf 'SOURCE_FIRMWARE="%s"\nTARGET_CODENAME="%s"\n' "$SOURCE_FIRMWARE" "$1" > 
         regular = self.execute("source buildenv.sh --ultra t2s")
         self.assertIn("Missing prepared local SM-G990E_THL", regular.stderr)
 
+    def test_merged_system_ext_preserves_blank_path_root_metadata(self):
+        fw = self.root / "out/ultra/fw/SM-S948B_EUX"
+        for path in ("system/system", "system_ext/etc"):
+            (fw / path).mkdir(parents=True)
+        for part in ("system", "system_ext"):
+            (fw / f"fs_config-{part}").write_text(" 123 456 751 capabilities=0x40\n")
+            (fw / f"file_context-{part}").write_text(
+                f"/{part} u:object_r:system_file:s0\n")
+        with (fw / "fs_config-system_ext").open("a") as out:
+            out.write("system_ext/etc 0 0 755 capabilities=0x0\n")
+        (self.root / "scripts/utils/common_utils.sh").write_text('''LOG() { :; }
+LOG_STEP_IN() { :; }
+LOG_STEP_OUT() { :; }
+SET_PROP() { :; }
+SET_METADATA() { :; }
+DELETE_FROM_WORK_DIR() { :; }
+EVAL() { eval "$1"; }
+rsync() { cp -a -- "${@: -2:1}" "${@: -1}"; }
+ADD_TO_WORK_DIR() {
+    grep -Fxq 'system/system_ext 123 456 751 capabilities=0x40' "$WORK_DIR/configs/fs_config-system"
+}
+''')
+        stage = self.root / "scripts/internal/create_work_dir.sh"
+        shutil.copyfile(REPO / "scripts/internal/create_work_dir.sh", stage)
+        result = self.execute('''
+            export SRC_DIR="$PWD" MONSTERROM_ULTRA=true MONSTERROM_ULTRA_SMOKE=true
+            export FW_DIR="$PWD/out/ultra/fw" WORK_DIR="$PWD/work"
+            export SOURCE_FIRMWARE=SM-S948B/EUX/offline TARGET_FIRMWARE=SM-G996B/AUT/offline
+            export TARGET_OS_BUILD_SYSTEM_EXT_PARTITION=false
+            bash scripts/internal/create_work_dir.sh
+        ''')
+        self.assertEqual(0, result.returncode, result.stderr)
+        fs = (self.root / "work/configs/fs_config-system").read_text().splitlines()
+        self.assertEqual(fs, [" 123 456 751 capabilities=0x40",
+                              "system/system_ext 123 456 751 capabilities=0x40",
+                              "system/system_ext/etc 0 0 755 capabilities=0x0"])
+
     def test_ultra_rejects_other_targets(self):
         r = self.execute("source buildenv.sh --ultra o1s")
         self.assertNotEqual(0, r.returncode)
