@@ -113,7 +113,13 @@ if [[ "${MONSTERROM_ULTRA:-false}" == true ]]; then
     python3 "$SRC_DIR/prebuilts/samsung/m3qxxx/audit-donor.py" \
         --check-view "$FW_DIR/SM-S948B_EUX" || exit 1
     for INPUT in SM-G996B_AUT SM-G990E_THL; do
-        if [[ ! "$FW_DIR/$INPUT" -ef "$SRC_DIR/out/fw/$INPUT" || ! -s "$FW_DIR/$INPUT/.extracted" ]]; then
+        LOCAL_INPUT="$SRC_DIR/out/fw/$INPUT"
+        if [[ "$INPUT" == SM-G990E_THL &&
+              "$FW_DIR/$INPUT" -ef "${LOCAL_INPUT}_arm32" &&
+              "$(cat "${LOCAL_INPUT}_arm32/.native32-subset" 2>/dev/null)" == system-native32-v1 ]]; then
+            LOCAL_INPUT+="_arm32"
+        fi
+        if [[ ! "$FW_DIR/$INPUT" -ef "$LOCAL_INPUT" || ! -s "$FW_DIR/$INPUT/.extracted" ]]; then
             LOGE "Ultra test requires the prepared local $INPUT firmware; no automatic download."
             exit 1
         fi

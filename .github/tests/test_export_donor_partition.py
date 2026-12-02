@@ -111,6 +111,34 @@ class ExportTest(unittest.TestCase):
             self.assertIn("/system/bin/install u:object_r:system_file:s0",
                           (output / "file_context-system").read_text())
 
+    def test_native32_filters_content_and_native_metadata(self):
+        with tempfile.TemporaryDirectory() as temp:
+            top = Path(temp)
+            mount, output = top / "mount", top / "out"
+            output.mkdir()
+            for name in (*EXPORT.NATIVE32_FILES, "system/lib/libfoo.so",
+                         "system/lib/egl/special.so", "system/lib/modules/ignored",
+                         "system/lib64/libfoo.so", "system/framework/a.jar"):
+                path = mount / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"fixture")
+            (mount / "system/lib/liblink.so").symlink_to("libfoo.so")
+            with patch.object(EXPORT.os.path, "ismount", return_value=True), \
+                 patch.object(EXPORT, "capabilities", return_value=0), \
+                 patch.object(EXPORT, "read_xattr", return_value=b"u:object_r:system_file:s0"):
+                EXPORT.export_partition(mount, "system", output, native32_only=True)
+                stage = output / "system"
+                self.assertTrue((stage / "system/bin/bootstrap/linker").is_file())
+                self.assertTrue((stage / "system/lib/egl/special.so").is_file())
+                self.assertEqual("libfoo.so", os.readlink(stage / "system/lib/liblink.so"))
+                for excluded in ("system/lib64", "system/lib/modules", "system/framework"):
+                    self.assertFalse((stage / excluded).exists())
+                    self.assertNotIn(excluded, (output / "file_context-system").read_text())
+                self.assertIn("system/bin/bootstrap/linker", (output / "fs_config-system").read_text())
+                (mount / "system/bin/linker").unlink()
+                with self.assertRaisesRegex(ValueError, "Missing ARM32 input"):
+                    EXPORT.export_partition(mount, "system", output, native32_only=True)
+
 
 if __name__ == "__main__":
     unittest.main()

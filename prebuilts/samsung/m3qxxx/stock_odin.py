@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Read only selected members of the S21+ HZC2 Odin ZIP."""
+"""Read selected AP images from the S21+ and S21 FE Odin ZIPs."""
 import argparse
 from pathlib import Path, PurePosixPath
 import re
@@ -11,28 +11,30 @@ import tarfile
 import zipfile
 
 BUILD = "G996BXXSJHZC2"
-AP = re.compile(rf"AP_{BUILD}(?:_[A-Za-z0-9._-]+)?\.tar\.md5")
+FE_BUILD = "G990EXXSOHZH4"
+FE_IMAGES = {"super.img", "system.img"}
 KERNEL = ("boot.img", "dt.img", "dtbo.img", "init_boot.img",
           "vendor_boot.img", "recovery.img")
 
 
-def locate_ap(archive):
+def locate_ap(archive, build):
+    pattern = re.compile(rf"AP_{build}(?:_[A-Za-z0-9._-]+)?\.tar\.md5")
     aps = []
     for entry in archive.infolist():
         path = PurePosixPath(entry.filename)
         if path.is_absolute() or ".." in path.parts or "\\" in entry.filename:
             raise ValueError(f"Unsafe Odin ZIP member: {entry.filename!r}")
         if path.name.startswith("AP_") and path.name.endswith(".tar.md5"):
-            if not AP.fullmatch(path.name) or not entry.file_size or entry.is_dir() or stat.S_ISLNK(entry.external_attr >> 16):
-                raise ValueError(f"Wrong or invalid AP for {BUILD}: {path.name}")
+            if not pattern.fullmatch(path.name) or not entry.file_size or entry.is_dir() or stat.S_ISLNK(entry.external_attr >> 16):
+                raise ValueError(f"Wrong or invalid AP for {build}: {path.name}")
             aps.append(entry)
     if len(aps) != 1:
-        raise ValueError(f"Expected exactly one AP for {BUILD}, found {len(aps)}")
+        raise ValueError(f"Expected exactly one AP for {build}, found {len(aps)}")
     return aps[0]
 
 
-def extract_ap(archive, ap, output):
-    wanted = {"super.img", *KERNEL}
+def extract_ap(archive, ap, output, fe_only):
+    wanted = FE_IMAGES if fe_only else {"super.img", *KERNEL}
     seen = set()
     with archive.open(ap) as zipped, tarfile.open(fileobj=zipped, mode="r|") as tar:
         for member in tar:
@@ -58,6 +60,10 @@ def extract_ap(archive, ap, output):
         # Verify the ZIP CRC of the AP including any Odin trailer.
         while zipped.read(1024 * 1024):
             pass
+    if fe_only:
+        if len(seen & FE_IMAGES) != 1:
+            raise ValueError("Expected one FE system image, direct or in super")
+        return
     if missing := {"super.img", "boot.img"} - seen:
         raise ValueError(f"Missing AP images: {', '.join(sorted(missing))}")
     with (output / "boot.img").open("rb") as boot:
@@ -69,13 +75,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--extract-to", type=Path)
+    parser.add_argument("--fe-arm32", action="store_true")
     args = parser.parse_args()
+    build = FE_BUILD if args.fe_arm32 else BUILD
     try:
         with zipfile.ZipFile(args.archive) as archive:
-            ap = locate_ap(archive)
-            print(f"{BUILD}: {ap.filename} ({ap.file_size:,} bytes)", flush=True)
+            ap = locate_ap(archive, build)
+            print(f"{build}: {ap.filename} ({ap.file_size:,} bytes)", flush=True)
             if args.extract_to is not None:
-                extract_ap(archive, ap, args.extract_to)
+                extract_ap(archive, ap, args.extract_to, args.fe_arm32)
     except (OSError, EOFError, ValueError, tarfile.TarError, zipfile.BadZipFile) as err:
         parser.exit(1, f"{err}\n")
 

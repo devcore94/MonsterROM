@@ -130,3 +130,13 @@ su -c "'$PREFIX/bin/env' PATH='$PREFIX/bin:/system/bin' FW_DIR='$PWD/out/fw' '$P
 The importer checks for at least 32 GiB of free working space, verifies the
 AP member CRC and mounted system build, and stages `out/fw/SM-G996B_AUT`
 with stock boot and native filesystem manifests. The S21 FE input is separate.
+
+### Stock S21 FE ARM32 input (Ultra work-tree only)
+
+Use the G990EXXSOHZH4 firmware ZIP or its AP-only ZIP and pass
+`--fe-arm32` before `--inspect` and `--termux-native` in the examples above.
+This path requires at least 24 GiB free before import. It expands the AP's
+system image but retains only the build property, ARM32 library tree (not
+kernel modules), three runtime executables, and their native metadata. It
+writes `out/fw/SM-G990E_THL_arm32`; the isolated Ultra profile accepts that
+subset without presenting it as a full stock input to the default profile.

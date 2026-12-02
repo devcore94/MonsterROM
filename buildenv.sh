@@ -165,6 +165,12 @@ if [[ "$MONSTERROM_ULTRA" == true ]]; then
         --check-view "$FW_DIR/SM-S948B_EUX" || return 1
     for ULTRA_TARGET_FW in SM-G996B_AUT SM-G990E_THL; do
         ULTRA_INPUT="$SRC_DIR/out/fw/$ULTRA_TARGET_FW"
+        if [[ "$ULTRA_TARGET_FW" == SM-G990E_THL &&
+              "$(cat "${ULTRA_INPUT}_arm32/.native32-subset" 2>/dev/null)" == system-native32-v1 &&
+              ( ! -s "$ULTRA_INPUT/.extracted" ||
+                "$FW_DIR/$ULTRA_TARGET_FW" -ef "${ULTRA_INPUT}_arm32" ) ]]; then
+            ULTRA_INPUT+="_arm32"
+        fi
         if [[ ! -s "$ULTRA_INPUT/.extracted" ]]; then
             echo "Missing prepared local $ULTRA_TARGET_FW firmware at $ULTRA_INPUT" >&2
             return 1

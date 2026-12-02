@@ -51,6 +51,18 @@ printf 'SOURCE_FIRMWARE="%s"\nTARGET_CODENAME="%s"\n' "$SOURCE_FIRMWARE" "$1" > 
         self.assertIn("false SM-S947B/EUX/", r.stdout)
         self.assertTrue((self.root / "out/ultra/fw/SM-G996B_AUT").is_symlink())
 
+    def test_ultra_accepts_fe_subset_without_aliasing_regular_stock(self):
+        for name in ("SM-G996B_AUT", "SM-G990E_THL_arm32"):
+            inp = self.root / "out/fw" / name
+            inp.mkdir(parents=True)
+            (inp / ".extracted").write_text("fixture")
+        subset = self.root / "out/fw/SM-G990E_THL_arm32"
+        (subset / ".native32-subset").write_text("system-native32-v1\n")
+        r = self.execute("source buildenv.sh --ultra t2s")
+        self.assertEqual(0, r.returncode, r.stderr)
+        self.assertEqual(subset, (self.root / "out/ultra/fw/SM-G990E_THL").resolve())
+        self.assertFalse((self.root / "out/fw/SM-G990E_THL").exists())
+
     def test_does_not_download_missing_firmware(self):
         r = self.execute("source buildenv.sh --ultra t2s")
         self.assertNotEqual(0, r.returncode)

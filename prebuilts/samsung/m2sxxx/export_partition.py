@@ -64,44 +64,81 @@ def capabilities(path):
     return high << 32 | low
 
 
-def copy_contents(source, destination):
+NATIVE32_FILES = {"system/build.prop", "system/bin/bootstrap/linker",
+                  "system/bin/linker", "system/bin/boringssl_self_test32"}
+NATIVE32_DIRS = {"system", "system/bin", "system/bin/bootstrap", "system/lib"}
+
+
+def selected(relative, native32_only):
+    if not native32_only:
+        return True
+    name = relative.as_posix()
+    return (name in NATIVE32_FILES or name in NATIVE32_DIRS or
+            (name.startswith("system/lib/") and relative.parts[2] != "modules"))
+
+
+def walk_entries(source, native32_only):
+    for directory, dirs, files in os.walk(source):
+        parent = Path(directory)
+        dirs[:] = sorted(name for name in dirs
+                         if not (parent == source and name == "lost+found")
+                         and selected((parent / name).relative_to(source), native32_only))
+        for name in sorted(dirs + files):
+            path = parent / name
+            if selected(path.relative_to(source), native32_only):
+                yield path
+
+
+def native32_check(mount):
+    for directory in NATIVE32_DIRS:
+        path = mount / directory
+        if not path.is_dir() or path.is_symlink():
+            raise ValueError(f"Expected real ARM32 input directory: {directory}")
+    for path in NATIVE32_FILES:
+        entry = mount / path
+        if not (entry.is_file() or entry.is_symlink()):
+            raise ValueError(f"Missing ARM32 input: {path}")
+    if not any(path.name != "modules" for path in (mount / "system/lib").iterdir()):
+        raise ValueError("No ARM32 libraries found")
+
+
+def copy_contents(source, destination, native32_only=False):
     """Stage bytes and links without applying donor permissions on Android."""
     destination.mkdir(mode=0o700)
     hardlinks = {}
-    for directory, dirs, files in os.walk(source):
-        parent = Path(directory)
-        if parent == source and "lost+found" in dirs:
-            dirs.remove("lost+found")
-        for name in sorted(dirs + files):
-            path = parent / name
-            target = destination / path.relative_to(source)
-            info = path.lstat()
-            if stat.S_ISLNK(info.st_mode):
-                target.symlink_to(os.readlink(path))
-            elif stat.S_ISDIR(info.st_mode):
-                target.mkdir(mode=0o700)
-            elif stat.S_ISREG(info.st_mode):
-                key = (info.st_dev, info.st_ino)
-                if info.st_nlink > 1 and key in hardlinks:
-                    os.link(hardlinks[key], target)
-                else:
-                    mode = 0o700 if info.st_mode & 0o111 else 0o600
-                    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
-                    with path.open("rb") as src, os.fdopen(os.open(target, flags, mode), "wb") as dst:
-                        shutil.copyfileobj(src, dst, 1024 * 1024)
-                    if info.st_nlink > 1:
-                        hardlinks[key] = target
+    for path in walk_entries(source, native32_only):
+        target = destination / path.relative_to(source)
+        info = path.lstat()
+        if stat.S_ISLNK(info.st_mode):
+            target.symlink_to(os.readlink(path))
+        elif stat.S_ISDIR(info.st_mode):
+            target.mkdir(mode=0o700)
+        elif stat.S_ISREG(info.st_mode):
+            key = (info.st_dev, info.st_ino)
+            if info.st_nlink > 1 and key in hardlinks:
+                os.link(hardlinks[key], target)
             else:
-                raise ValueError(f"Unsupported special file in donor image: {path}")
+                mode = 0o700 if info.st_mode & 0o111 else 0o600
+                flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+                with path.open("rb") as src, os.fdopen(os.open(target, flags, mode), "wb") as dst:
+                    shutil.copyfileobj(src, dst, 1024 * 1024)
+                if info.st_nlink > 1:
+                    hardlinks[key] = target
+        else:
+            raise ValueError(f"Unsupported special file in donor image: {path}")
 
 
-def export_partition(mount, partition, output, content_only=False, metadata_only=False):
+def export_partition(mount, partition, output, content_only=False, metadata_only=False, native32_only=False):
     if not os.path.ismount(mount):
         raise ValueError(f"Expected a mounted image at {mount}")
     # Android system-as-root stores /system and the early root directory together.
     system_root = partition == "system" and (mount / "system").is_dir()
     destination = output / partition
-    if not content_only and not metadata_only:
+    if native32_only:
+        if not system_root or content_only or metadata_only:
+            raise ValueError("--native32-only requires a system-as-root input and is an exclusive mode")
+        native32_check(mount)
+    if not content_only and not metadata_only and not native32_only:
         destination.mkdir(exist_ok=True)
         subprocess.run(["rsync", "-aH", "--delete", "--no-owner", "--no-group",
                         "--chmod=Du+rwx,Fu+rw", "--exclude=/lost+found",
@@ -109,12 +146,7 @@ def export_partition(mount, partition, output, content_only=False, metadata_only
 
     def paths():
         yield mount
-        for directory, dirs, files in os.walk(mount):
-            if Path(directory) == mount and "lost+found" in dirs:
-                dirs.remove("lost+found")
-            dirs.sort()
-            for name in sorted(dirs + files):
-                yield Path(directory) / name
+        yield from walk_entries(mount, native32_only)
 
     with (output / f"fs_config-{partition}").open("w") as config, \
          (output / f"file_context-{partition}").open("w") as contexts:
@@ -137,8 +169,8 @@ def export_partition(mount, partition, output, content_only=False, metadata_only
             escaped = re.sub(r"([\\.^$*+?{}\[\]()|\s])", r"\\\1", absolute)
             print(f"{escaped} {label}", file=contexts)
 
-    if content_only:
-        copy_contents(mount, destination)
+    if content_only or native32_only:
+        copy_contents(mount, destination, native32_only)
 
 
 if __name__ == "__main__":
@@ -146,8 +178,9 @@ if __name__ == "__main__":
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--content-only", action="store_true")
     modes.add_argument("--metadata-only", action="store_true")
+    modes.add_argument("--native32-only", action="store_true")
     parser.add_argument("mount", type=Path)
     parser.add_argument("partition")
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    export_partition(args.mount, args.partition, args.output, args.content_only, args.metadata_only)
+    export_partition(args.mount, args.partition, args.output, args.content_only, args.metadata_only, args.native32_only)
