@@ -68,6 +68,34 @@ printf 'SOURCE_FIRMWARE="%s"\nTARGET_CODENAME="%s"\n' "$SOURCE_FIRMWARE" "$1" > 
         self.assertNotEqual(0, r.returncode)
         self.assertIn("Missing prepared local SM-G996B_AUT", r.stderr)
 
+    def test_smoke_without_fe_only_calls_work_tree_stage(self):
+        fw = self.root / "out/fw/SM-G996B_AUT"
+        fw.mkdir(parents=True)
+        (fw / ".extracted").write_text("fixture")
+        (self.root / "scripts/utils/build_utils.sh").write_text(
+            'LOGE() { echo "$*" >&2; }\nLOG() { echo "$*"; }\n')
+        mkdir = self.root / "scripts/internal/create_work_dir.sh"
+        mkdir.write_text('#!/bin/bash\nmkdir -p "$WORK_DIR"\necho stage-only\n')
+        mkdir.chmod(0o755)
+        bin_dir = self.root / "out/tools/bin"
+        bin_dir.mkdir(parents=True)
+        rsync = bin_dir / "rsync"
+        rsync.write_text('#!/bin/bash\necho --mkpath\n')
+        rsync.chmod(0o755)
+        command = ('source buildenv.sh --ultra-smoke t2s && '
+                   'export TARGET_FIRMWARE=SM-G996B/AUT/offline && ')
+        no_zip = self.execute(command + 'bash scripts/make_rom.sh -z')
+        self.assertIn("packaging is not enabled", no_zip.stderr)
+        run = self.execute(command + 'bash scripts/make_rom.sh -x')
+        self.assertEqual(0, run.returncode, run.stderr)
+        self.assertIn("stage-only", run.stdout)
+        self.assertIn("Ultra smoke work tree ready:", run.stdout)
+        self.assertTrue((self.root / "out/ultra/smoke/t2s/work_dir").is_dir())
+        self.assertFalse((self.root / "out/ultra/smoke/t2s/work_dir/.completed").exists())
+        self.assertFalse((self.root / "out/ultra/fw/SM-G990E_THL").exists())
+        regular = self.execute("source buildenv.sh --ultra t2s")
+        self.assertIn("Missing prepared local SM-G990E_THL", regular.stderr)
+
     def test_ultra_rejects_other_targets(self):
         r = self.execute("source buildenv.sh --ultra o1s")
         self.assertNotEqual(0, r.returncode)

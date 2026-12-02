@@ -149,7 +149,9 @@ COPY_TARGET_KERNEL()
     if [ -d "$FW_DIR/$TARGET_FIRMWARE_PATH/kernel" ]; then
         LOG_STEP_IN "- Copying target firmware kernel images"
         EVAL "rsync -a --mkpath --delete \"$FW_DIR/$TARGET_FIRMWARE_PATH/kernel\" \"$WORK_DIR\"" || exit 1
-        $TARGET_KEEP_ORIGINAL_SIGN || find "$WORK_DIR/kernel" -mindepth 1 -exec "$SRC_DIR/scripts/unsign_bin.sh" {} \;
+        if [[ "${MONSTERROM_ULTRA_SMOKE:-false}" != true ]]; then
+            $TARGET_KEEP_ORIGINAL_SIGN || find "$WORK_DIR/kernel" -mindepth 1 -exec "$SRC_DIR/scripts/unsign_bin.sh" {} \;
+        fi
         LOG_STEP_OUT
     else
         [ -d "$WORK_DIR/kernel" ] && rm -rf "$WORK_DIR/kernel"

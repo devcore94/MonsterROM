@@ -140,3 +140,20 @@ system image but retains only the build property, ARM32 library tree (not
 kernel modules), three runtime executables, and their native metadata. It
 writes `out/fw/SM-G990E_THL_arm32`; the isolated Ultra profile accepts that
 subset without presenting it as a full stock input to the default profile.
+
+
+### Ultra smoke work tree without S21 FE
+
+```bash
+source buildenv.sh --ultra-smoke t2s
+run_cmd make_rom -x
+```
+
+This checks the staged Ultra donor and local S21+ inputs and creates the
+isolated `out/ultra/smoke/t2s/work_dir`. It copies the donor userspace and
+target vendor, ODM and stock kernel, and applies the usual initial property
+and partition-layout adjustments. It does not import S21 FE libraries,
+install the ARM32 APEX replacements, apply ROM modules, edit or sign APEXs,
+or package a ROM. Stock boot image signatures are left intact. The output
+is only for inspection. Use Linux with an rsync version supporting
+`--mkpath` and enough space for another copy of the input partitions.

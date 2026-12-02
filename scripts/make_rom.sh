@@ -112,7 +112,11 @@ if [[ "${MONSTERROM_ULTRA:-false}" == true ]]; then
     fi
     python3 "$SRC_DIR/prebuilts/samsung/m3qxxx/audit-donor.py" \
         --check-view "$FW_DIR/SM-S948B_EUX" || exit 1
-    for INPUT in SM-G996B_AUT SM-G990E_THL; do
+    INPUTS=(SM-G996B_AUT)
+    if [[ "${MONSTERROM_ULTRA_SMOKE:-false}" != true ]]; then
+        INPUTS+=(SM-G990E_THL)
+    fi
+    for INPUT in "${INPUTS[@]}"; do
         LOCAL_INPUT="$SRC_DIR/out/fw/$INPUT"
         if [[ "$INPUT" == SM-G990E_THL &&
               "$FW_DIR/$INPUT" -ef "${LOCAL_INPUT}_arm32" &&
@@ -124,6 +128,20 @@ if [[ "${MONSTERROM_ULTRA:-false}" == true ]]; then
             exit 1
         fi
     done
+    if [[ "${MONSTERROM_ULTRA_SMOKE:-false}" == true ]]; then
+        if [[ "$WORK_DIR" != "$OUT_DIR/smoke/t2s/work_dir" || -L "$WORK_DIR" ||
+              "$(realpath -m -- "$WORK_DIR")" != "$WORK_DIR" ]]; then
+            LOGE "Invalid or redirected Ultra smoke work tree."
+            exit 1
+        fi
+        if ! rsync --help | grep -q -- --mkpath; then
+            LOGE "Ultra smoke test requires rsync with --mkpath support."
+            exit 1
+        fi
+        "$SRC_DIR/scripts/internal/create_work_dir.sh" || exit 1
+        LOG "Ultra smoke work tree ready: $WORK_DIR (no ROM patches or flashable ZIP)"
+        exit 0
+    fi
     FORCE=true
 fi
 

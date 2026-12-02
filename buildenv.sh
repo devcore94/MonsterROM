@@ -33,7 +33,7 @@ _GET_SRC_DIR()
 
 _PRINT_USAGE()
 {
-    echo "Usage: source buildenv.sh [--debug] [--ultra] <target>" >&2
+    echo "Usage: source buildenv.sh [--debug] [--ultra | --ultra-smoke] <target>" >&2
     echo "Available devices:" >&2
     printf '%s\n' "${TARGETS[@]}" >&2
 }
@@ -101,6 +101,7 @@ unset -f _GET_SRC_DIR
 
 export DEBUG=false
 export MONSTERROM_ULTRA=false
+export MONSTERROM_ULTRA_SMOKE=false
 export SRC_DIR
 export OUT_DIR="$SRC_DIR/out"
 export ODIN_DIR="$OUT_DIR/odin"
@@ -120,6 +121,9 @@ while [[ "$1" == "-"* ]]; do
         export DEBUG=true
     elif [[ "$1" == "--ultra" ]]; then
         export MONSTERROM_ULTRA=true
+    elif [[ "$1" == "--ultra-smoke" ]]; then
+        export MONSTERROM_ULTRA=true
+        export MONSTERROM_ULTRA_SMOKE=true
     elif [[ "$1" == "--help" ]] || [[ "$1" == "-h" ]]; then
         _PRINT_USAGE
         return 0
@@ -163,7 +167,11 @@ if [[ "$MONSTERROM_ULTRA" == true ]]; then
     export FW_DIR="$OUT_DIR/fw"
     python3 "$SRC_DIR/prebuilts/samsung/m3qxxx/audit-donor.py" \
         --check-view "$FW_DIR/SM-S948B_EUX" || return 1
-    for ULTRA_TARGET_FW in SM-G996B_AUT SM-G990E_THL; do
+    ULTRA_INPUTS=(SM-G996B_AUT)
+    if [[ "$MONSTERROM_ULTRA_SMOKE" != true ]]; then
+        ULTRA_INPUTS+=(SM-G990E_THL)
+    fi
+    for ULTRA_TARGET_FW in "${ULTRA_INPUTS[@]}"; do
         ULTRA_INPUT="$SRC_DIR/out/fw/$ULTRA_TARGET_FW"
         if [[ "$ULTRA_TARGET_FW" == SM-G990E_THL &&
               "$(cat "${ULTRA_INPUT}_arm32/.native32-subset" 2>/dev/null)" == system-native32-v1 &&
@@ -183,14 +191,19 @@ if [[ "$MONSTERROM_ULTRA" == true ]]; then
             return 1
         fi
     done
-    unset ULTRA_TARGET_FW ULTRA_INPUT
+    unset ULTRA_TARGET_FW ULTRA_INPUT ULTRA_INPUTS
 fi
 
 export APKTOOL_DIR="$OUT_DIR/target/$SELECTED_TARGET/apktool"
 export WORK_DIR="$OUT_DIR/target/$SELECTED_TARGET/work_dir"
 export TMP_DIR="$OUT_DIR/target/$SELECTED_TARGET/tmp"
 
-mkdir -p "$OUT_DIR/target/$SELECTED_TARGET"
+if [[ "$MONSTERROM_ULTRA_SMOKE" == true ]]; then
+    export WORK_DIR="$OUT_DIR/smoke/$SELECTED_TARGET/work_dir"
+    mkdir -p "$(dirname "$WORK_DIR")"
+else
+    mkdir -p "$OUT_DIR/target/$SELECTED_TARGET"
+fi
 # shellcheck disable=SC2046
 [ -f "$OUT_DIR/config.sh" ] && unset $(sed "/Automatically/d" "$OUT_DIR/config.sh" | cut -d "=" -f 1)
 "$SRC_DIR/scripts/internal/gen_config_file.sh" "$SELECTED_TARGET" || return 1
