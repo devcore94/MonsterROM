@@ -129,8 +129,22 @@ def patch_library(source, fingerprint, sites):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("donor_lib64", type=Path, help="lib64 from the matching S947B system image")
-    parser.add_argument("output", type=Path, help="directory for the two compatible libraries")
+    parser.add_argument("output", type=Path, nargs="?", help="directory for the two compatible libraries")
+    parser.add_argument("--verify-only", action="store_true", help="check input hashes without writing files")
     options = parser.parse_args()
+    if options.verify_only:
+        if options.output is not None:
+            parser.error("--verify-only does not take an output directory")
+        try:
+            for library, (fingerprint, _) in CAMERA_LIBRARIES.items():
+                source = options.donor_lib64 / library
+                require(sha256(source.read_bytes()).hexdigest() == fingerprint,
+                        f"Unexpected document-scan SHA-256: {source}")
+        except (OSError, ValueError) as error:
+            parser.exit(1, f"{error}\n")
+        return
+    if options.output is None:
+        parser.error("output directory is required unless using --verify-only")
     options.output.mkdir(parents=True, exist_ok=True)
     for library, (fingerprint, sites) in CAMERA_LIBRARIES.items():
         result = patch_library((options.donor_lib64 / library).read_bytes(), fingerprint, sites)
