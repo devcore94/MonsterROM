@@ -100,6 +100,27 @@ PRINT_USAGE()
 
 PREPARE_SCRIPT "$@"
 
+if [[ "${MONSTERROM_ULTRA:-false}" == true ]]; then
+    if [[ "$TARGET_CODENAME" != t2s || "$SOURCE_FIRMWARE_PATH" != SM-S948B_EUX ||
+          "$TARGET_FIRMWARE_PATH" != SM-G996B_AUT || "$OUT_DIR" != "$SRC_DIR/out/ultra" ]]; then
+        LOGE "Invalid Ultra test profile. Run source buildenv.sh --ultra t2s."
+        exit 1
+    fi
+    if $BUILD_TARGET_FILES || $BUILD_FLASHABLE_ZIP; then
+        LOGE "Ultra is a work-tree test only. Use make_rom -x; packaging is not enabled."
+        exit 1
+    fi
+    python3 "$SRC_DIR/prebuilts/samsung/m3qxxx/audit-donor.py" \
+        --check-view "$FW_DIR/SM-S948B_EUX" || exit 1
+    for INPUT in SM-G996B_AUT SM-G990E_THL; do
+        if [[ ! "$FW_DIR/$INPUT" -ef "$SRC_DIR/out/fw/$INPUT" || ! -s "$FW_DIR/$INPUT/.extracted" ]]; then
+            LOGE "Ultra test requires the prepared local $INPUT firmware; no automatic download."
+            exit 1
+        fi
+    done
+    FORCE=true
+fi
+
 if $FORCE; then
     BUILD_ROM=true
 else

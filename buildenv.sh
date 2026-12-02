@@ -33,7 +33,7 @@ _GET_SRC_DIR()
 
 _PRINT_USAGE()
 {
-    echo "Usage: source buildenv.sh [--debug] <target>" >&2
+    echo "Usage: source buildenv.sh [--debug] [--ultra] <target>" >&2
     echo "Available devices:" >&2
     printf '%s\n' "${TARGETS[@]}" >&2
 }
@@ -100,6 +100,7 @@ fi
 unset -f _GET_SRC_DIR
 
 export DEBUG=false
+export MONSTERROM_ULTRA=false
 export SRC_DIR
 export OUT_DIR="$SRC_DIR/out"
 export ODIN_DIR="$OUT_DIR/odin"
@@ -117,6 +118,8 @@ done < <(find "$SRC_DIR/target" -mindepth 1 -maxdepth 1 -type d -printf "%f\n" |
 while [[ "$1" == "-"* ]]; do
     if [[ "$1" == "--debug" ]]; then
         export DEBUG=true
+    elif [[ "$1" == "--ultra" ]]; then
+        export MONSTERROM_ULTRA=true
     elif [[ "$1" == "--help" ]] || [[ "$1" == "-h" ]]; then
         _PRINT_USAGE
         return 0
@@ -149,6 +152,33 @@ if [ ! -d "$SRC_DIR/target/$SELECTED_TARGET" ]; then
 fi
 
 unset -f _PRINT_USAGE
+
+if [[ "$MONSTERROM_ULTRA" == true ]]; then
+    if [[ "$SELECTED_TARGET" != t2s ]]; then
+        echo "--ultra is only available for the SM-G996B (t2s) test build." >&2
+        return 1
+    fi
+    export OUT_DIR="$SRC_DIR/out/ultra"
+    export ODIN_DIR="$OUT_DIR/odin"
+    export FW_DIR="$OUT_DIR/fw"
+    python3 "$SRC_DIR/prebuilts/samsung/m3qxxx/audit-donor.py" \
+        --check-view "$FW_DIR/SM-S948B_EUX" || return 1
+    for ULTRA_TARGET_FW in SM-G996B_AUT SM-G990E_THL; do
+        ULTRA_INPUT="$SRC_DIR/out/fw/$ULTRA_TARGET_FW"
+        if [[ ! -s "$ULTRA_INPUT/.extracted" ]]; then
+            echo "Missing prepared local $ULTRA_TARGET_FW firmware at $ULTRA_INPUT" >&2
+            return 1
+        fi
+        if [[ ! -e "$FW_DIR/$ULTRA_TARGET_FW" && ! -L "$FW_DIR/$ULTRA_TARGET_FW" ]]; then
+            ln -sT -- "$ULTRA_INPUT" "$FW_DIR/$ULTRA_TARGET_FW" || return 1
+        fi
+        if [[ ! "$FW_DIR/$ULTRA_TARGET_FW" -ef "$ULTRA_INPUT" ]]; then
+            echo "Unexpected Ultra build view for $ULTRA_TARGET_FW; refusing to overwrite." >&2
+            return 1
+        fi
+    done
+    unset ULTRA_TARGET_FW ULTRA_INPUT
+fi
 
 export APKTOOL_DIR="$OUT_DIR/target/$SELECTED_TARGET/apktool"
 export WORK_DIR="$OUT_DIR/target/$SELECTED_TARGET/work_dir"

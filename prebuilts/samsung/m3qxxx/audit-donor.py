@@ -122,8 +122,36 @@ def stage_view(donor, metadata, runtime, output, archive_sha):
     print(f"Prepared Ultra build inputs at {output} (no ROM build has run)")
 
 
+def check_prepared_view(view):
+    archive_sha = receipt(view)
+    receipt_data = json.loads((view / ".monsterrom-ultra-inputs.json").read_text())
+    if (receipt_data["build"] != BUILD or receipt_data["odin_zip_sha256"] != archive_sha
+            or receipt_data["runtime_sha256"] != DEV_ULTRA_RUNTIME):
+        raise ValueError("Invalid staged Ultra input receipt")
+    names = {f"{kind}-{part}" for part in PARTITIONS for kind in ("file_context", "fs_config")}
+    hashes = receipt_data["manifests_sha256"]
+    if set(hashes) != names or any(digest_file(view / name) != hashes[name] for name in names):
+        raise ValueError("Staged Ultra manifest digests do not match")
+    source = (view / "system").resolve().parent
+    if source == view.resolve() or receipt(source) != archive_sha:
+        raise ValueError("Staged Ultra links do not resolve to the original Odin receipt")
+    for part in PARTITIONS:
+        check_manifests(view, part)
+        folder = view / part
+        if not folder.is_dir() or folder.resolve() != source / part:
+            raise ValueError(f"Incorrect staged Ultra partition link: {folder}")
+    stock = view / "system/system/apex"
+    for name, expected in (("runtime", STOCK_ULTRA_RUNTIME), ("i18n", STOCK_M2S["com.android.i18n"])):
+        if digest_file(stock / f"com.android.{name}.apex") != expected:
+            raise ValueError(f"Staged Ultra stock {name} has changed")
+    if digest_file(view / ".runtime/system/system/apex/com.android.runtime.apex") != DEV_ULTRA_RUNTIME:
+        raise ValueError("Staged Ultra development runtime has changed")
+    print(f"Verified staged Ultra build inputs: {view}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-view", type=Path, help="verify an existing isolated view")
     parser.add_argument("--fw-dir", type=Path, default=Path("out/fw"))
     parser.add_argument("--stage-runtime", type=Path,
                         help="copy this pinned development runtime into a new input view")
@@ -135,6 +163,11 @@ def main():
     donor = args.fw_dir / MODEL_DIR
     native = args.fw_dir / (MODEL_DIR + "_native_metadata")
     try:
+        if args.check_view is not None:
+            if args.stage_runtime is not None:
+                parser.error("--check-view cannot be combined with --stage-runtime")
+            check_prepared_view(args.check_view)
+            return
         # A complete native import may contain both payload and metadata.
         metadata = native if native.exists() else donor
         archive_sha = receipt(donor)

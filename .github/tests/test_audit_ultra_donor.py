@@ -84,6 +84,16 @@ class AuditTest(unittest.TestCase):
         receipt = json.loads((out / ".monsterrom-ultra-inputs.json").read_text())
         self.assertEqual(pinned, receipt["runtime_sha256"])
         self.assertEqual(10, len(receipt["manifests_sha256"]))
+        stock = self.donor / "system/system/apex"
+        runtime_pin = hashlib.sha256((stock / "com.android.runtime.apex").read_bytes()).hexdigest()
+        i18n_pin = hashlib.sha256((stock / "com.android.i18n.apex").read_bytes()).hexdigest()
+        with patch.object(module, "DEV_ULTRA_RUNTIME", pinned), \
+             patch.object(module, "STOCK_ULTRA_RUNTIME", runtime_pin), \
+             patch.dict(module.STOCK_M2S, {"com.android.i18n": i18n_pin}):
+            module.check_prepared_view(out)
+            (out / native.name).write_text("/ u:object_r:system_file:s0\n")
+            with self.assertRaisesRegex(ValueError, "manifest digests"):
+                module.check_prepared_view(out)
 
     def test_stage_refuses_wrong_runtime_without_writing(self):
         spec = importlib.util.spec_from_file_location("audit_donor", HERE)

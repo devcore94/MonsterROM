@@ -3,13 +3,16 @@ if [[ "$TARGET_CODENAME" != "t2s" ]]; then
 fi
 
 STOCK_PLATFORM_APK="$FW_DIR/SM-S947B_EUX/system/system/framework/framework-res.apk"
+if [[ "${MONSTERROM_ULTRA:-false}" == true ]]; then
+    STOCK_PLATFORM_APK="$FW_DIR/SM-S948B_EUX/system/system/framework/framework-res.apk"
+fi
 SIGNER_CLASSES="$(mktemp -d "$OUT_DIR/platform-signer.XXXXXX")"
 javac -classpath "$TOOLS_DIR/bin/signapk.jar" -d "$SIGNER_CLASSES" "$SRC_DIR/security/monsterrom/PlatformSigner.java"
 "$SRC_DIR/security/monsterrom/prepare-apex-keys.sh"
 for MODULE in com.android.bt com.android.nfcservices com.android.uwb com.android.webapp com.android.wifi; do
     COUNT=1
     [[ "$MODULE" == "com.android.wifi" ]] && COUNT=3
-    "$SRC_DIR/security/monsterrom/resign-apex.sh" "$MODULE" "$SIGNER_CLASSES" "$COUNT"
+    "$SRC_DIR/security/monsterrom/resign-apex.sh" "$MODULE" "$SIGNER_CLASSES" "$COUNT" "$STOCK_PLATFORM_APK"
     if [ ! -f "$WORK_DIR/system/system/apex/$MODULE.apex" ]; then
         ABORT "APEX resigning did not produce /system/system/apex/$MODULE.apex"
     fi

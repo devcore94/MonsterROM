@@ -4,6 +4,7 @@ set -euo pipefail
 MODULE="$1"
 SIGNER_CLASSES="$2"
 EXPECTED="$3"
+STOCK_PLATFORM_APK="${4:-$FW_DIR/SM-S947B_EUX/system/system/framework/framework-res.apk}"
 PACKAGE_DIR="$WORK_DIR/system/system/apex"
 INPUT="$PACKAGE_DIR/$MODULE.capex"
 if [ ! -f "$INPUT" ]; then
@@ -62,7 +63,7 @@ while IFS= read -r -d '' FILE; do
     install -D -m 644 "$FILE" "apps/$REL"
 done < <(find mount -type f -name '*.apk' -print0)
 java -Xmx512m -classpath "$SIGNER_CLASSES:$TOOLS_DIR/bin/signapk.jar" PlatformSigner \
-    "$FW_DIR/SM-S947B_EUX/system/system/framework/framework-res.apk" "$PLATFORM_CERT" "$PLATFORM_KEY" "$TMP/apps"
+    "$STOCK_PLATFORM_APK" "$PLATFORM_CERT" "$PLATFORM_KEY" "$TMP/apps"
 COUNT=0
 while IFS= read -r -d '' FILE; do
     REL="${FILE#apps/}"

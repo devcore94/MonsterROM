@@ -5,6 +5,11 @@
 
 if [[ "$TARGET_CODENAME" == "t2s" ]]; then
     source "$SRC_DIR/unica/configs/m2s.sh" || return 1
+    if [[ "${MONSTERROM_ULTRA:-false}" == true ]]; then
+        # Provisional feature defaults for a work-tree build only. Firmware
+        # is offline and must be validated before the build starts.
+        SOURCE_FIRMWARE="SM-S948B/EUX/offline"
+    fi
     return 0
 fi
 

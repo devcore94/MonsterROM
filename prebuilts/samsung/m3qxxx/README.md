@@ -87,8 +87,24 @@ properties and system/product/system_ext overlays against the build's
 `m2s` assumptions. In particular, audit the runtime and i18n APEXs before
 rebuilding their ARM32 providers, rebase framework patches against the
 Ultra APKs/JARs, and check the signing and SELinux changes against the
-new donor. The current `run_cmd make_rom -z` still uses the S26+ profile.
-This import path does not produce a flashable ZIP.
+new donor. The default still uses the S26+ profile.
+
+For a separate **work-tree-only** test on a prepared Linux host, keep the
+regular S21+ and S21 FE firmware trees at `out/fw/SM-G996B_AUT` and
+`out/fw/SM-G990E_THL` alongside the Ultra inputs. Use a full checkout and
+the usual MonsterROM host tools in `out/tools`:
+
+```bash
+source buildenv.sh --ultra t2s
+run_cmd make_rom -x
+```
+
+This profile uses `out/ultra` for outputs, verifies the paired Ultra inputs,
+uses the local S21+ vendor/ODM and t2s kernel, and selects the pinned Ultra
+runtime while retaining the matching i18n hybrid. It temporarily inherits
+S26+ feature defaults for testing. Do not treat it as device-qualified:
+the build rejects packaging, does not create a flashable ZIP, and may stop
+on donor-specific patches or host tools that have not yet been validated.
 
 ```bash
 python3 -B -m unittest discover -s .github/tests -p test_m3q_odin_zip.py -v

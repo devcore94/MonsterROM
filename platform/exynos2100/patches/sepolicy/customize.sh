@@ -19,8 +19,12 @@ sed -i 's|<package name="com\.att\.iqi"><seinfo value="attiqi"/></package>|<sein
     "$WORK_DIR/vendor/etc/selinux/vendor_mac_permissions.xml"
 
 # The S26+ kgclient seapp rule selects Samsung's reserved vendor_kg identity.
+DONOR_FW="$FW_DIR/SM-S947B_EUX"
+if [[ "${MONSTERROM_ULTRA:-false}" == true ]]; then
+    DONOR_FW="$FW_DIR/SM-S948B_EUX"
+fi
 for FILE in passwd group; do
-    ENTRY="$(grep '^vendor_kg::5959:' "$FW_DIR/SM-S947B_EUX/vendor/etc/$FILE")" || ABORT "Missing vendor_kg in the S26+ $FILE"
+    ENTRY="$(grep '^vendor_kg::5959:' "$DONOR_FW/vendor/etc/$FILE")" || ABORT "Missing vendor_kg in the donor $FILE"
     DEST="$WORK_DIR/vendor/etc/$FILE"
     if ! grep -Fxq "$ENTRY" "$DEST"; then
         if grep -Eq '^(vendor_kg:|[^:]*:[^:]*:5959:)' "$DEST"; then
@@ -30,4 +34,4 @@ for FILE in passwd group; do
         printf '%s\n' "$ENTRY" >> "$DEST"
     fi
 done
-unset FILE ENTRY DEST
+unset FILE ENTRY DEST DONOR_FW

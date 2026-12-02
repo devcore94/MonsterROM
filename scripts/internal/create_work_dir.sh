@@ -11,10 +11,15 @@ TARGET_FIRMWARE_PATH="$(cut -d "/" -f 1 -s <<< "$TARGET_FIRMWARE")_$(cut -d "/" 
 COPY_SOURCE_FIRMWARE()
 {
     local SOURCE_FOLDERS="product system"
+    local SOURCE_PARTITION SOURCE_SYSTEM_EXT
     for f in $SOURCE_FOLDERS; do
         if [ -d "$FW_DIR/$SOURCE_FIRMWARE_PATH/$f" ]; then
             LOG "- Copying /$f from source firmware"
-            EVAL "rsync -a --mkpath --delete --exclude=\"*system_ext*\" \"$FW_DIR/$SOURCE_FIRMWARE_PATH/$f\" \"$WORK_DIR\"" || exit 1
+            SOURCE_PARTITION="$FW_DIR/$SOURCE_FIRMWARE_PATH/$f"
+            if [[ "${MONSTERROM_ULTRA:-false}" == true ]]; then
+                SOURCE_PARTITION="$(realpath -e -- "$SOURCE_PARTITION")" || exit 1
+            fi
+            EVAL "rsync -a --mkpath --delete --exclude=\"*system_ext*\" \"$SOURCE_PARTITION\" \"$WORK_DIR\"" || exit 1
             sed "/system_ext/d" "$FW_DIR/$SOURCE_FIRMWARE_PATH/file_context-$f" > "$WORK_DIR/configs/file_context-$f"
             sed "/system_ext/d" "$FW_DIR/$SOURCE_FIRMWARE_PATH/fs_config-$f" > "$WORK_DIR/configs/fs_config-$f"
             if [[ "$f" == "product" ]]; then
@@ -34,13 +39,17 @@ COPY_SOURCE_FIRMWARE()
     done
 
     if [ -d "$FW_DIR/$SOURCE_FIRMWARE_PATH/system_ext" ]; then
+        SOURCE_SYSTEM_EXT="$FW_DIR/$SOURCE_FIRMWARE_PATH/system_ext"
+        if [[ "${MONSTERROM_ULTRA:-false}" == true ]]; then
+            SOURCE_SYSTEM_EXT="$(realpath -e -- "$SOURCE_SYSTEM_EXT")" || exit 1
+        fi
         if $TARGET_OS_BUILD_SYSTEM_EXT_PARTITION; then
             LOG_STEP_IN "- Copying /system_ext from source firmware"
 
             [ -L "$WORK_DIR/system/system_ext" ] && rm -f "$WORK_DIR/system/system_ext"
             [ -d "$WORK_DIR/system/system/system_ext" ] && rm -rf "$WORK_DIR/system/system/system_ext"
 
-            EVAL "rsync -a --mkpath --delete \"$FW_DIR/$SOURCE_FIRMWARE_PATH/system_ext\" \"$WORK_DIR\"" || exit 1
+            EVAL "rsync -a --mkpath --delete \"$SOURCE_SYSTEM_EXT\" \"$WORK_DIR\"" || exit 1
             mkdir -p "$WORK_DIR/system/system_ext"
             EVAL "ln -sf \"/system_ext\" \"$WORK_DIR/system/system/system_ext\"" || exit 1
             SET_METADATA "system" "system_ext" 0 0 755 "u:object_r:system_file:s0"
@@ -58,7 +67,7 @@ COPY_SOURCE_FIRMWARE()
             [ -f "$WORK_DIR/configs/file_context-system_ext" ] && rm -f "$WORK_DIR/configs/file_context-system_ext"
             [ -f "$WORK_DIR/configs/fs_config-system_ext" ] && rm -f "$WORK_DIR/configs/fs_config-system_ext"
 
-            EVAL "rsync -a --mkpath --delete \"$FW_DIR/$SOURCE_FIRMWARE_PATH/system_ext\" \"$WORK_DIR/system/system\"" || exit 1
+            EVAL "rsync -a --mkpath --delete \"$SOURCE_SYSTEM_EXT\" \"$WORK_DIR/system/system\"" || exit 1
             EVAL "ln -sf \"/system/system_ext\" \"$WORK_DIR/system/system_ext\"" || exit 1
             SET_METADATA "system" "system_ext" 0 0 644 "u:object_r:system_file:s0"
             sed "s/^\/system_ext/\/system\/system_ext/g" "$FW_DIR/$SOURCE_FIRMWARE_PATH/file_context-system_ext" >> "$WORK_DIR/configs/file_context-system"

@@ -13,7 +13,7 @@ for ENTRY in "$NATIVE32_FW/system/system/lib/"*; do
     FILE="system/lib/${ENTRY##*/}"
     [[ "$FILE" == "system/lib/modules" ]] && continue
     if [ -e "$WORK_DIR/system/$FILE" ] || [ -L "$WORK_DIR/system/$FILE" ]; then
-        ABORT "Unexpected S26+ provider at /$FILE"
+        ABORT "Unexpected source donor provider at /$FILE"
     fi
     ADD_TO_WORK_DIR "$NATIVE32_FW" "system" "$FILE" || ABORT "Failed to stage /$FILE"
 done
@@ -26,6 +26,10 @@ unset ENTRY FILE NATIVE32_FW
 
 # These ZZKN APEXs retain the S26+ ARM64 providers and add the G990E ARM32 providers.
 for APEX in com.android.runtime.apex com.android.i18n.apex; do
-    ADD_TO_WORK_DIR "m2sxxx" "system" "system/apex/$APEX" 0 0 644 "u:object_r:system_file:s0" || ABORT
+    APEX_SOURCE=m2sxxx
+    if [[ "${MONSTERROM_ULTRA:-false}" == true && "$APEX" == com.android.runtime.apex ]]; then
+        APEX_SOURCE="$FW_DIR/SM-S948B_EUX/.runtime"
+    fi
+    ADD_TO_WORK_DIR "$APEX_SOURCE" "system" "system/apex/$APEX" 0 0 644 "u:object_r:system_file:s0" || ABORT
 done
-unset APEX
+unset APEX APEX_SOURCE
