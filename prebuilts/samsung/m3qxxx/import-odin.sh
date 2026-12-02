@@ -16,6 +16,8 @@ if [[ "$#" == 2 && "$1" == --inspect ]]; then
     exec python3 "$HERE/odin_zip.py" inspect "$2"
 fi
 OWNER=""
+MODE="${MONSTERROM_METADATA_ONLY:-0}"
+[[ "$MODE" == 0 || "$MODE" == 1 ]] || die "MONSTERROM_METADATA_ONLY must be 0 or 1"
 if [[ "${1:-}" == --termux ]]; then
     die "Android FUSE returns host SELinux labels. Validate a native EROFS test mount before using --termux-native."
 fi
@@ -35,6 +37,14 @@ fi
 SHA="${1,,}"
 ODIN="$(realpath -e -- "$2")"
 DEST="$FW_DIR/SM-S948B_EUX"
+if [[ "$MODE" == 1 ]]; then
+    [[ -n "$OWNER" ]] || die "Metadata-only recovery requires --termux-native"
+    [[ -d "$DEST" && ! -L "$DEST" &&
+          "$(cat "$DEST/.extracted" 2>/dev/null)" == "$BUILD" &&
+          "$(cat "$DEST/.odin-zip.sha256" 2>/dev/null)" == "$SHA" ]] ||
+        die "Metadata-only recovery needs an existing donor tree from this exact Odin ZIP"
+    DEST+="_native_metadata"
+fi
 python3 "$HERE/odin_zip.py" inspect "$ODIN"
 command -v flock >/dev/null || die "Required tool missing: flock"
 mkdir -p "$FW_DIR"
@@ -66,12 +76,39 @@ for TOOL in lz4 simg2img lpunpack mountpoint; do
     command -v "$TOOL" >/dev/null || die "Required tool missing: $TOOL"
 done
 COPY_FLAGS=()
+LOOP=""
+native_mount()
+{
+    LOOP="$(/system/bin/losetup -fsr "$1")" || return 1
+    [[ "$LOOP" =~ ^/dev/(block/)?loop[0-9]+$ ]] || die "Unexpected Android loop device: $LOOP"
+    /system/bin/mount -t erofs -o ro,nosuid,nodev,noexec "$LOOP" "$2"
+}
+
+native_unmount()
+{
+    if mountpoint -q "$1"; then
+        # Toybox normally detaches loops itself; keep ownership of this one
+        # until the explicit losetup cleanup below.
+        /system/bin/umount -D "$1" || return 1
+    fi
+    if [[ "$LOOP" =~ ^/dev/(block/)?loop[0-9]+$ ]]; then
+        /system/bin/losetup -d "$LOOP" || return 1
+    fi
+    LOOP=""
+}
+
 if [[ -n "$OWNER" ]]; then
-    command -v mount >/dev/null || die "Missing Termux util-linux mount"
+    for TOOL in losetup mount umount; do
+        [[ -x "/system/bin/$TOOL" ]] || die "Missing Android /system/bin/$TOOL"
+    done
     grep -qw erofs /proc/filesystems || die "Kernel EROFS support is not available"
-    MOUNT=(mount -n -t erofs -o loop,ro,nosuid,nodev,noexec)
-    UNMOUNT=(umount -n)
-    COPY_FLAGS=(--content-only)
+    MOUNT=(native_mount)
+    UNMOUNT=(native_unmount)
+    if [[ "$MODE" == 1 ]]; then
+        COPY_FLAGS=(--metadata-only)
+    else
+        COPY_FLAGS=(--content-only)
+    fi
 else
     MOUNTER="$(command -v erofsfuse || command -v fuse.erofs)" ||
         die "Missing EROFS FUSE mounter (erofsfuse or fuse.erofs)"
@@ -92,7 +129,7 @@ ACTUAL="$(sha256sum < "$ODIN")"
 TEMP="$(mktemp -d "$FW_DIR/.m3q-XXXXXX")"
 cleanup()
 {
-    if mountpoint -q "$TEMP/mount"; then
+    if [[ -n "$LOOP" ]] || mountpoint -q "$TEMP/mount"; then
         "${UNMOUNT[@]}" "$TEMP/mount" || return 1
     fi
     rm -rf -- "$TEMP"
@@ -110,6 +147,18 @@ for PART in "${PARTITIONS[@]}"; do
     echo "Exporting $PART and Android filesystem metadata"
     lpunpack -p "${PART}_a" "$TEMP/super.img" "$TEMP"
     "${MOUNT[@]}" "$TEMP/${PART}_a.img" "$TEMP/mount"
+    case "$PART" in
+        system)
+            grep -Fxq "ro.build.version.incremental=$BUILD" "$TEMP/mount/system/build.prop" ||
+                die "System build is not $BUILD"
+            grep -Fxq 'ro.build.version.oneui=90500' "$TEMP/mount/system/build.prop" ||
+                die "System does not report One UI 9.5"
+            ;;
+        odm)
+            grep -Fxq 'ro.product.odm.device=m3q' "$TEMP/mount/etc/build.prop" ||
+                die "ODM does not report the S26 Ultra donor device m3q"
+            ;;
+    esac
     python3 "$HERE/../m2sxxx/export_partition.py" "${COPY_FLAGS[@]}" "$TEMP/mount" "$PART" "$TEMP/tree"
     "${UNMOUNT[@]}" "$TEMP/mount"
     rm "$TEMP/${PART}_a.img"
@@ -119,12 +168,6 @@ done
 
 check_contexts "$TEMP/tree"
 
-grep -Fxq "ro.build.version.incremental=$BUILD" "$TEMP/tree/system/system/build.prop" ||
-    die "System build is not $BUILD"
-grep -Fxq 'ro.build.version.oneui=90500' "$TEMP/tree/system/system/build.prop" ||
-    die "System does not report One UI 9.5"
-grep -Fxq 'ro.product.odm.device=m3q' "$TEMP/tree/odm/etc/build.prop" ||
-    die "ODM does not report the S26 Ultra donor device m3q"
 printf '%s' "$BUILD" > "$TEMP/tree/.extracted"
 printf '%s\n' "$SHA" > "$TEMP/tree/.odin-zip.sha256"
 if [[ -n "$OWNER" ]]; then
@@ -133,4 +176,8 @@ if [[ -n "$OWNER" ]]; then
     chown -hR -P -- "$OWNER" "$TEMP/tree"
 fi
 mv -T "$TEMP/tree" "$DEST"
-echo "Prepared $BUILD at $DEST (donor only; no t2s build has run)"
+if [[ "$MODE" == 1 ]]; then
+    echo "Prepared native metadata for $BUILD at $DEST (old donor tree unchanged)"
+else
+    echo "Prepared $BUILD at $DEST (donor only; no t2s build has run)"
+fi

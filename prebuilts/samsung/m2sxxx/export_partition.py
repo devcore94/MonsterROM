@@ -95,13 +95,13 @@ def copy_contents(source, destination):
                 raise ValueError(f"Unsupported special file in donor image: {path}")
 
 
-def export_partition(mount, partition, output, content_only=False):
+def export_partition(mount, partition, output, content_only=False, metadata_only=False):
     if not os.path.ismount(mount):
         raise ValueError(f"Expected a mounted image at {mount}")
     # Android system-as-root stores /system and the early root directory together.
     system_root = partition == "system" and (mount / "system").is_dir()
     destination = output / partition
-    if not content_only:
+    if not content_only and not metadata_only:
         destination.mkdir(exist_ok=True)
         subprocess.run(["rsync", "-aH", "--delete", "--no-owner", "--no-group",
                         "--chmod=Du+rwx,Fu+rw", "--exclude=/lost+found",
@@ -143,9 +143,11 @@ def export_partition(mount, partition, output, content_only=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--content-only", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--content-only", action="store_true")
+    modes.add_argument("--metadata-only", action="store_true")
     parser.add_argument("mount", type=Path)
     parser.add_argument("partition")
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    export_partition(args.mount, args.partition, args.output, args.content_only)
+    export_partition(args.mount, args.partition, args.output, args.content_only, args.metadata_only)

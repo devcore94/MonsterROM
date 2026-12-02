@@ -51,6 +51,23 @@ class ExportTest(unittest.TestCase):
                     EXPORT.export_partition(mount, "system", output, content_only=True)
             self.assertFalse((output / "system").exists())
 
+    def test_metadata_only_never_copies_partition_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            top = Path(temp)
+            mount, output = top / "mount", top / "out"
+            mount.mkdir()
+            output.mkdir()
+            (mount / "fixture").write_text("not copied")
+            with patch.object(EXPORT.os.path, "ismount", return_value=True), \
+                 patch.object(EXPORT, "capabilities", return_value=0), \
+                 patch.object(EXPORT, "read_xattr", return_value=b"u:object_r:system_file:s0"), \
+                 patch.object(EXPORT, "copy_contents", side_effect=AssertionError("no content copy")), \
+                 patch.object(EXPORT.subprocess, "run", side_effect=AssertionError("no rsync")):
+                EXPORT.export_partition(mount, "system", output, metadata_only=True)
+            self.assertFalse((output / "system").exists())
+            self.assertIn("/system/fixture u:object_r:system_file:s0",
+                          (output / "file_context-system").read_text())
+
     def test_scoped_copy_and_original_android_metadata(self):
         with tempfile.TemporaryDirectory() as temp:
             top = Path(temp)

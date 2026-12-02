@@ -56,9 +56,12 @@ dereferencing symlinks. The original owner, mode and label remain in the
 filesystem manifests. The Termux copy stages files and links without
 trying to apply the donor permissions to the Android host.
 
-If an older run already published a tree with FUSE labels, keep it under a
-different name or use a separate `FW_DIR`; do not use its manifests to
-package an image.
+If an older run already published a tree with FUSE labels, do not use those
+manifests. With the identical ZIP and its pinned digest, pass
+`MONSTERROM_METADATA_ONLY=1` after the `env` command above. This writes
+fresh manifests to `out/fw/SM-S948B_EUX_native_metadata` without changing
+the old donor tree or copying its files again. The importer still needs
+temporary space for the super and partition images.
 
 The resulting tree is `out/fw/SM-S948B_EUX`. Its vendor and ODM are
 reference data only. Do not copy the Ultra's vendor, ODM, boot or modem
