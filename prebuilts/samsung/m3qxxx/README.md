@@ -157,3 +157,17 @@ install the ARM32 APEX replacements, apply ROM modules, edit or sign APEXs,
 or package a ROM. Stock boot image signatures are left intact. The output
 is only for inspection. Use Linux with an rsync version supporting
 `--mkpath` and enough space for another copy of the input partitions.
+
+To measure the smoke tree using its Android manifests without building a
+ROM or using root:
+
+```bash
+bash prebuilts/samsung/m3qxxx/check-smoke-erofs.sh --check-tool
+bash prebuilts/samsung/m3qxxx/check-smoke-erofs.sh
+```
+
+If no compatible tool is found, `--build-tool` in Ubuntu builds just
+`mkfs.erofs` from MonsterROM's pinned dependency (requires CMake, Clang,
+Make and Git). A plain distribution tool may lack the Android metadata
+flags. The actual probe writes and deletes one scratch image at a time,
+requires 14 GiB free, and reports the measured margin **before AVB**.
