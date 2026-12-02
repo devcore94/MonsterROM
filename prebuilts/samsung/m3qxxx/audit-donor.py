@@ -17,7 +17,7 @@ STOCK_M2S = {
     "com.android.i18n": "df3984bceb9ce6923817c0ae8bfd7ed4818aa01bd8f057b625ec039bad3a0d7c",
 }
 ARCHIVE_X = re.compile(r"[0-9a-f]{64}")
-LABEL_X = re.compile(r"u:object_r:[A-Za-z0-9_]+:s[0-9]+(?::[A-Za-z0-9_,.:-]+)?")
+LABEL_X = re.compile(r"u:object_r:[A-Za-z0-9_.-]+:s[0-9]+(?::[A-Za-z0-9_,.:-]+)?")
 
 
 def receipt(directory):

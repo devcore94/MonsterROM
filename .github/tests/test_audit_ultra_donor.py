@@ -49,6 +49,13 @@ class AuditTest(unittest.TestCase):
         self.assertNotEqual(0, r.returncode)
         self.assertIn("different Odin ZIPs", r.stderr)
 
+    def test_accepts_samsung_hyphenated_vendor_type(self):
+        (self.metadata / "file_context-vendor").write_text(
+            "/vendor/bin/diag-router u:object_r:vendor_diag-router_exec:s0\n")
+        r = self.audit()
+        self.assertEqual(0, r.returncode, r.stderr)
+        self.assertIn("vendor_diag-router_exec", r.stdout)
+
     def test_generic_host_metadata_fails(self):
         (self.metadata / "file_context-system").write_text("/system u:object_r:fuse:s0\n")
         r = self.audit()
