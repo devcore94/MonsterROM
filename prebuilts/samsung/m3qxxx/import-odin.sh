@@ -15,15 +15,25 @@ die()
 if [[ "$#" == 2 && "$1" == --inspect ]]; then
     exec python3 "$HERE/odin_zip.py" inspect "$2"
 fi
+OWNER=""
+if [[ "${1:-}" == --termux ]]; then
+    [[ "$#" == 4 && "$2" =~ ^[1-9][0-9]*:[1-9][0-9]*$ ]] ||
+        die "Usage: $0 --termux APP_UID:APP_GID ZIP_SHA256 Odin.zip"
+    [[ "$(id -u)" == 0 && -x /system/bin/umount ]] ||
+        die "--termux requires a real Android root shell, not PRoot"
+    OWNER="$2"
+    shift 2
+fi
 if [[ "$#" != 2 || ! "$1" =~ ^[0-9A-Fa-f]{64}$ ]]; then
-    echo "Usage: $0 --inspect Odin.zip | ZIP_SHA256 Odin.zip" >&2
+    echo "Usage: $0 --inspect Odin.zip | [--termux APP_UID:APP_GID] ZIP_SHA256 Odin.zip" >&2
     exit 2
 fi
-: "${FW_DIR:?Source buildenv.sh t2s first}"
+: "${FW_DIR:?Set FW_DIR to your project out/fw directory or source buildenv.sh t2s first}"
 SHA="${1,,}"
 ODIN="$(realpath -e -- "$2")"
 DEST="$FW_DIR/SM-S948B_EUX"
 python3 "$HERE/odin_zip.py" inspect "$ODIN"
+command -v flock >/dev/null || die "Required tool missing: flock"
 mkdir -p "$FW_DIR"
 exec 9>"$FW_DIR/.m3q-import.lock"
 flock 9
@@ -36,9 +46,20 @@ if [[ -e "$DEST" || -L "$DEST" ]]; then
     fi
     die "A different or incomplete firmware tree exists at $DEST; move it aside"
 fi
-for TOOL in lz4 simg2img lpunpack fuse.erofs fusermount3 rsync mountpoint; do
+for TOOL in lz4 simg2img lpunpack rsync mountpoint; do
     command -v "$TOOL" >/dev/null || die "Required tool missing: $TOOL"
 done
+MOUNTER="$(command -v erofsfuse || command -v fuse.erofs)" ||
+    die "Missing EROFS FUSE mounter (erofsfuse or fuse.erofs)"
+if [[ -n "$OWNER" ]]; then
+    UNMOUNT=(/system/bin/umount)
+elif command -v fusermount3 >/dev/null; then
+    UNMOUNT=(fusermount3 -u)
+elif command -v fusermount >/dev/null; then
+    UNMOUNT=(fusermount -u)
+else
+    die "Missing fusermount3 or fusermount"
+fi
 [[ -c /dev/fuse ]] || die "A Linux host with /dev/fuse is required to preserve Android SELinux labels and capabilities"
 ACTUAL="$(sha256sum < "$ODIN")"
 [[ "${ACTUAL%% *}" == "$SHA" ]] || die "SHA-256 mismatch: $ODIN"
@@ -47,12 +68,13 @@ TEMP="$(mktemp -d "$FW_DIR/.m3q-XXXXXX")"
 cleanup()
 {
     if mountpoint -q "$TEMP/mount"; then
-        fusermount3 -u "$TEMP/mount" || return 1
+        "${UNMOUNT[@]}" "$TEMP/mount" || return 1
     fi
     rm -rf -- "$TEMP"
 }
 trap cleanup EXIT
 mkdir "$TEMP/mount" "$TEMP/tree"
+echo "Streaming $BUILD super image"
 python3 "$HERE/odin_zip.py" stream-super "$ODIN" | lz4 -dc > "$TEMP/super.sparse"
 simg2img "$TEMP/super.sparse" "$TEMP/super.img"
 rm "$TEMP/super.sparse"
@@ -60,10 +82,11 @@ rm "$TEMP/super.sparse"
 # Export donor userspace and vendor/ODM reference data. Do not select the
 # Ultra's vendor, ODM, boot or modem as the target phone's firmware.
 for PART in system system_ext product vendor odm; do
+    echo "Exporting $PART and Android filesystem metadata"
     lpunpack -p "${PART}_a" "$TEMP/super.img" "$TEMP"
-    fuse.erofs "$TEMP/${PART}_a.img" "$TEMP/mount"
+    "$MOUNTER" "$TEMP/${PART}_a.img" "$TEMP/mount"
     python3 "$HERE/../m2sxxx/export_partition.py" "$TEMP/mount" "$PART" "$TEMP/tree"
-    fusermount3 -u "$TEMP/mount"
+    "${UNMOUNT[@]}" "$TEMP/mount"
     rm "$TEMP/${PART}_a.img"
     LC_ALL=C sort -o "$TEMP/tree/fs_config-$PART" "$TEMP/tree/fs_config-$PART"
     LC_ALL=C sort -o "$TEMP/tree/file_context-$PART" "$TEMP/tree/file_context-$PART"
@@ -77,5 +100,10 @@ grep -Fxq 'ro.product.odm.device=m3q' "$TEMP/tree/odm/etc/build.prop" ||
     die "ODM does not report the S26 Ultra donor device m3q"
 printf '%s' "$BUILD" > "$TEMP/tree/.extracted"
 printf '%s\n' "$SHA" > "$TEMP/tree/.odin-zip.sha256"
+if [[ -n "$OWNER" ]]; then
+    # The manifest already holds the original Android ownership. Make the
+    # exported files usable by Termux without following donor symlinks.
+    chown -hR -P -- "$OWNER" "$TEMP/tree"
+fi
 mv -T "$TEMP/tree" "$DEST"
 echo "Prepared $BUILD at $DEST (donor only; no t2s build has run)"

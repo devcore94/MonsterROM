@@ -53,6 +53,12 @@ class OdinZipTest(unittest.TestCase):
         self.assertIn(b"SM-S948B S948BXXU6ZZKU", r.stdout)
         self.assertIn(AP.encode(), r.stdout)
 
+    def test_termux_rejects_root_as_export_owner(self):
+        r = subprocess.run([HERE / "import-odin.sh", "--termux", "0:0", "a" * 64, self.archive],
+                           capture_output=True, check=False)
+        self.assertNotEqual(0, r.returncode)
+        self.assertIn(b"APP_UID:APP_GID", r.stderr)
+
     def test_streams_only_the_super_image_from_ap(self):
         self.make_zip()
         r = self.invoke("stream-super")
