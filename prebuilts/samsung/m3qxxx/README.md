@@ -109,3 +109,24 @@ on donor-specific patches or host tools that have not yet been validated.
 ```bash
 python3 -B -m unittest discover -s .github/tests -p test_m3q_odin_zip.py -v
 ```
+
+### Stock S21+ input on a rooted Termux host
+
+This imports the AUT HZC2 AP for the Ultra development work tree only.
+Run from the checkout in private Termux storage, outside PRoot. It does not
+replace an existing import, use live device partitions, extract modem data,
+or create flashable output. It does not substitute for the release firmware
+extractor, which generates additional boot/AVB and partition metadata.
+
+```bash
+zip="/path/to/G996BXXSJHZC2_AUT.zip"
+script="$PWD/prebuilts/samsung/m3qxxx/import-stock-t2s.sh"
+bash "$script" --inspect "$zip"
+# Use a trusted SHA-256 if available; a local hash only pins your copy.
+sha=$(sha256sum < "$zip"); sha=${sha%% *}
+su -c "'$PREFIX/bin/env' PATH='$PREFIX/bin:/system/bin' FW_DIR='$PWD/out/fw' '$PREFIX/bin/bash' '$script' --termux-native '$(id -u):$(id -g)' '$sha' '$zip'"
+```
+
+The importer checks for at least 32 GiB of free working space, verifies the
+AP member CRC and mounted system build, and stages `out/fw/SM-G996B_AUT`
+with stock boot and native filesystem manifests. The S21 FE input is separate.
