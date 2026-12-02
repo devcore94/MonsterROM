@@ -128,7 +128,12 @@ def export_partition(mount, partition, output, content_only=False):
             mode = stat.S_IMODE(metadata.st_mode)
             cap = capabilities(path)
             print(f"{entry} {metadata.st_uid} {metadata.st_gid} {mode:o} capabilities={cap:#x}", file=config)
-            label = read_xattr(path, "security.selinux").rstrip(b"\0").decode()
+            try:
+                label = read_xattr(path, "security.selinux").rstrip(b"\0").decode()
+            except OSError as error:
+                raise ValueError(f"Unable to read donor SELinux label at {absolute}: {error}") from error
+            if label == "u:object_r:fuse:s0":
+                raise ValueError(f"Host FUSE label at {absolute}; use a read-only native EROFS mount or an image-native metadata reader")
             escaped = re.sub(r"([\\.^$*+?{}\[\]()|\s])", r"\\\1", absolute)
             print(f"{escaped} {label}", file=contexts)
 

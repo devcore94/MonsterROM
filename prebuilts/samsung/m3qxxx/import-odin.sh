@@ -17,15 +17,18 @@ if [[ "$#" == 2 && "$1" == --inspect ]]; then
 fi
 OWNER=""
 if [[ "${1:-}" == --termux ]]; then
+    die "Android FUSE returns host SELinux labels. Validate a native EROFS test mount before using --termux-native."
+fi
+if [[ "${1:-}" == --termux-native ]]; then
     [[ "$#" == 4 && "$2" =~ ^[1-9][0-9]*:[1-9][0-9]*$ ]] ||
-        die "Usage: $0 --termux APP_UID:APP_GID ZIP_SHA256 Odin.zip"
+        die "Usage: $0 --termux-native APP_UID:APP_GID ZIP_SHA256 Odin.zip"
     [[ "$(id -u)" == 0 && -x /system/bin/umount ]] ||
-        die "--termux requires a real Android root shell, not PRoot"
+        die "--termux-native requires a real Android root shell, not PRoot"
     OWNER="$2"
     shift 2
 fi
 if [[ "$#" != 2 || ! "$1" =~ ^[0-9A-Fa-f]{64}$ ]]; then
-    echo "Usage: $0 --inspect Odin.zip | [--termux APP_UID:APP_GID] ZIP_SHA256 Odin.zip" >&2
+    echo "Usage: $0 --inspect Odin.zip | [--termux-native APP_UID:APP_GID] ZIP_SHA256 Odin.zip" >&2
     exit 2
 fi
 : "${FW_DIR:?Set FW_DIR to your project out/fw directory or source buildenv.sh t2s first}"
@@ -37,10 +40,23 @@ command -v flock >/dev/null || die "Required tool missing: flock"
 mkdir -p "$FW_DIR"
 exec 9>"$FW_DIR/.m3q-import.lock"
 flock 9
+PARTITIONS=(system system_ext product vendor odm)
+check_contexts()
+{
+    local PART CTX
+    for PART in "${PARTITIONS[@]}"; do
+        CTX="$1/file_context-$PART"
+        [[ -s "$CTX" ]] || die "Missing or empty donor labels for $PART at $1"
+        if awk '$NF == "u:object_r:fuse:s0" { bad=1; exit } END { exit !bad }' "$CTX"; then
+            die "Cached donor labels for $PART are Android FUSE host labels. Preserve this tree for reference; import again into a separate path."
+        fi
+    done
+}
 
 if [[ -e "$DEST" || -L "$DEST" ]]; then
     if [[ ! -L "$DEST" && "$(cat "$DEST/.extracted" 2>/dev/null)" == "$BUILD" &&
           "$(cat "$DEST/.odin-zip.sha256" 2>/dev/null)" == "$SHA" ]]; then
+        check_contexts "$DEST"
         echo "The $BUILD source is already prepared at $DEST"
         exit 0
     fi
@@ -49,23 +65,27 @@ fi
 for TOOL in lz4 simg2img lpunpack mountpoint; do
     command -v "$TOOL" >/dev/null || die "Required tool missing: $TOOL"
 done
-MOUNTER="$(command -v erofsfuse || command -v fuse.erofs)" ||
-    die "Missing EROFS FUSE mounter (erofsfuse or fuse.erofs)"
 COPY_FLAGS=()
 if [[ -n "$OWNER" ]]; then
-    UNMOUNT=(/system/bin/umount)
+    command -v mount >/dev/null || die "Missing Termux util-linux mount"
+    grep -qw erofs /proc/filesystems || die "Kernel EROFS support is not available"
+    MOUNT=(mount -n -t erofs -o loop,ro,nosuid,nodev,noexec)
+    UNMOUNT=(umount -n)
     COPY_FLAGS=(--content-only)
-elif command -v fusermount3 >/dev/null; then
-    UNMOUNT=(fusermount3 -u)
-elif command -v fusermount >/dev/null; then
-    UNMOUNT=(fusermount -u)
 else
-    die "Missing fusermount3 or fusermount"
-fi
-if [[ -z "$OWNER" ]]; then
+    MOUNTER="$(command -v erofsfuse || command -v fuse.erofs)" ||
+        die "Missing EROFS FUSE mounter (erofsfuse or fuse.erofs)"
+    MOUNT=("$MOUNTER")
+    if command -v fusermount3 >/dev/null; then
+        UNMOUNT=(fusermount3 -u)
+    elif command -v fusermount >/dev/null; then
+        UNMOUNT=(fusermount -u)
+    else
+        die "Missing fusermount3 or fusermount"
+    fi
+    [[ -c /dev/fuse ]] || die "A Linux host with /dev/fuse is required for FUSE export"
     command -v rsync >/dev/null || die "Required tool missing: rsync"
 fi
-[[ -c /dev/fuse ]] || die "A Linux host with /dev/fuse is required to preserve Android SELinux labels and capabilities"
 ACTUAL="$(sha256sum < "$ODIN")"
 [[ "${ACTUAL%% *}" == "$SHA" ]] || die "SHA-256 mismatch: $ODIN"
 
@@ -86,16 +106,18 @@ rm "$TEMP/super.sparse"
 
 # Export donor userspace and vendor/ODM reference data. Do not select the
 # Ultra's vendor, ODM, boot or modem as the target phone's firmware.
-for PART in system system_ext product vendor odm; do
+for PART in "${PARTITIONS[@]}"; do
     echo "Exporting $PART and Android filesystem metadata"
     lpunpack -p "${PART}_a" "$TEMP/super.img" "$TEMP"
-    "$MOUNTER" "$TEMP/${PART}_a.img" "$TEMP/mount"
+    "${MOUNT[@]}" "$TEMP/${PART}_a.img" "$TEMP/mount"
     python3 "$HERE/../m2sxxx/export_partition.py" "${COPY_FLAGS[@]}" "$TEMP/mount" "$PART" "$TEMP/tree"
     "${UNMOUNT[@]}" "$TEMP/mount"
     rm "$TEMP/${PART}_a.img"
     LC_ALL=C sort -o "$TEMP/tree/fs_config-$PART" "$TEMP/tree/fs_config-$PART"
     LC_ALL=C sort -o "$TEMP/tree/file_context-$PART" "$TEMP/tree/file_context-$PART"
 done
+
+check_contexts "$TEMP/tree"
 
 grep -Fxq "ro.build.version.incremental=$BUILD" "$TEMP/tree/system/system/build.prop" ||
     die "System build is not $BUILD"

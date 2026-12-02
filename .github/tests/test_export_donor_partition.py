@@ -38,6 +38,19 @@ class ExportTest(unittest.TestCase):
                         EXPORT.read_xattr(path, name)
                     self.assertEqual(errno.ENODATA, caught.exception.errno)
 
+    def test_rejects_host_fuse_label_before_staging(self):
+        with tempfile.TemporaryDirectory() as temp:
+            top = Path(temp)
+            mount, output = top / "mount", top / "out"
+            mount.mkdir()
+            output.mkdir()
+            with patch.object(EXPORT.os.path, "ismount", return_value=True), \
+                 patch.object(EXPORT, "capabilities", return_value=0), \
+                 patch.object(EXPORT, "read_xattr", return_value=b"u:object_r:fuse:s0"):
+                with self.assertRaisesRegex(ValueError, "Host FUSE label"):
+                    EXPORT.export_partition(mount, "system", output, content_only=True)
+            self.assertFalse((output / "system").exists())
+
     def test_scoped_copy_and_original_android_metadata(self):
         with tempfile.TemporaryDirectory() as temp:
             top = Path(temp)

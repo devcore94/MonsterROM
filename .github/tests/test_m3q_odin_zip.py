@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Host-only checks for the Ultra donor inventory and streamed AP reader."""
 import io
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -54,10 +55,25 @@ class OdinZipTest(unittest.TestCase):
         self.assertIn(AP.encode(), r.stdout)
 
     def test_termux_rejects_root_as_export_owner(self):
-        r = subprocess.run([HERE / "import-odin.sh", "--termux", "0:0", "a" * 64, self.archive],
+        r = subprocess.run([HERE / "import-odin.sh", "--termux-native", "0:0", "a" * 64, self.archive],
                            capture_output=True, check=False)
         self.assertNotEqual(0, r.returncode)
         self.assertIn(b"APP_UID:APP_GID", r.stderr)
+
+    def test_rejects_cached_manifests_with_host_labels(self):
+        self.make_zip()
+        fw = self.archive.parent / "fw"
+        donor = fw / "SM-S948B_EUX"
+        donor.mkdir(parents=True)
+        (donor / ".extracted").write_text("S948BXXU6ZZKU")
+        (donor / ".odin-zip.sha256").write_text("a" * 64)
+        (donor / "file_context-system").write_text("/ u:object_r:fuse:s0\n")
+        r = subprocess.run([HERE / "import-odin.sh", "a" * 64, self.archive],
+                           env={**os.environ, "FW_DIR": str(fw)},
+                           capture_output=True, check=False)
+        self.assertNotEqual(0, r.returncode)
+        self.assertIn(b"Android FUSE host labels", r.stderr)
+        self.assertTrue(donor.is_dir())
 
     def test_streams_only_the_super_image_from_ap(self):
         self.make_zip()

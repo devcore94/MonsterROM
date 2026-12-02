@@ -24,7 +24,9 @@ properties. It refuses to overwrite an existing donor tree.
 
 ### Rooted Android host (Termux, outside PRoot)
 
-Use the verified root and EROFS mount path. Install the native Termux tools
+Android FUSE exposes the host label rather than the stored donor label.
+Use this mode only after a read-only native EROFS test mount exposes a known
+label from a fixture as expected. Install the native Termux tools
 as the normal app user, before switching to root:
 
 ```bash
@@ -43,16 +45,20 @@ script="$PWD/prebuilts/samsung/m3qxxx/import-odin.sh"
 bash "$script" --inspect "$zip"
 mkdir -p "$PWD/out/fw"
 sha=$(sha256sum < "$zip"); sha=${sha%% *}
-su -c "'$PREFIX/bin/env' PATH='$PREFIX/bin:/system/bin' FW_DIR='$PWD/out/fw' '$PREFIX/bin/bash' '$script' --termux '$(id -u):$(id -g)' '$sha' '$zip'"
+su -c "'$PREFIX/bin/env' PATH='$PREFIX/bin:/system/bin' FW_DIR='$PWD/out/fw' '$PREFIX/bin/bash' '$script' --termux-native '$(id -u):$(id -g)' '$sha' '$zip'"
 ```
 
 If Downloads isn't accessible in Termux, run `termux-setup-storage` from
 the normal Termux prompt and grant access. Keep the donor tree itself in
-Termux private storage. `--termux` unmounts using Android's `umount` and
+Termux private storage. `--termux-native` uses a read-only, no-exec loop mount and
 hands the exported staging tree back to the Termux app user without
 dereferencing symlinks. The original owner, mode and label remain in the
 filesystem manifests. The Termux copy stages files and links without
 trying to apply the donor permissions to the Android host.
+
+If an older run already published a tree with FUSE labels, keep it under a
+different name or use a separate `FW_DIR`; do not use its manifests to
+package an image.
 
 The resulting tree is `out/fw/SM-S948B_EUX`. Its vendor and ODM are
 reference data only. Do not copy the Ultra's vendor, ODM, boot or modem
