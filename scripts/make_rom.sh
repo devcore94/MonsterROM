@@ -15,6 +15,7 @@ FORCE=false
 BUILD_ROM=false
 BUILD_TARGET_FILES=true
 BUILD_FLASHABLE_ZIP=false
+SMOKE_PATCHES=false
 
 START_TIME="$(date +%s)"
 
@@ -62,6 +63,8 @@ PREPARE_SCRIPT()
         elif [[ "$1" == "--no-target-files" ]] || [[ "$1" == "-x" ]]; then
             BUILD_TARGET_FILES=false
             BUILD_FLASHABLE_ZIP=false
+        elif [[ "$1" == "--smoke-patches" ]]; then
+            SMOKE_PATCHES=true
         elif [[ "$1" == "--build-rom-zip" ]] || [[ "$1" == "-z" ]]; then
             BUILD_TARGET_FILES=true
             BUILD_FLASHABLE_ZIP=true
@@ -100,11 +103,18 @@ PRINT_USAGE()
     echo "Usage: make_rom [options]" >&2
     echo " -f, --force : Force ROM build" >&2
     echo " -x, --no-target-files : Do not build target-files zip" >&2
+    echo " --smoke-patches : Apply only SELinux and document-scan in the Ultra smoke tree" >&2
     echo " -z, --build-rom-zip : Build flashable zip" >&2
 }
 # ]
 
 PREPARE_SCRIPT "$@"
+
+if $SMOKE_PATCHES && [[ "${MONSTERROM_ULTRA:-false}" != true ||
+                       "${MONSTERROM_ULTRA_SMOKE:-false}" != true ]]; then
+    LOGE "--smoke-patches requires source buildenv.sh --ultra-smoke t2s"
+    exit 1
+fi
 
 if [[ "${MONSTERROM_ULTRA:-false}" == true ]]; then
     if [[ "$TARGET_CODENAME" != t2s || "$SOURCE_FIRMWARE_PATH" != SM-S948B_EUX ||
@@ -145,6 +155,11 @@ if [[ "${MONSTERROM_ULTRA:-false}" == true ]]; then
             exit 1
         fi
         "$SRC_DIR/scripts/internal/create_work_dir.sh" || exit 1
+        if $SMOKE_PATCHES; then
+            bash "$SRC_DIR/scripts/internal/apply_ultra_smoke_patches.sh" || exit 1
+            LOG "ULTRA_SMOKE_PATCHES_OK: $WORK_DIR (not flashable)"
+            exit 0
+        fi
         LOG "Ultra smoke work tree ready: $WORK_DIR (no ROM patches or flashable ZIP)"
         exit 0
     fi

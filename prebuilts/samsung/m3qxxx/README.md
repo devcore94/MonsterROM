@@ -171,3 +171,9 @@ If no compatible tool is found, `--build-tool` in Ubuntu builds just
 Make and Git). A plain distribution tool may lack the Android metadata
 flags. The actual probe writes and deletes one scratch image at a time,
 requires 14 GiB free, and reports the measured margin **before AVB**.
+
+After staging, `run_cmd make_rom -x --smoke-patches` rebuilds the isolated
+smoke tree and additionally runs only the t2s SELinux and document-scan
+modules. It verifies the installed stock 30.0 mappings and both patched
+libraries, then stops. No ARM32 stage, Apktool, APEX signing or packaging
+is run. A normal `make_rom -x` in the smoke profile still stops after copying.
