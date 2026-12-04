@@ -52,6 +52,10 @@ if [[ "$SOURCE_SECURITY_CONFIG_ESE_CHIP_VENDOR" == "NXP" ]] && [[ "$SOURCE_SECUR
 fi
 
 if [[ "$SOURCE_SECURITY_CONFIG_ESE_CHIP_VENDOR" != "none" ]] && [[ "$SOURCE_SECURITY_CONFIG_ESE_COS_NAME" != "none" ]]; then
+    ESE_SEM_SERVICE_MANAGER_SMALI="smali_classes6/com/samsung/android/service/SemService/SemServiceManager.smali"
+    if [[ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]]; then
+        ESE_SEM_SERVICE_MANAGER_SMALI="smali_classes7/com/samsung/android/service/SemService/SemServiceManager.smali"
+    fi
     if [[ "$SOURCE_SECURITY_CONFIG_ESE_COS_NAME" != "$TARGET_SECURITY_CONFIG_ESE_COS_NAME" ]]; then
         if [[ "$TARGET_SECURITY_CONFIG_ESE_CHIP_VENDOR" == "MULTI" ]]; then
             GEMALTO_COS_NAME="${TARGET_SECURITY_CONFIG_ESE_COS_NAME%%_*}"
@@ -113,23 +117,29 @@ if [[ "$SOURCE_SECURITY_CONFIG_ESE_CHIP_VENDOR" != "none" ]] && [[ "$SOURCE_SECU
     fi
     if [[ "$SOURCE_SECURITY_CONFIG_ESE_CHIP_VENDOR" != "$TARGET_SECURITY_CONFIG_ESE_CHIP_VENDOR" ]]; then
         SMALI_PATCH "system" "system/framework/framework.jar" \
-            "smali_classes6/com/samsung/android/service/SemService/SemServiceManager.smali" "replaceall" \
+            "$ESE_SEM_SERVICE_MANAGER_SMALI" "replaceall" \
             "$SOURCE_SECURITY_CONFIG_ESE_CHIP_VENDOR" \
             "${TARGET_SECURITY_CONFIG_ESE_CHIP_VENDOR//none/}"
     fi
     if [[ "$SOURCE_SECURITY_CONFIG_ESE_COS_NAME" != "$TARGET_SECURITY_CONFIG_ESE_COS_NAME" ]]; then
         SMALI_PATCH "system" "system/framework/framework.jar" \
-            "smali_classes6/com/samsung/android/service/SemService/SemServiceManager.smali" "replaceall" \
+            "$ESE_SEM_SERVICE_MANAGER_SMALI" "replaceall" \
             "$SOURCE_SECURITY_CONFIG_ESE_COS_NAME" \
             "${TARGET_SECURITY_CONFIG_ESE_COS_NAME//none/}"
     fi
+    unset ESE_SEM_SERVICE_MANAGER_SMALI
+    ESE_SYSTEM_CONFIG_SMALI="smali/com/android/server/SystemConfig.smali"
+    if [[ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]]; then
+        ESE_SYSTEM_CONFIG_SMALI="smali_classes2/com/android/server/SystemConfig.smali"
+    fi
     if [[ "$SOURCE_SECURITY_CONFIG_ESE_COS_NAME" != "$TARGET_SECURITY_CONFIG_ESE_COS_NAME" ]]; then
         SMALI_PATCH "system" "system/framework/services.jar" \
-            "smali/com/android/server/SystemConfig.smali" "replace" \
+            "$ESE_SYSTEM_CONFIG_SMALI" "replace" \
             "readAllPermissions()V" \
             "eSE_COS: $SOURCE_SECURITY_CONFIG_ESE_COS_NAME" \
             "eSE_COS: ${TARGET_SECURITY_CONFIG_ESE_COS_NAME//none/}"
     fi
+    unset ESE_SYSTEM_CONFIG_SMALI
     if [[ "$SOURCE_SECURITY_CONFIG_ESE_CHIP_VENDOR" != "$TARGET_SECURITY_CONFIG_ESE_CHIP_VENDOR" ]]; then
         SMALI_PATCH "system" "system/framework/services.jar" \
             "smali_classes2/com/samsung/ucm/ucmservice/CredentialManagerService.smali" "replaceall" \
