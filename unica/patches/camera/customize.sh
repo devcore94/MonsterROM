@@ -103,6 +103,10 @@ if ! grep -q "ENABLE_SINGLE_TAKE_LITE.*true" "$WORK_DIR/system/system/cameradata
             ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "vendor" \
                 "etc/singletake/SmartCrop/SmartCrop.tflite" 0 0 644 "u:object_r:vendor_configs_file:s0"
         fi
+    elif [[ "$SOURCE_PLATFORM_SDK_VERSION" == 37 ]] && \
+            [ -f "$FW_DIR/$SOURCE_FIRMWARE_PATH/vendor/etc/singletake/saliency/08-17_SingleTake_SaliencySmartCrop_v1.0.0.dlc" ] && \
+            [ -f "$WORK_DIR/vendor/etc/singletake/SmartCrop/SmartCrop.tflite" ]; then
+        LOG "- Keeping the t2s SmartCrop model and vendor engine for SDK 37"
     else
         # TODO handle this condition
         # shellcheck disable=SC2034
@@ -349,10 +353,14 @@ fi
 while IFS= read -r f; do
     HEX_PATCH "$f" "726f2e70726f647563742e6d6f64656c00" "726f2e626f6f742e656d2e6d6f64656c00"
 done < <(grep -r -w -l "ro.product.model" "$WORK_DIR/vendor" | grep "camera")
-HEX_PATCH "$WORK_DIR/system/system/lib/libstagefright.so" \
-    "726f2e70726f647563742e6d6f64656c00" "726f2e626f6f742e656d2e6d6f64656c00"
-HEX_PATCH "$WORK_DIR/system/system/lib64/libstagefright.so" \
-    "726f2e70726f647563742e6d6f64656c00" "726f2e626f6f742e656d2e6d6f64656c00"
+if [ -f "$WORK_DIR/system/system/lib/libstagefright.so" ]; then
+    HEX_PATCH "$WORK_DIR/system/system/lib/libstagefright.so" \
+        "726f2e70726f647563742e6d6f64656c00" "726f2e626f6f742e656d2e6d6f64656c00"
+fi
+if [ -f "$WORK_DIR/system/system/lib64/libstagefright.so" ]; then
+    HEX_PATCH "$WORK_DIR/system/system/lib64/libstagefright.so" \
+        "726f2e70726f647563742e6d6f64656c00" "726f2e626f6f742e656d2e6d6f64656c00"
+fi
 
 # Fix object capture
 if [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "essi" ]]; then
@@ -413,12 +421,11 @@ if [ ! "$(find "$WORK_DIR/product/overlay" -maxdepth 1 -type f -name "SystemUI*"
     fi
 fi
 
-# Keep the Samsung Camera contract in step with the One UI 9.5 donor.
+# Keep the Samsung Camera processor check compatible with the One UI 9.5 donor.
+# The APK already defines V9_5 (90500) in its native version enum.
 if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
     APPLY_PATCH "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" \
         "$MODPATH/SamsungCamera.apk/0001-Recheck-processor-state-after-timed-wait.patch"
-    APPLY_PATCH "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" \
-        "$MODPATH/SamsungCamera.apk/0002-Accept-One-UI-9.5-with-the-camera-contract.patch"
 fi
 
 unset SOURCE_FIRMWARE_PATH TARGET_FIRMWARE_PATH \
