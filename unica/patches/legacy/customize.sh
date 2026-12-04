@@ -197,9 +197,17 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "36" ]; then
     if [ ! "$(GET_PROP "ro.telephony.sim_slots.count")" ] && \
             ! grep -q "ro.telephony.sim_slots.count" "$WORK_DIR/vendor/bin/secril_config_svc" && \
             ! grep -q -r "config_num_physical_slots" "$WORK_DIR/vendor/overlay"; then
-        PATCHED=true
-        APPLY_PATCH "system" "system/framework/telephony-common.jar" \
-            "$MODPATH/ril/telephony-common.jar/0001-Backport-legacy-UiccController-code.patch"
+        DECODE_APK "system" "system/framework/telephony-common.jar"
+        UICC_CONTROLLER_SMALI="$APKTOOL_DIR/system/framework/telephony-common.jar/smali/com/android/internal/telephony/uicc/UiccController.smali"
+        if grep -Fq '"ro.vendor.api_level"' "$UICC_CONTROLLER_SMALI" && \
+                grep -Fq 'Adjusting numPhysicalSlots for firstApiLevel' "$UICC_CONTROLLER_SMALI"; then
+            LOG "One UI 9 UiccController already handles legacy vendor API levels"
+        else
+            PATCHED=true
+            APPLY_PATCH "system" "system/framework/telephony-common.jar" \
+                "$MODPATH/ril/telephony-common.jar/0001-Backport-legacy-UiccController-code.patch"
+        fi
+        unset UICC_CONTROLLER_SMALI
     fi
 fi
 
