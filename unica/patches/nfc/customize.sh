@@ -1,5 +1,27 @@
 # [
 _LOG() { if $DEBUG; then LOGW "$1"; else ABORT "$1"; fi }
+
+ADD_NXP_API36_BLOBS()
+{
+    local NFC_COMPAT_ROOT="$FW_DIR/SM-G990E_THL"
+    local NFC_LIB_DIR="$1"
+    local NFC_LIB
+
+    if [ "$(GET_PROP "$NFC_COMPAT_ROOT/system/system/build.prop" "ro.build.version.sdk")" != "36" ]; then
+        ABORT "NXP_SN100U NFC compatibility requires the reviewed SDK 36 Exynos 2100 firmware"
+        return 1
+    fi
+
+    LOG "- Adding SDK 36 NXP_SN100U system libraries for $NFC_LIB_DIR"
+    for NFC_LIB in libnfc_nci_jni.so libnfc_prop_extn.so libnfc_vendor_extn.so; do
+        if [ ! -f "$NFC_COMPAT_ROOT/system/system/$NFC_LIB_DIR/$NFC_LIB" ]; then
+            ABORT "SDK 36 NXP_SN100U library not found: $NFC_LIB_DIR/$NFC_LIB"
+            return 1
+        fi
+        ADD_TO_WORK_DIR "$NFC_COMPAT_ROOT" "system" "system/$NFC_LIB_DIR/$NFC_LIB" \
+            0 0 644 "u:object_r:system_lib_file:s0" || return 1
+    done
+}
 # ]
 
 TARGET_FIRMWARE_PATH="$(cut -d "/" -f 1 -s <<< "$TARGET_FIRMWARE")_$(cut -d "/" -f 2 -s <<< "$TARGET_FIRMWARE")"
@@ -47,9 +69,7 @@ elif [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib/libnfc_nci_jni.so" ];
     ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib/libnfc_prop_extn.so" 0 0 644 "u:object_r:system_lib_file:s0"
     ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib/libnfc_vendor_extn.so" 0 0 644 "u:object_r:system_lib_file:s0"
 elif [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_nxpsn_jni.so" ]; then
-    # TODO
-    _LOG "Missing prebuilt blobs for NXP_SN100U NFC chip"
-    return 0
+    ADD_NXP_API36_BLOBS "lib" || return 1
 fi
 if [ -f "$WORK_DIR/system/system/lib64/libnfc_nci_jni.so" ]; then
     if [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_nci_jni.so" ] && \
@@ -66,9 +86,7 @@ elif [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_nci_jni.so" 
     ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib64/libnfc_prop_extn.so" 0 0 644 "u:object_r:system_lib_file:s0"
     ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib64/libnfc_vendor_extn.so" 0 0 644 "u:object_r:system_lib_file:s0"
 elif [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_nxpsn_jni.so" ]; then
-    # TODO
-    _LOG "Missing prebuilt blobs for NXP_SN100U NFC chip"
-    return 0
+    ADD_NXP_API36_BLOBS "lib64" || return 1
 fi
 
 # SEC_PRODUCT_FEATURE_NFC_CHIP_NAME:=STM_ST21
@@ -132,4 +150,5 @@ elif [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_sec_jni.so" 
 fi
 
 unset TARGET_FIRMWARE_PATH
+unset -f ADD_NXP_API36_BLOBS
 unset -f _LOG
