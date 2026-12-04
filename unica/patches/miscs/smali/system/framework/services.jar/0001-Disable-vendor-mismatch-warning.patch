@@ -1,17 +1,16 @@
-From 3e9fbaf963f2ac829357aabfec348a8577abca02 Mon Sep 17 00:00:00 2001
-From: ditternation <ditternation@outlook.com>
-Date: Wed, 30 Sep 2026 15:24:40 +0200
-Subject: [PATCH] Disable vendor mismatch warning
+From 5139f90000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Fri, 4 Dec 2026 10:00:00 +0100
+Subject: [PATCH] Disable vendor mismatch warning on One UI 9.5
 
 ---
- ...agerService$$ExternalSyntheticLambda7.smali | 18 +-----------------
- 1 file changed, 1 insertion(+), 17 deletions(-)
+ ...agerService$$ExternalSyntheticLambda12.smali | 17 +----------------
+ 1 file changed, 1 insertion(+), 16 deletions(-)
 
-diff --git a/smali/com/android/server/am/ActivityManagerService$$ExternalSyntheticLambda7.smali b/smali/com/android/server/am/ActivityManagerService$$ExternalSyntheticLambda7.smali
-index 83098cb..a228675 100644
---- a/smali/com/android/server/am/ActivityManagerService$$ExternalSyntheticLambda7.smali
-+++ b/smali/com/android/server/am/ActivityManagerService$$ExternalSyntheticLambda7.smali
-@@ -179,26 +179,10 @@
+diff --git a/smali/com/android/server/am/ActivityManagerService$$ExternalSyntheticLambda12.smali b/smali/com/android/server/am/ActivityManagerService$$ExternalSyntheticLambda12.smali
+--- a/smali/com/android/server/am/ActivityManagerService$$ExternalSyntheticLambda12.smali
++++ b/smali/com/android/server/am/ActivityManagerService$$ExternalSyntheticLambda12.smali
+@@ -172,25 +172,8 @@
      :try_start_3
      const-string v2, "ActivityTaskManager"
  
@@ -19,18 +18,18 @@ index 83098cb..a228675 100644
 +    const-string v4, "Build fingerprint is not consistent"
  
      invoke-static {v2, v4}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;)I
- 
+-
 -    iget-object v2, p0, Lcom/android/server/wm/ActivityTaskManagerService$LocalService;->this$0:Lcom/android/server/wm/ActivityTaskManagerService;
 -
 -    iget-object v2, v2, Lcom/android/server/wm/ActivityTaskManagerService;->mUiHandler:Lcom/android/server/wm/ActivityTaskManagerService$UiHandler;
 -
--    new-instance v4, Lcom/android/server/wm/ActivityTaskManagerService$LocalService$$ExternalSyntheticLambda4;
+-    new-instance v4, Lcom/android/server/wm/ActivityTaskManagerService$LocalService$$ExternalSyntheticLambda5;
 -
--    const/4 v5, 0x3
+-    const/4 v5, 0x2
 -
--    invoke-direct {v4, v5}, Lcom/android/server/wm/ActivityTaskManagerService$LocalService$$ExternalSyntheticLambda4;-><init>(I)V
+-    invoke-direct {v4, v5}, Lcom/android/server/wm/ActivityTaskManagerService$LocalService$$ExternalSyntheticLambda5;-><init>(B)V
 -
--    iput-object p0, v4, Lcom/android/server/wm/ActivityTaskManagerService$LocalService$$ExternalSyntheticLambda4;->f$0:Lcom/android/server/wm/ActivityTaskManagerService$LocalService;
+-    iput-object p0, v4, Lcom/android/server/wm/ActivityTaskManagerService$LocalService$$ExternalSyntheticLambda5;->f$0:Lcom/android/server/wm/ActivityTaskManagerService$LocalService;
 -
 -    invoke-static {}, Ljava/lang/invoke/VarHandle;->storeStoreFence()V
 -
@@ -38,7 +37,3 @@ index 83098cb..a228675 100644
 -
      :cond_2
      monitor-exit v3
-     :try_end_3
--- 
-2.53.0
-
