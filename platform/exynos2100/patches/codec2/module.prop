@@ -1,0 +1,4 @@
+id=codec2
+name=Codec2 seccomp compatibility
+author=MonsterROM_NEXT
+description=Allows the SDK 37 software media codec to use MREMAP_MAYMOVE with the t2s vendor policy.
