@@ -1,20 +1,27 @@
-Subject: [PATCH] Preserve vendor device and model detection in One UI 9 CoreRune
+From 5139f90000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Fri, 4 Dec 2026 10:00:00 +0100
+Subject: [PATCH] Preserve vendor model properties in One UI 9 CoreRune
 
-diff --git a/smali_classes6/com/samsung/android/rune/CoreRune.smali b/smali_classes6/com/samsung/android/rune/CoreRune.smali
---- a/smali_classes6/com/samsung/android/rune/CoreRune.smali
-+++ b/smali_classes6/com/samsung/android/rune/CoreRune.smali
-@@ -2799,7 +2799,7 @@
+---
+ .../samsung/android/rune/CoreRune.smali           | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/smali_classes5/com/samsung/android/rune/CoreRune.smali b/smali_classes5/com/samsung/android/rune/CoreRune.smali
+--- a/smali_classes5/com/samsung/android/rune/CoreRune.smali
++++ b/smali_classes5/com/samsung/android/rune/CoreRune.smali
+@@ -3052,7 +3052,7 @@
  
-     sput-boolean v4, Lcom/samsung/android/rune/CoreRune;->FW_TEMP_TOO_MANY_INSETS_LEASH_BUG_FIX:Z
+     sput-boolean v0, Lcom/samsung/android/rune/CoreRune;->FW_USE_LITE_TASK_DESCRIPTION_CHANGED:Z
  
--    const-string/jumbo v1, "ro.product.device"
-+    const-string/jumbo v1, "ro.product.vendor.device"
+-    const-string/jumbo v0, "ro.product.device"
++    const-string/jumbo v0, "ro.product.vendor.device"
  
-     invoke-static {v1}, Landroid/os/SystemProperties;->get(Ljava/lang/String;)Ljava/lang/String;
+     invoke-static {v0}, Landroid/os/SystemProperties;->get(Ljava/lang/String;)Ljava/lang/String;
  
-@@ -4060,7 +4060,7 @@
+@@ -4208,7 +4208,7 @@
  
-     const-string v12, "None"
+     const-string/jumbo v12, "None"
  
 -    const-string/jumbo v14, "ro.product.model"
 +    const-string/jumbo v14, "ro.product.vendor.model"
