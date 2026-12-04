@@ -413,6 +413,14 @@ if [ ! "$(find "$WORK_DIR/product/overlay" -maxdepth 1 -type f -name "SystemUI*"
     fi
 fi
 
+# Keep the Samsung Camera contract in step with the One UI 9.5 donor.
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+    APPLY_PATCH "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" \
+        "$MODPATH/SamsungCamera.apk/0001-Recheck-processor-state-after-timed-wait.patch"
+    APPLY_PATCH "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" \
+        "$MODPATH/SamsungCamera.apk/0002-Accept-One-UI-9.5-with-the-camera-contract.patch"
+fi
+
 unset SOURCE_FIRMWARE_PATH TARGET_FIRMWARE_PATH \
     SOURCE_CAMERA_CONFIG_ACTION_CLASSIFIER TARGET_CAMERA_CONFIG_ACTION_CLASSIFIER \
     SOURCE_CAMERA_CONFIG_GPPM_SOLUTIONS TARGET_CAMERA_CONFIG_GPPM_SOLUTIONS \
