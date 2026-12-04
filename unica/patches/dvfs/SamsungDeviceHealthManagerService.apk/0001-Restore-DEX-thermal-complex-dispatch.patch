@@ -58,7 +58,7 @@ Do not skip unsupported XML, swallow Enum errors or disable thermal policy.
 @@ -41,8 +41,25 @@
  
  # virtual methods
- .method public a(Lcom/sec/android/sdhms/thermal/overheatcontrol/overheatcomplex/OverheatComplexType;Lh5/g;)Lcom/sec/android/sdhms/thermal/overheatcontrol/overheatcomplex/i;
+ .method public a(Lcom/sec/android/sdhms/thermal/overheatcontrol/overheatcomplex/OverheatComplexType;Li5/h;)Lcom/sec/android/sdhms/thermal/overheatcontrol/overheatcomplex/i;
 -    .locals 1
 +    .locals 4
 +
@@ -74,7 +74,7 @@ Do not skip unsupported XML, swallow Enum errors or disable thermal policy.
 +
 +    iget-object v3, p0, Lcom/sec/android/sdhms/thermal/overheatcontrol/overheatcomplex/k;->d:Lcom/sec/android/sdhms/thermal/overheatcontrol/e;
 +
-+    invoke-direct {v0, v1, v2, p2, v3}, Lcom/sec/android/sdhms/thermal/overheatcontrol/overheatcomplex/LegacyDexOverheat;-><init>(Landroid/content/Context;Landroid/os/Handler;Lh5/g;Lcom/sec/android/sdhms/thermal/overheatcontrol/e;)V
++    invoke-direct {v0, v1, v2, p2, v3}, Lcom/sec/android/sdhms/thermal/overheatcontrol/overheatcomplex/LegacyDexOverheat;-><init>(Landroid/content/Context;Landroid/os/Handler;Li5/h;Lcom/sec/android/sdhms/thermal/overheatcontrol/e;)V
 +
 +    return-object v0
  

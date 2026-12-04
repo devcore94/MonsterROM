@@ -13,9 +13,9 @@ DVFS_FEATURE_SMALI="smali/r1/c.smali"
 DVFS_PROPERTIES_SMALI="smali/z1/e.smali"
 DVFS_UTIL_SMALI="smali/U1/w.smali"
 if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
-    DVFS_FEATURE_SMALI="smali/c4/c.smali"
-    DVFS_PROPERTIES_SMALI="smali/k4/e.smali"
-    DVFS_UTIL_SMALI="smali/n5/i0.smali"
+    DVFS_FEATURE_SMALI="smali/d4/c.smali"
+    DVFS_PROPERTIES_SMALI="smali/l4/e.smali"
+    DVFS_UTIL_SMALI="smali/o5/j0.smali"
 fi
 
 # SEC_PRODUCT_FEATURE_DVFSAPP_CONFIG_DVFS_POLICY_FILENAME

@@ -22,18 +22,18 @@ new file mode 100644
 +
 +.field private final displays:Landroid/hardware/display/DisplayManager;
 +
-+.field private final policy:Lh5/g;
++.field private final policy:Li5/h;
 +
 +
 +# direct methods
-+.method public constructor <init>(Landroid/content/Context;Landroid/os/Handler;Lh5/g;Lcom/sec/android/sdhms/thermal/overheatcontrol/e;)V
++.method public constructor <init>(Landroid/content/Context;Landroid/os/Handler;Li5/h;Lcom/sec/android/sdhms/thermal/overheatcontrol/e;)V
 +    .locals 1
 +
 +    sget-object v0, Lcom/sec/android/sdhms/thermal/overheatcontrol/overheatcomplex/OverheatComplexType;->UNICA_DEX:Lcom/sec/android/sdhms/thermal/overheatcontrol/overheatcomplex/OverheatComplexType;
 +
 +    invoke-direct {p0, p1, p2, v0}, Lcom/sec/android/sdhms/thermal/overheatcontrol/overheatcomplex/i;-><init>(Landroid/content/Context;Landroid/os/Handler;Lcom/sec/android/sdhms/thermal/overheatcontrol/overheatcomplex/OverheatComplexType;)V
 +
-+    iput-object p3, p0, Lcom/sec/android/sdhms/thermal/overheatcontrol/overheatcomplex/LegacyDexOverheat;->policy:Lh5/g;
++    iput-object p3, p0, Lcom/sec/android/sdhms/thermal/overheatcontrol/overheatcomplex/LegacyDexOverheat;->policy:Li5/h;
 +
 +    iput-object p4, p0, Lcom/sec/android/sdhms/thermal/overheatcontrol/overheatcomplex/LegacyDexOverheat;->controller:Lcom/sec/android/sdhms/thermal/overheatcontrol/e;
 +
@@ -124,13 +124,13 @@ new file mode 100644
 +    monitor-enter p0
 +
 +    :try_start_1
-+    iget-object v0, p0, Lcom/sec/android/sdhms/thermal/overheatcontrol/overheatcomplex/LegacyDexOverheat;->policy:Lh5/g;
++    iget-object v0, p0, Lcom/sec/android/sdhms/thermal/overheatcontrol/overheatcomplex/LegacyDexOverheat;->policy:Li5/h;
 +
 +    invoke-virtual {p0}, Lcom/sec/android/sdhms/thermal/overheatcontrol/overheatcomplex/LegacyDexOverheat;->b()Z
 +
 +    move-result v1
 +
-+    invoke-virtual {v0, v1}, Lh5/g;->a(Z)Z
++    invoke-virtual {v0, v1}, Li5/h;->a(Z)Z
 +
 +    move-result v0
 +
