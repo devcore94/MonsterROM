@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] Add MonsterROM disclaimer page on SDK 37
+
+---
+diff --git a/res/values/public.xml b/res/values/public.xml
+--- a/res/values/public.xml
++++ b/res/values/public.xml
+@@ -9390,7 +9390,8 @@
+     <public type="string" name="wizard_script_user_uri" id="0x7f1202da" />
+     <public type="string" name="xos_qr_finder_style" id="0x7f1202db" />
+     <public type="string" name="xos_qr_module_size_percent" id="0x7f1202dc" />
+     <public type="string" name="xos_qr_module_style" id="0x7f1202dd" />
+     <public type="string" name="yes_agree_baidu" id="0x7f1202de" />
+     <public type="string" name="your_choice" id="0x7f1202df" />
++    <public type="string" name="disclaimer_unica_description" id="0x7f1202e0" />
+     <public type="style" name="AlertDialog.AppCompat" id="0x7f130000" />
+diff --git a/smali/k9/e.smali b/smali/k9/e.smali
+--- a/smali/k9/e.smali
++++ b/smali/k9/e.smali
+@@ -714,5 +714,5 @@
+     :cond_14
+-    const-string v14, "disclaimer"
++    const-string v14, "this_string_does_not_exist"
+ 
+     invoke-virtual {v14, v13}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+diff --git a/smali/com/sec/android/app/SecSetupWizard/UI/DisclaimerActivity.smali b/smali/com/sec/android/app/SecSetupWizard/UI/DisclaimerActivity.smali
+--- a/smali/com/sec/android/app/SecSetupWizard/UI/DisclaimerActivity.smali
++++ b/smali/com/sec/android/app/SecSetupWizard/UI/DisclaimerActivity.smali
+@@ -81,5 +81,15 @@
+     check-cast p1, Landroid/widget/TextView;
+
++    const v0, 0x7f1202e0
++
++    invoke-virtual {p0, v0}, Landroid/content/Context;->getString(I)Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-virtual {p1, v0}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
++
++    return-void
++
+     const-string v0, "ThomBrowne"
+
+     invoke-static {v0}, Lk9/s;->m(Ljava/lang/String;)Z
