@@ -11,10 +11,10 @@ Subject: [PATCH] Add Adaptive color tone feature
  .../display/SemMdnieManagerService.smali      | 446 ++++++++++++++-
  5 files changed, 950 insertions(+), 275 deletions(-)
 
-diff --git a/smali_classes2/com/samsung/android/displaysolution/EyeComfortSolutionService.smali b/smali_classes2/com/samsung/android/displaysolution/EyeComfortSolutionService.smali
+diff --git a/smali/com/samsung/android/displaysolution/EyeComfortSolutionService.smali b/smali/com/samsung/android/displaysolution/EyeComfortSolutionService.smali
 index 6e666701e..c05114da5 100644
---- a/smali_classes2/com/samsung/android/displaysolution/EyeComfortSolutionService.smali
-+++ b/smali_classes2/com/samsung/android/displaysolution/EyeComfortSolutionService.smali
+--- a/smali/com/samsung/android/displaysolution/EyeComfortSolutionService.smali
++++ b/smali/com/samsung/android/displaysolution/EyeComfortSolutionService.smali
 @@ -66,6 +66,8 @@
  
  .field public mDisplayAiqeManager:Lcom/samsung/android/displayaiqe/DisplayAiqeManager;
@@ -853,10 +853,10 @@ index 6e666701e..c05114da5 100644
      return-void
  .end method
  
-diff --git a/smali_classes2/com/samsung/android/displaysolution/MdnieScenarioControlService.smali b/smali_classes2/com/samsung/android/displaysolution/MdnieScenarioControlService.smali
+diff --git a/smali/com/samsung/android/displaysolution/MdnieScenarioControlService.smali b/smali/com/samsung/android/displaysolution/MdnieScenarioControlService.smali
 index 3b2808baa..af9ab229a 100644
---- a/smali_classes2/com/samsung/android/displaysolution/MdnieScenarioControlService.smali
-+++ b/smali_classes2/com/samsung/android/displaysolution/MdnieScenarioControlService.smali
+--- a/smali/com/samsung/android/displaysolution/MdnieScenarioControlService.smali
++++ b/smali/com/samsung/android/displaysolution/MdnieScenarioControlService.smali
 @@ -2013,7 +2013,7 @@
      invoke-static {v4, v1, v7}, Lcom/android/server/RescueParty$RescuePartyObserver$$ExternalSyntheticOutline0;->m(Ljava/lang/StringBuilder;ILjava/lang/String;)V
  
@@ -866,10 +866,10 @@ index 3b2808baa..af9ab229a 100644
  
      invoke-static {v7, v1}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
  
-diff --git a/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$ScreenWatchingReceiver.smali b/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$ScreenWatchingReceiver.smali
+diff --git a/smali/com/samsung/android/hardware/display/SemMdnieManagerService$ScreenWatchingReceiver.smali b/smali/com/samsung/android/hardware/display/SemMdnieManagerService$ScreenWatchingReceiver.smali
 index b961d71d2..bdaa2a68c 100644
---- a/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$ScreenWatchingReceiver.smali
-+++ b/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$ScreenWatchingReceiver.smali
+--- a/smali/com/samsung/android/hardware/display/SemMdnieManagerService$ScreenWatchingReceiver.smali
++++ b/smali/com/samsung/android/hardware/display/SemMdnieManagerService$ScreenWatchingReceiver.smali
 @@ -59,6 +59,8 @@
  
      iget-boolean p2, p1, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->mSupportAPmDNIe:Z
@@ -969,10 +969,10 @@ index b961d71d2..bdaa2a68c 100644
  
      :goto_1
      iget-object p1, p0, Lcom/samsung/android/hardware/display/SemMdnieManagerService$ScreenWatchingReceiver;->this$0:Lcom/samsung/android/hardware/display/SemMdnieManagerService;
-diff --git a/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$SettingsObserver.smali b/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$SettingsObserver.smali
+diff --git a/smali/com/samsung/android/hardware/display/SemMdnieManagerService$SettingsObserver.smali b/smali/com/samsung/android/hardware/display/SemMdnieManagerService$SettingsObserver.smali
 index 71eff30d3..787961d67 100644
---- a/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$SettingsObserver.smali
-+++ b/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$SettingsObserver.smali
+--- a/smali/com/samsung/android/hardware/display/SemMdnieManagerService$SettingsObserver.smali
++++ b/smali/com/samsung/android/hardware/display/SemMdnieManagerService$SettingsObserver.smali
 @@ -103,7 +103,7 @@
  
      const-string/jumbo v7, "SemMdnieManagerService"
@@ -1309,10 +1309,10 @@ index 71eff30d3..787961d67 100644
      iget-object p0, p0, Lcom/samsung/android/hardware/display/SemMdnieManagerService$SettingsObserver;->this$0:Lcom/samsung/android/hardware/display/SemMdnieManagerService;
  
      invoke-static {p0}, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->-$$Nest$msetting_is_changed(Lcom/samsung/android/hardware/display/SemMdnieManagerService;)V
-diff --git a/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService.smali b/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService.smali
+diff --git a/smali/com/samsung/android/hardware/display/SemMdnieManagerService.smali b/smali/com/samsung/android/hardware/display/SemMdnieManagerService.smali
 index d3e9a084d..802d2e27b 100644
---- a/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService.smali
-+++ b/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService.smali
+--- a/smali/com/samsung/android/hardware/display/SemMdnieManagerService.smali
++++ b/smali/com/samsung/android/hardware/display/SemMdnieManagerService.smali
 @@ -58,6 +58,8 @@
  
  .field public mEnvironmentAdaptiveDisplayEnabled:Z
