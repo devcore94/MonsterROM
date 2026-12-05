@@ -32,3 +32,14 @@ for FILE in passwd group; do
     fi
 done
 unset FILE ENTRY DEST DONOR_FW
+
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] && [ "$TARGET_PLATFORM" = "exynos2100" ] && [ "$(head -n 1 "$WORK_DIR/vendor/etc/selinux/plat_sepolicy_vers.txt")" = "30.0" ]; then
+    TARGET_VENDOR_SELINUX_PATCH="$MODPATH/selinux/0001-Restore-firmware-and-UFS-wakeup-labels.patch"
+    LOG "- Applying t2s firmware and UFS wakeup SELinux contracts"
+    if ! LC_ALL=C git apply --check --directory="$WORK_DIR/vendor/etc/selinux" --unsafe-paths "$TARGET_VENDOR_SELINUX_PATCH"; then
+        ABORT "t2s SELinux patch does not apply"
+        return 1
+    fi
+    LC_ALL=C git apply --verbose --directory="$WORK_DIR/vendor/etc/selinux" --unsafe-paths "$TARGET_VENDOR_SELINUX_PATCH" || return 1
+    unset TARGET_VENDOR_SELINUX_PATCH
+fi

@@ -1,0 +1,24 @@
+From: UN1CA
+Subject: [PATCH] Restore t2s firmware and UFS wakeup SELinux contracts
+
+Keep the Exynos2100 kernel firmware loader permission and label the UFS secure-RPMB wakeup node using the existing sysfs_wakeup type.
+
+diff --git a/vendor_sepolicy.cil b/vendor_sepolicy.cil
+--- a/vendor_sepolicy.cil
++++ b/vendor_sepolicy.cil
+@@ -150,6 +150,7 @@
+ (genfscon sdfat / (u object_r vfat ((s0) (s0))))
+ (genfscon sysfs /devices/platform/soc/c440000.qcom,spmi/spmi-0/spmi0-00/c440000.qcom,spmi:qcom,pm6150@0:qcom,usb-pdphy@1700/usbpd/usbpd0/port0/power_role (u object_r sysfs_ss_writable ((s0) (s0))))
+ (genfscon sysfs /devices/platform/samsung_mobile_device/samsung_mobile_device:sec-direct-charger/power_supply/sec-direct-charger/wakeup (u object_r sysfs_wakeup ((s0) (s0))))
++(genfscon sysfs /devices/platform/ufs-srpmb/wakeup (u object_r sysfs_wakeup ((s0) (s0))))
+ (genfscon sysfs /devices/platform/10570000.hsi2c/i2c-2/2-0066/max77705-fuelgauge/power_supply/max77705-fuelgauge/wakeup (u object_r sysfs_wakeup ((s0) (s0))))
+ (genfscon sysfs /devices/platform/10570000.hsi2c/i2c-0/0-0066/max77705-fuelgauge/power_supply/max77705-fuelgauge/wakeup (u object_r sysfs_wakeup ((s0) (s0))))
+ (genfscon sysfs /devices/platform/10570000.hsi2c/i2c-2/2-0066/max77705-charger/power_supply/max77705-charger/wakeup (u object_r sysfs_wakeup ((s0) (s0))))
+@@ -3031,6 +3032,7 @@
+ (roletype object_r vendor_wlbtd_debugfs)
+ (type vendor_firmware_file)
+ (roletype object_r vendor_firmware_file)
++(allow kernel vendor_firmware_file (system (firmware_load)))
+ (type vendor_npu_firmware_file)
+ (roletype object_r vendor_npu_firmware_file)
+ (type xlat_sysfs)
