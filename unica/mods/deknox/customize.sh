@@ -1,3 +1,8 @@
+if [[ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 && "$TARGET_CODENAME" == "t2s" ]]; then
+    source "$MODPATH/customize_sdk37.sh" || return 1
+    return 0
+fi
+
 SET_PROP_IF_DIFF "vendor" "ro.security.fips.ux" "Disabled"
 
 if [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "qssi" ]]; then
@@ -99,13 +104,21 @@ SOURCE_FILE_ATTR="${SOURCE_FILE_ATTR//\//\\\/}"
 LOG "- Replacing SourceFile attribute in /system/system/framework/services.jar"
 find "$APKTOOL_DIR/system/framework/services.jar" -type f -name "*.smali" -print0 \
     | xargs -0 -I "{}" -P "$(nproc)" sed -i "s/^\.source.*/\.source \"SourceFile\"/g" "{}"
-if [[ "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" != "$TARGET_PRODUCT_SHIPPING_API_LEVEL" ]]; then
+# One UI 9.5 selects the DDAR service through ServiceManager.isDeclared and has
+# no shipping-API literal to retarget in updateServiceHolder.
+if [[ "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" != "$TARGET_PRODUCT_SHIPPING_API_LEVEL" ]] && \
+        [[ "$SOURCE_PLATFORM_SDK_VERSION" -lt "37" ]]; then
+    TA_PROXY_SMALI_PATH="smali/com/android/server/knox/dar/ddar/ta/TAProxy.smali"
+    if [[ ! -f "$APKTOOL_DIR/system/framework/services.jar/$TA_PROXY_SMALI_PATH" ]]; then
+        TA_PROXY_SMALI_PATH="smali_classes2/${TA_PROXY_SMALI_PATH#smali/}"
+    fi
     SMALI_PATCH "system" "system/framework/services.jar" \
-        "smali/com/android/server/knox/dar/ddar/ta/TAProxy.smali" "replace" \
+        "$TA_PROXY_SMALI_PATH" "replace" \
         "updateServiceHolder(Z)V" \
         "$TARGET_PRODUCT_SHIPPING_API_LEVEL" \
         "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
         > /dev/null
+    unset TA_PROXY_SMALI_PATH
 fi
 
 # SEC_PRODUCT_FEATURE_KNOX_SUPPORT_SDP
