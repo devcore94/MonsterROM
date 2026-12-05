@@ -1,0 +1,14 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] Adjust colourful wave stepX on SDK 37
+
+---
+diff --git a/smali_classes2/com/android/systemui/media/colorfulwave/renderer/MultiWaveAreaTrackRenderer.smali b/smali_classes2/com/android/systemui/media/colorfulwave/renderer/MultiWaveAreaTrackRenderer.smali
+--- a/smali_classes2/com/android/systemui/media/colorfulwave/renderer/MultiWaveAreaTrackRenderer.smali
++++ b/smali_classes2/com/android/systemui/media/colorfulwave/renderer/MultiWaveAreaTrackRenderer.smali
+@@ -259,5 +259,5 @@
+     const/16 v19, 0x0
+ 
+-    const/16 v35, 0x2
++    const/16 v35, 0xa
+ 
+     move/from16 v20, v35
