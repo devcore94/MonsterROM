@@ -31,7 +31,38 @@ if ! $SOURCE_HAS_SPEN; then
     fi
 else
     if ! $TARGET_HAS_SPEN; then
-        ABORT "Missing patch for condition (SOURCE_HAS_SPEN: [$SOURCE_HAS_SPEN], TARGET_HAS_SPEN: [$TARGET_HAS_SPEN]). Aborting"
+        LOG "- Removing S Pen components unsupported by the target device"
+
+        for SPEN_PATH in \
+            system/app/AirGlance \
+            system/app/LiveDrawing \
+            system/app/SPenSDKCore \
+            system/etc/default-permissions/default-permissions-com.samsung.android.service.aircommand.xml \
+            system/etc/permissions/com.sec.feature.spen_usp_level70.xml \
+            system/etc/permissions/privapp-permissions-com.samsung.android.app.readingglass.xml \
+            system/etc/permissions/privapp-permissions-com.samsung.android.service.aircommand.xml \
+            system/etc/permissions/privapp-permissions-com.samsung.android.service.airviewdictionary.xml \
+            system/etc/permissions/smps_library.xml \
+            system/etc/public.libraries-smps.samsung.txt \
+            system/etc/public.libraries-spensdk.samsung.txt \
+            system/etc/public.libraries-spenocr.samsung.txt \
+            system/etc/sysconfig/airviewdictionaryservice.xml \
+            system/framework/SmpsManager.jar \
+            system/lib64/libsmpsft.smps.samsung.so \
+            system/lib64/libSDKMoireDetector.spenocr.samsung.so \
+            system/lib64/libSDKRecognitionOCR.spenocr.samsung.so \
+            system/lib64/libSDKRecognitionText.spensdk.samsung.so \
+            system/lib64/libSDKonnxruntime.spenocr.samsung.so \
+            system/media/audio/pensounds \
+            system/priv-app/AirCommand \
+            system/priv-app/AirReadingGlass \
+            system/priv-app/SmartEye; do
+            if [ -e "$WORK_DIR/system/$SPEN_PATH" ]; then
+                DELETE_FROM_WORK_DIR "system" "$SPEN_PATH"
+            fi
+        done
+
+        unset SPEN_PATH
     fi
 fi
 
