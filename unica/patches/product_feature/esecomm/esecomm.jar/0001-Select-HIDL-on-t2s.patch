@@ -1,0 +1,30 @@
+From 5139f90000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Fri, 4 Dec 2026 10:00:00 +0100
+Subject: [PATCH] Select target HIDL eSE stack on t2s
+
+---
+ .../sec/esecomm/EsecommAdapter.smali            | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/smali/com/sec/esecomm/EsecommAdapter.smali b/smali/com/sec/esecomm/EsecommAdapter.smali
+--- a/smali/com/sec/esecomm/EsecommAdapter.smali
++++ b/smali/com/sec/esecomm/EsecommAdapter.smali
+@@ -21,13 +21,15 @@
+ 
+ # direct methods
+ .method static constructor <clinit>()V
+-    .locals 2
++    .locals 3
+ 
+     const-string v0, "gta4xls"
+ 
+     const-string v1, "gta4xlswifi"
+ 
+-    filled-new-array {v0, v1}, [Ljava/lang/String;
++    const-string v2, "t2s"
++
++    filled-new-array {v0, v1, v2}, [Ljava/lang/String;
+ 
+     move-result-object v0
+ 

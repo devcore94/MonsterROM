@@ -26,10 +26,16 @@ LOG_MISSING_PATCHES()
 
 PRODUCT_DISPLAY_SMALI_DIR="smali_classes4"
 PRODUCT_TELEPHONY_SMALI_DIR="smali_classes4"
+PRODUCT_SYSTEMUI_BASIC_RUNE_SMALI_DIR="smali"
+PRODUCT_SYSTEMUI_LS_RUNE_SMALI_DIR="smali"
+PRODUCT_POWER_MANAGER_UTIL_SMALI_DIR="smali_classes2"
 PRODUCT_REFRESH_DUMP_METHOD="dump(Ljava/io/PrintWriter;Ljava/lang/String;Z)V"
 if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
     PRODUCT_DISPLAY_SMALI_DIR="smali_classes3"
-    PRODUCT_TELEPHONY_SMALI_DIR="smali_classes6"
+    PRODUCT_POWER_MANAGER_UTIL_SMALI_DIR="smali"
+    PRODUCT_SYSTEMUI_BASIC_RUNE_SMALI_DIR="smali_classes3"
+    PRODUCT_SYSTEMUI_LS_RUNE_SMALI_DIR="smali_classes4"
+    PRODUCT_TELEPHONY_SMALI_DIR="smali_classes4"
     PRODUCT_REFRESH_DUMP_METHOD="dumpProductFeature(Ljava/io/PrintWriter;Ljava/lang/String;Z)V"
 fi
 
@@ -48,81 +54,112 @@ fi
 
 # SEC_PRODUCT_FEATURE_BUILD_MAINLINE_API_LEVEL
 if [[ "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" != "$TARGET_PRODUCT_SHIPPING_API_LEVEL" ]]; then
-    SMALI_PATCH "system" "system/framework/esecomm.jar" \
-        "smali/com/sec/esecomm/EsecommAdapter.smali" "replace" \
-        "<clinit>()V" \
-        "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
-        "$TARGET_PRODUCT_SHIPPING_API_LEVEL"
-    SMALI_PATCH "system" "system/framework/services.jar" \
-        "smali/com/android/server/enterprise/hdm/HdmSakManager.smali" "replace" \
-        "isSupported(Landroid/content/Context;)Z" \
-        "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
-        "$TARGET_PRODUCT_SHIPPING_API_LEVEL"
-    PRODUCT_HDM_VENDOR_SMALI="smali/com/android/server/enterprise/hdm/HdmVendorController.smali"
-    PRODUCT_HDM_VENDOR_METHOD="<init>()V"
     if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
-        # R8 inlined this initialization; the vendor capability decision and
-        # real service lookup remain intact in the owning constructor.
-        PRODUCT_HDM_VENDOR_SMALI="smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl.smali"
-        PRODUCT_HDM_VENDOR_METHOD="<init>(Landroid/content/Context;)V"
+        if [ "$TARGET_CODENAME" != "t2s" ] || [ "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" != "36" ] || \
+                [ "$TARGET_PRODUCT_SHIPPING_API_LEVEL" != "30" ]; then
+            ABORT "Unreviewed One UI 9 EsecommAdapter contract"
+            return 1
+        fi
+        APPLY_PATCH "system" "system/framework/esecomm.jar" \
+            "$MODPATH/esecomm/esecomm.jar/0001-Select-HIDL-on-t2s.patch"
+    else
+        SMALI_PATCH "system" "system/framework/esecomm.jar" \
+            "smali/com/sec/esecomm/EsecommAdapter.smali" "replace" \
+            "<clinit>()V" \
+            "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
+            "$TARGET_PRODUCT_SHIPPING_API_LEVEL"
     fi
-    SMALI_PATCH "system" "system/framework/services.jar" \
-        "$PRODUCT_HDM_VENDOR_SMALI" "replace" \
-        "$PRODUCT_HDM_VENDOR_METHOD" \
-        "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
-        "$TARGET_PRODUCT_SHIPPING_API_LEVEL"
-    unset PRODUCT_HDM_VENDOR_SMALI PRODUCT_HDM_VENDOR_METHOD
-    SMALI_PATCH "system" "system/framework/services.jar" \
-        "smali/com/android/server/knox/dar/ddar/ta/TAProxy.smali" "replace" \
-        "updateServiceHolder(Z)V" \
-        "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
-        "$TARGET_PRODUCT_SHIPPING_API_LEVEL"
-    SMALI_PATCH "system" "system/framework/services.jar" \
-        "smali/com/android/server/SystemServer.smali" "replace" \
-        "startOtherServices(Lcom/android/server/utils/TimingsTraceAndSlog;)V" \
-        "MAINLINE_API_LEVEL: $SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
-        "MAINLINE_API_LEVEL: $TARGET_PRODUCT_SHIPPING_API_LEVEL"
-    SMALI_PATCH "system" "system/framework/services.jar" \
-        "smali/com/android/server/SystemServer.smali" "replace" \
-        "startOtherServices(Lcom/android/server/utils/TimingsTraceAndSlog;)V" \
-        "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
-        "$TARGET_PRODUCT_SHIPPING_API_LEVEL"
-    SMALI_PATCH "system" "system/framework/services.jar" \
-        "smali_classes2/com/android/server/power/PowerManagerUtil.smali" "replace" \
-        "<clinit>()V" \
-        "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
-        "$TARGET_PRODUCT_SHIPPING_API_LEVEL"
-    SMALI_PATCH "system" "system/framework/services.jar" \
-        "smali_classes2/com/android/server/sepunion/EngmodeService\$EngmodeTimeThread.smali" "replace" \
-        "<clinit>()V" \
-        "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
-        "$TARGET_PRODUCT_SHIPPING_API_LEVEL"
+    if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+        # SDK 37 uses feature/service-presence checks and reads first_api_level
+        # dynamically; the SDK 36 shipping-level rewrites no longer apply.
+        SMALI_PATCH "system" "system/framework/services.jar" \
+            "smali/com/android/server/SystemServer.smali" "replace" \
+            "startOtherServices(Lcom/android/server/utils/TimingsTraceAndSlog;)V" \
+            "MAINLINE_API_LEVEL: $SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
+            "MAINLINE_API_LEVEL: $TARGET_PRODUCT_SHIPPING_API_LEVEL"
+    else
+        SMALI_PATCH "system" "system/framework/services.jar" \
+            "smali/com/android/server/enterprise/hdm/HdmSakManager.smali" "replace" \
+            "isSupported(Landroid/content/Context;)Z" \
+            "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
+            "$TARGET_PRODUCT_SHIPPING_API_LEVEL"
+        SMALI_PATCH "system" "system/framework/services.jar" \
+            "smali/com/android/server/enterprise/hdm/HdmVendorController.smali" "replace" \
+            "<init>()V" \
+            "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
+            "$TARGET_PRODUCT_SHIPPING_API_LEVEL"
+        SMALI_PATCH "system" "system/framework/services.jar" \
+            "smali/com/android/server/knox/dar/ddar/ta/TAProxy.smali" "replace" \
+            "updateServiceHolder(Z)V" \
+            "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
+            "$TARGET_PRODUCT_SHIPPING_API_LEVEL"
+        SMALI_PATCH "system" "system/framework/services.jar" \
+            "smali/com/android/server/SystemServer.smali" "replace" \
+            "startOtherServices(Lcom/android/server/utils/TimingsTraceAndSlog;)V" \
+            "MAINLINE_API_LEVEL: $SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
+            "MAINLINE_API_LEVEL: $TARGET_PRODUCT_SHIPPING_API_LEVEL"
+        SMALI_PATCH "system" "system/framework/services.jar" \
+            "smali/com/android/server/SystemServer.smali" "replace" \
+            "startOtherServices(Lcom/android/server/utils/TimingsTraceAndSlog;)V" \
+            "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
+            "$TARGET_PRODUCT_SHIPPING_API_LEVEL"
+        SMALI_PATCH "system" "system/framework/services.jar" \
+            "$PRODUCT_POWER_MANAGER_UTIL_SMALI_DIR/com/android/server/power/PowerManagerUtil.smali" "replace" \
+            "<clinit>()V" \
+            "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
+            "$TARGET_PRODUCT_SHIPPING_API_LEVEL"
+        SMALI_PATCH "system" "system/framework/services.jar" \
+            "smali_classes2/com/android/server/sepunion/EngmodeService\$EngmodeTimeThread.smali" "replace" \
+            "<clinit>()V" \
+            "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
+            "$TARGET_PRODUCT_SHIPPING_API_LEVEL"
+    fi
 fi
 
 # SEC_PRODUCT_FEATURE_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION
 if [[ "$SOURCE_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" != "$TARGET_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" ]]; then
     if [[ "$SOURCE_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" != "none" ]]; then
-        SMALI_PATCH "system" "system/framework/framework.jar" \
-            "smali_classes6/com/samsung/android/camera/mic/SemMultiMicManager.smali" "replace" \
-            "isSupported()Z" \
-            "$SOURCE_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" \
-            "${TARGET_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION//none/}"
-        SMALI_PATCH "system" "system/framework/framework.jar" \
-            "smali_classes6/com/samsung/android/camera/mic/SemMultiMicManager.smali" "replace" \
-            "isSupported(I)Z" \
-            "$SOURCE_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" \
-            "${TARGET_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION//none/}"
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+            if [ "$TARGET_CODENAME" != "t2s" ] || \
+                    [ "$SOURCE_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" != "08030" ] || \
+                    [ "$TARGET_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" != "08020" ]; then
+                ABORT "Unreviewed One UI 9 multi-mic capability transition"
+                return 1
+            fi
+            APPLY_PATCH "system" "system/framework/framework.jar" \
+                "$MODPATH/recordalive/framework.jar/0001-Limit-multi-mic-modes.patch"
+        else
+            SMALI_PATCH "system" "system/framework/framework.jar" \
+                "smali_classes6/com/samsung/android/camera/mic/SemMultiMicManager.smali" "replace" \
+                "isSupported()Z" \
+                "$SOURCE_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" \
+                "${TARGET_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION//none/}"
+            SMALI_PATCH "system" "system/framework/framework.jar" \
+                "smali_classes6/com/samsung/android/camera/mic/SemMultiMicManager.smali" "replace" \
+                "isSupported(I)Z" \
+                "$SOURCE_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" \
+                "${TARGET_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION//none/}"
+        fi
     else
         # TODO handle this condition
         LOG_MISSING_PATCHES "SOURCE_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" "TARGET_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION"
     fi
 fi
 
-# SEC_PRODUCT_FEATURE_AUDIO_CONFIG_HAPTIC
+# SEC_PRODUCT_FEATURE_AUDIO_SUPPORT_ACH_RINGTONE
 if $SOURCE_AUDIO_SUPPORT_ACH_RINGTONE; then
     if ! $TARGET_AUDIO_SUPPORT_ACH_RINGTONE; then
-        APPLY_PATCH "system" "system/framework/framework.jar" \
-            "$MODPATH/audio/ach/framework.jar/0001-Disable-ACH-ringtone-support.patch"
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+            if [ "$TARGET_CODENAME" != "t2s" ]; then
+                ABORT "Unreviewed SDK 37 ACH ringtone target"
+                return 1
+            fi
+            APPLY_PATCH "system" "system/framework/framework.jar" \
+                "$MODPATH/audio/ach/framework.jar/0002-Disable-ACH-ringtone-support-sdk37.patch"
+        else
+            APPLY_PATCH "system" "system/framework/framework.jar" \
+                "$MODPATH/audio/ach/framework.jar/0001-Disable-ACH-ringtone-support.patch"
+        fi
     fi
 else
     if $TARGET_AUDIO_SUPPORT_ACH_RINGTONE; then
@@ -151,23 +188,41 @@ fi
 # SEC_PRODUCT_FEATURE_AUDIO_SUPPORT_VIRTUAL_VIBRATION_SOUND
 if $SOURCE_AUDIO_SUPPORT_VIRTUAL_VIBRATION_SOUND; then
     if ! $TARGET_AUDIO_SUPPORT_VIRTUAL_VIBRATION_SOUND; then
-        APPLY_PATCH "system" "system/framework/framework.jar" \
-            "$MODPATH/audio/virtual_vib/framework.jar/0001-Disable-virtual-vibration-support.patch"
-        APPLY_PATCH "system" "system/framework/services.jar" \
-            "$MODPATH/audio/virtual_vib/services.jar/0001-Disable-virtual-vibration-support.patch"
-        if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ]; then
-        SMALI_PATCH "system" "system/framework/services.jar" \
-            "smali/com/android/server/audio/BtHelper\$\$ExternalSyntheticLambda0.smali" "remove"
-        EVAL "sed -i \"/.source/q\" \"$APKTOOL_DIR/system/framework/services.jar/smali_classes2/com/android/server/vibrator/VibratorManagerInternal.smali\""
-        SMALI_PATCH "system" "system/framework/services.jar" \
-            "smali_classes2/com/android/server/vibrator/VibratorManagerService\$SamsungBroadcastReceiver\$\$ExternalSyntheticLambda1.smali" "remove"
-        SMALI_PATCH "system" "system/framework/services.jar" \
-            "smali_classes2/com/android/server/vibrator/VirtualVibSoundHelper.smali" "remove"
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+            if [ "$TARGET_CODENAME" != "t2s" ]; then
+                ABORT "Unreviewed SDK 37 virtual-vibration target"
+                return 1
+            fi
+            APPLY_PATCH "system" "system/framework/framework.jar" \
+                "$MODPATH/audio/virtual_vib/framework.jar/0002-Disable-virtual-vibration-support-sdk37.patch"
+            APPLY_PATCH "system" "system/framework/services.jar" \
+                "$MODPATH/audio/virtual_vib/services.jar/0002-Disable-virtual-vibration-support-sdk37.patch"
+        else
+            APPLY_PATCH "system" "system/framework/framework.jar" \
+                "$MODPATH/audio/virtual_vib/framework.jar/0001-Disable-virtual-vibration-support.patch"
+            APPLY_PATCH "system" "system/framework/services.jar" \
+                "$MODPATH/audio/virtual_vib/services.jar/0001-Disable-virtual-vibration-support.patch"
+            if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ]; then
+                SMALI_PATCH "system" "system/framework/services.jar" \
+                    "smali/com/android/server/audio/BtHelper\$\$ExternalSyntheticLambda0.smali" "remove"
+                EVAL "sed -i \"/.source/q\" \"$APKTOOL_DIR/system/framework/services.jar/smali_classes2/com/android/server/vibrator/VibratorManagerInternal.smali\""
+                SMALI_PATCH "system" "system/framework/services.jar" \
+                    "smali_classes2/com/android/server/vibrator/VibratorManagerService\$SamsungBroadcastReceiver\$\$ExternalSyntheticLambda1.smali" "remove"
+                SMALI_PATCH "system" "system/framework/services.jar" \
+                    "smali_classes2/com/android/server/vibrator/VirtualVibSoundHelper.smali" "remove"
+            fi
         fi
-        APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-            "$MODPATH/audio/virtual_vib/SecSettings.apk/0001-Disable-virtual-vibration-support.patch"
-        APPLY_PATCH "system" "system/priv-app/SettingsProvider/SettingsProvider.apk" \
-            "$MODPATH/audio/virtual_vib/SettingsProvider.apk/0001-Disable-virtual-vibration-support.patch"
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+            APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+                "$MODPATH/audio/virtual_vib/SecSettings.apk/0002-Disable-virtual-vibration-support-sdk37.patch"
+            APPLY_PATCH "system" "system/priv-app/SettingsProvider/SettingsProvider.apk" \
+                "$MODPATH/audio/virtual_vib/SettingsProvider.apk/0002-Disable-virtual-vibration-support-sdk37.patch"
+        else
+            APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+                "$MODPATH/audio/virtual_vib/SecSettings.apk/0001-Disable-virtual-vibration-support.patch"
+            APPLY_PATCH "system" "system/priv-app/SettingsProvider/SettingsProvider.apk" \
+                "$MODPATH/audio/virtual_vib/SettingsProvider.apk/0001-Disable-virtual-vibration-support.patch"
+        fi
     fi
 else
     if $TARGET_AUDIO_SUPPORT_VIRTUAL_VIBRATION_SOUND; then
@@ -477,7 +532,7 @@ if [[ "$SOURCE_LCD_CONFIG_CONTROL_AUTO_BRIGHTNESS" != "$TARGET_LCD_CONFIG_CONTRO
     SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_LCD_CONFIG_CONTROL_AUTO_BRIGHTNESS" "$TARGET_LCD_CONFIG_CONTROL_AUTO_BRIGHTNESS"
 
     SMALI_PATCH "system" "system/framework/services.jar" \
-        "smali_classes2/com/android/server/power/PowerManagerUtil.smali" "replace" \
+        "$PRODUCT_POWER_MANAGER_UTIL_SMALI_DIR/com/android/server/power/PowerManagerUtil.smali" "replace" \
         "<clinit>()V" \
         "$SOURCE_LCD_CONFIG_CONTROL_AUTO_BRIGHTNESS" \
         "$TARGET_LCD_CONFIG_CONTROL_AUTO_BRIGHTNESS"
@@ -498,18 +553,20 @@ fi
 #
 # Apply before SEC_PRODUCT_FEATURE_LCD_CONFIG_HFR_* to avoid conflicts
 if [ "$SOURCE_PLATFORM_SDK_VERSION" = "37" ]; then
+    PRODUCT_REFRESH_CONFIG_SMALI_DIR="smali_classes5"
     APPLY_PATCH "system" "system/framework/framework.jar" \
-        "$MODPATH/hfr/framework.jar/0001-Allow-custom-refresh-rate-thresholds.patch"
+        "$MODPATH/hfr/framework.jar/0002-Allow-custom-refresh-rate-thresholds-sdk37.patch"
     SMALI_PATCH "system" "system/framework/framework.jar" \
-        "smali_classes6/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replaceall" \
+        "$PRODUCT_REFRESH_CONFIG_SMALI_DIR/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replaceall" \
         "CONFIG_SEAMLESS_BRT" "${TARGET_LCD_CONFIG_SEAMLESS_BRT//none/}"
     SMALI_PATCH "system" "system/framework/framework.jar" \
-        "smali_classes6/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replaceall" \
+        "$PRODUCT_REFRESH_CONFIG_SMALI_DIR/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replaceall" \
         "CONFIG_SEAMLESS_LUX" "${TARGET_LCD_CONFIG_SEAMLESS_LUX//none/}"
     SMALI_PATCH "system" "system/framework/framework.jar" \
-        "smali_classes6/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replaceall" \
+        "$PRODUCT_REFRESH_CONFIG_SMALI_DIR/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replaceall" \
         "CONFIG_HFR_NS" "${TARGET_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE_NS//none/}"
 else
+    PRODUCT_REFRESH_CONFIG_SMALI_DIR="smali_classes6"
     if [[ "$SOURCE_LCD_CONFIG_SEAMLESS_BRT" != "$TARGET_LCD_CONFIG_SEAMLESS_BRT" ]] || \
             [[ "$SOURCE_LCD_CONFIG_SEAMLESS_LUX" != "$TARGET_LCD_CONFIG_SEAMLESS_LUX" ]]; then
         if [[ "$SOURCE_LCD_CONFIG_SEAMLESS_BRT" != "none" ]] && [[ "$SOURCE_LCD_CONFIG_SEAMLESS_LUX" != "none" ]] && \
@@ -519,22 +576,22 @@ else
         elif [[ "$SOURCE_LCD_CONFIG_SEAMLESS_BRT" != "none" ]] && [[ "$SOURCE_LCD_CONFIG_SEAMLESS_LUX" != "none" ]] && \
                 [[ "$TARGET_LCD_CONFIG_SEAMLESS_BRT" != "none" ]] && [[ "$TARGET_LCD_CONFIG_SEAMLESS_LUX" != "none" ]]; then
             SMALI_PATCH "system" "system/framework/framework.jar" \
-                "smali_classes6/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
+                "$PRODUCT_REFRESH_CONFIG_SMALI_DIR/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
                 "dump(Ljava/io/PrintWriter;Ljava/lang/String;Z)V" \
                 "SEAMLESS_BRT: $SOURCE_LCD_CONFIG_SEAMLESS_BRT" \
                 "SEAMLESS_BRT: $TARGET_LCD_CONFIG_SEAMLESS_BRT"
             SMALI_PATCH "system" "system/framework/framework.jar" \
-                "smali_classes6/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
+                "$PRODUCT_REFRESH_CONFIG_SMALI_DIR/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
                 "dump(Ljava/io/PrintWriter;Ljava/lang/String;Z)V" \
                 "SEAMLESS_LUX: $SOURCE_LCD_CONFIG_SEAMLESS_LUX" \
                 "SEAMLESS_LUX: $TARGET_LCD_CONFIG_SEAMLESS_LUX"
             SMALI_PATCH "system" "system/framework/framework.jar" \
-                "smali_classes6/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
+                "$PRODUCT_REFRESH_CONFIG_SMALI_DIR/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
                 "getMainInstance()Lcom/samsung/android/hardware/display/RefreshRateConfig;" \
                 "$SOURCE_LCD_CONFIG_SEAMLESS_BRT" \
                 "$TARGET_LCD_CONFIG_SEAMLESS_BRT"
             SMALI_PATCH "system" "system/framework/framework.jar" \
-                "smali_classes6/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
+                "$PRODUCT_REFRESH_CONFIG_SMALI_DIR/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
                 "getMainInstance()Lcom/samsung/android/hardware/display/RefreshRateConfig;" \
                 "$SOURCE_LCD_CONFIG_SEAMLESS_LUX" \
                 "$TARGET_LCD_CONFIG_SEAMLESS_LUX"
@@ -552,7 +609,7 @@ if [[ "$SOURCE_LCD_CONFIG_HFR_DEFAULT_REFRESH_RATE" != "$TARGET_LCD_CONFIG_HFR_D
     SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_LCD_CONFIG_HFR_DEFAULT_REFRESH_RATE" "$TARGET_LCD_CONFIG_HFR_DEFAULT_REFRESH_RATE"
 
     SMALI_PATCH "system" "system/framework/framework.jar" \
-        "smali_classes6/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
+        "$PRODUCT_REFRESH_CONFIG_SMALI_DIR/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
         "$PRODUCT_REFRESH_DUMP_METHOD" \
         "HFR_DEFAULT_REFRESH_RATE: $SOURCE_LCD_CONFIG_HFR_DEFAULT_REFRESH_RATE" \
         "HFR_DEFAULT_REFRESH_RATE: $TARGET_LCD_CONFIG_HFR_DEFAULT_REFRESH_RATE"
@@ -572,33 +629,32 @@ fi
 if [[ "$SOURCE_LCD_CONFIG_HFR_MODE" != "$TARGET_LCD_CONFIG_HFR_MODE" ]]; then
     SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_LCD_CONFIG_HFR_MODE" "$TARGET_LCD_CONFIG_HFR_MODE"
 
-    SMALI_PATCH "system" "system/framework/framework.jar" \
-        "smali_classes2/android/inputmethodservice/SemImsRune.smali" "replace" \
-        "<clinit>()V" \
-        "$SOURCE_LCD_CONFIG_HFR_MODE" \
-        "$TARGET_LCD_CONFIG_HFR_MODE"
+    if [ "$SOURCE_PLATFORM_SDK_VERSION" != "37" ]; then
+        SMALI_PATCH "system" "system/framework/framework.jar" \
+            "smali_classes2/android/inputmethodservice/SemImsRune.smali" "replace" \
+            "<clinit>()V" \
+            "$SOURCE_LCD_CONFIG_HFR_MODE" \
+            "$TARGET_LCD_CONFIG_HFR_MODE"
+    fi
     if [ "$SOURCE_PLATFORM_SDK_VERSION" = "37" ]; then
         SMALI_PATCH "system" "system/framework/framework.jar" \
-            "smali_classes6/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
+            "$PRODUCT_REFRESH_CONFIG_SMALI_DIR/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
             "$PRODUCT_REFRESH_DUMP_METHOD" \
             "$SOURCE_LCD_CONFIG_HFR_MODE" "${TARGET_LCD_CONFIG_HFR_MODE//none/}"
     else
         SMALI_PATCH "system" "system/framework/framework.jar" \
-            "smali_classes6/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
+            "$PRODUCT_REFRESH_CONFIG_SMALI_DIR/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
             "$PRODUCT_REFRESH_DUMP_METHOD" \
             "HFR_MODE: $SOURCE_LCD_CONFIG_HFR_MODE" \
             "HFR_MODE: $TARGET_LCD_CONFIG_HFR_MODE"
     fi
-    SMALI_PATCH "system" "system/framework/framework.jar" \
-        "smali_classes6/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
-        "getMainInstance()Lcom/samsung/android/hardware/display/RefreshRateConfig;" \
-        "$SOURCE_LCD_CONFIG_HFR_MODE" \
-        "$TARGET_LCD_CONFIG_HFR_MODE"
-    SMALI_PATCH "system" "system/framework/framework.jar" \
-        "smali_classes6/com/samsung/android/rune/CoreRune.smali" "replace" \
-        "<clinit>()V" \
-        "$SOURCE_LCD_CONFIG_HFR_MODE" \
-        "$TARGET_LCD_CONFIG_HFR_MODE"
+    if [ "$SOURCE_PLATFORM_SDK_VERSION" != "37" ]; then
+        SMALI_PATCH "system" "system/framework/framework.jar" \
+            "$PRODUCT_REFRESH_CONFIG_SMALI_DIR/com/samsung/android/rune/CoreRune.smali" "replace" \
+            "<clinit>()V" \
+            "$SOURCE_LCD_CONFIG_HFR_MODE" \
+            "$TARGET_LCD_CONFIG_HFR_MODE"
+    fi
     if [ "$SOURCE_PLATFORM_SDK_VERSION" = "37" ]; then
         SMALI_PATCH "system" "system/framework/gamemanager.jar" \
             "smali/com/samsung/android/game/VrrManager.smali" "replace" \
@@ -620,36 +676,48 @@ if [[ "$SOURCE_LCD_CONFIG_HFR_MODE" != "$TARGET_LCD_CONFIG_HFR_MODE" ]]; then
         "smali/com/samsung/android/hardware/secinputdev/utils/SemInputFeaturesExtra.smali" "replaceall" \
         "\\\"$SOURCE_LCD_CONFIG_HFR_MODE\\\"" \
         "\\\"$TARGET_LCD_CONFIG_HFR_MODE\\\""
-    SMALI_PATCH "system" "system/framework/services.jar" \
-        "smali_classes2/com/android/server/power/PowerManagerUtil.smali" "replace" \
-        "<clinit>()V" \
-        "$SOURCE_LCD_CONFIG_HFR_MODE" \
-        "$TARGET_LCD_CONFIG_HFR_MODE"
-    SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-        "$PRODUCT_DISPLAY_SMALI_DIR/com/samsung/android/settings/display/SecDisplayUtils.smali" "replace" \
-        "getHighRefreshRateSeamlessType(I)I" \
-        "$SOURCE_LCD_CONFIG_HFR_MODE" \
-        "$TARGET_LCD_CONFIG_HFR_MODE"
-    SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-        "$PRODUCT_DISPLAY_SMALI_DIR/com/samsung/android/settings/display/SecDisplayUtils.smali" "replace" \
-        "isSupportMaxHS60RefreshRate(I)Z" \
-        "$SOURCE_LCD_CONFIG_HFR_MODE" \
-        "$TARGET_LCD_CONFIG_HFR_MODE"
+    if [ "$SOURCE_PLATFORM_SDK_VERSION" != "37" ]; then
+        SMALI_PATCH "system" "system/framework/services.jar" \
+            "$PRODUCT_POWER_MANAGER_UTIL_SMALI_DIR/com/android/server/power/PowerManagerUtil.smali" "replace" \
+            "<clinit>()V" \
+            "$SOURCE_LCD_CONFIG_HFR_MODE" \
+            "$TARGET_LCD_CONFIG_HFR_MODE"
+    fi
+    if [ "$SOURCE_PLATFORM_SDK_VERSION" = "37" ]; then
+        SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+            "$PRODUCT_DISPLAY_SMALI_DIR/com/samsung/android/settings/display/SecDisplayUtils.smali" "replace" \
+            "getHighRefreshRateSeamlessType(I)I" \
+            "const/4 p0, 0x4" \
+            "const/4 p0, 0x2"
+    else
+        SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+            "$PRODUCT_DISPLAY_SMALI_DIR/com/samsung/android/settings/display/SecDisplayUtils.smali" "replace" \
+            "getHighRefreshRateSeamlessType(I)I" \
+            "$SOURCE_LCD_CONFIG_HFR_MODE" \
+            "$TARGET_LCD_CONFIG_HFR_MODE"
+        SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+            "$PRODUCT_DISPLAY_SMALI_DIR/com/samsung/android/settings/display/SecDisplayUtils.smali" "replace" \
+            "isSupportMaxHS60RefreshRate(I)Z" \
+            "$SOURCE_LCD_CONFIG_HFR_MODE" \
+            "$TARGET_LCD_CONFIG_HFR_MODE"
+    fi
     SMALI_PATCH "system" "system/priv-app/SettingsProvider/SettingsProvider.apk" \
         "smali/com/android/providers/settings/DatabaseHelper.smali" "replace" \
         "loadRefreshRateMode(Landroid/database/sqlite/SQLiteStatement;Ljava/lang/String;)V" \
         "$SOURCE_LCD_CONFIG_HFR_MODE" \
         "$TARGET_LCD_CONFIG_HFR_MODE"
-    SMALI_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
-        "smali/com/android/systemui/BasicRune.smali" "replace" \
-        "<clinit>()V" \
-        "$SOURCE_LCD_CONFIG_HFR_MODE" \
-        "$TARGET_LCD_CONFIG_HFR_MODE"
-    SMALI_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
-        "smali/com/android/systemui/LsRune.smali" "replace" \
-        "<clinit>()V" \
-        "$SOURCE_LCD_CONFIG_HFR_MODE" \
-        "$TARGET_LCD_CONFIG_HFR_MODE"
+    if [ "$SOURCE_PLATFORM_SDK_VERSION" != "37" ]; then
+        SMALI_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
+            "$PRODUCT_SYSTEMUI_BASIC_RUNE_SMALI_DIR/com/android/systemui/BasicRune.smali" "replace" \
+            "<clinit>()V" \
+            "$SOURCE_LCD_CONFIG_HFR_MODE" \
+            "$TARGET_LCD_CONFIG_HFR_MODE"
+        SMALI_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
+            "$PRODUCT_SYSTEMUI_LS_RUNE_SMALI_DIR/com/android/systemui/LsRune.smali" "replace" \
+            "<clinit>()V" \
+            "$SOURCE_LCD_CONFIG_HFR_MODE" \
+            "$TARGET_LCD_CONFIG_HFR_MODE"
+    fi
 fi
 
 # SEC_PRODUCT_FEATURE_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE
@@ -663,18 +731,18 @@ if [[ "$SOURCE_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE" != "$TARGET_LCD_CONFIG_HFR
     if [[ "$SOURCE_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE" != "none" ]]; then
         if [ "$SOURCE_PLATFORM_SDK_VERSION" = "37" ]; then
             SMALI_PATCH "system" "system/framework/framework.jar" \
-                "smali_classes6/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
+                "$PRODUCT_REFRESH_CONFIG_SMALI_DIR/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
                 "$PRODUCT_REFRESH_DUMP_METHOD" \
                 "$SOURCE_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE" "${TARGET_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE//none/}"
         else
             SMALI_PATCH "system" "system/framework/framework.jar" \
-                "smali_classes6/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
+                "$PRODUCT_REFRESH_CONFIG_SMALI_DIR/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
                 "$PRODUCT_REFRESH_DUMP_METHOD" \
                 "HFR_SUPPORTED_REFRESH_RATE: $SOURCE_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE" \
                 "HFR_SUPPORTED_REFRESH_RATE: ${TARGET_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE//none/}"
         fi
         SMALI_PATCH "system" "system/framework/framework.jar" \
-            "smali_classes6/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
+            "$PRODUCT_REFRESH_CONFIG_SMALI_DIR/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
             "getMainInstance()Lcom/samsung/android/hardware/display/RefreshRateConfig;" \
             "$SOURCE_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE" \
             "${TARGET_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE//none/}"
@@ -711,12 +779,12 @@ else
             fi
 
             SMALI_PATCH "system" "system/framework/framework.jar" \
-                "smali_classes6/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
+                "$PRODUCT_REFRESH_CONFIG_SMALI_DIR/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
                 "$PRODUCT_REFRESH_DUMP_METHOD" \
                 "HFR_SUPPORTED_REFRESH_RATE_NS: $SOURCE_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE_NS" \
                 "HFR_SUPPORTED_REFRESH_RATE_NS: ${TARGET_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE_NS//none/}"
             SMALI_PATCH "system" "system/framework/framework.jar" \
-                "smali_classes6/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
+                "$PRODUCT_REFRESH_CONFIG_SMALI_DIR/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
                 "getMainInstance()Lcom/samsung/android/hardware/display/RefreshRateConfig;" \
                 "$SOURCE_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE_NS" \
                 "${TARGET_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE_NS//none/}"
@@ -757,38 +825,43 @@ else
 fi
 
 # SEC_PRODUCT_FEATURE_RIL_FEATURES
+RIL_FEATURES_SMALI_SOURCE="$SOURCE_RIL_FEATURES"
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+    RIL_FEATURES_SMALI_SOURCE="onebinary entitlement_sa"
+fi
 if [[ "$SOURCE_RIL_FEATURES" != "$TARGET_RIL_FEATURES" ]]; then
     if [[ "$SOURCE_RIL_FEATURES" != "none" ]]; then
         SMALI_PATCH "system" "system/framework/framework.jar" \
             "$PRODUCT_TELEPHONY_SMALI_DIR/com/android/internal/telephony/TelephonyFeatures.smali" "replaceall" \
-            "$SOURCE_RIL_FEATURES" \
+            "$RIL_FEATURES_SMALI_SOURCE" \
             "${TARGET_RIL_FEATURES//none/}"
         if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
             # R8 folded the feature string into the dump message.
             SMALI_PATCH "system" "system/framework/telephony-common.jar" \
                 "smali/com/android/internal/telephony/TelephonyLogger.smali" "replaceall" \
-                "$SOURCE_RIL_FEATURES" \
+                "$RIL_FEATURES_SMALI_SOURCE" \
                 "${TARGET_RIL_FEATURES//none/}"
         else
             SMALI_PATCH "system" "system/framework/telephony-common.jar" \
                 "smali/com/android/internal/telephony/TelephonyLogger.smali" "replace" \
                 "dump(Ljava/io/FileDescriptor;Ljava/io/PrintWriter;[Ljava/lang/String;)V" \
-                "$SOURCE_RIL_FEATURES" \
+                "$RIL_FEATURES_SMALI_SOURCE" \
                 "${TARGET_RIL_FEATURES//none/}"
             SMALI_PATCH "system" "system/priv-app/TeleService/TeleService.apk" \
                 "smali/com/samsung/telephony/model/feature/tag/SamsungProductFeatureTag.smali" "replaceall" \
-                "$SOURCE_RIL_FEATURES" \
+                "$RIL_FEATURES_SMALI_SOURCE" \
                 "${TARGET_RIL_FEATURES//none/}"
         fi
         SMALI_PATCH "system" "system/priv-app/TeleService/TeleService.apk" \
             "smali/com/samsung/telephony/model/feature/SamsungFeatureSatellite.smali" "replaceall" \
-            "$SOURCE_RIL_FEATURES" \
+            "$RIL_FEATURES_SMALI_SOURCE" \
             "${TARGET_RIL_FEATURES//none/}"
     else
         # TODO handle this condition
         LOG_MISSING_PATCHES "SOURCE_RIL_FEATURES" "TARGET_RIL_FEATURES"
     fi
 fi
+unset RIL_FEATURES_SMALI_SOURCE
 
 # SEC_PRODUCT_FEATURE_RIL_SIM_CONFIG_MULTISIM_TRAYCOUNT
 if [[ "$SOURCE_RIL_SIM_CONFIG_MULTISIM_TRAYCOUNT" != "$TARGET_RIL_SIM_CONFIG_MULTISIM_TRAYCOUNT" ]]; then
@@ -838,8 +911,13 @@ if [[ "$SOURCE_WLAN_CONFIG_CPU_CSTATE_DISABLE_THRESHOLD" != "$TARGET_WLAN_CONFIG
             { [[ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]] && [[ "$SOURCE_WLAN_CONFIG_CPU_CSTATE_DISABLE_THRESHOLD" == "0" ]]; }; } && \
             [[ "$SOURCE_WLAN_CONFIG_DATA_ACTIVITY_AFFINITY_BOOSTER_THRESHOLD" == "0" ]] && \
             [[ "$SOURCE_WLAN_CONFIG_L1SS_DISABLE_THRESHOLD" == "0" ]]; then
-        APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
-            "$MODPATH/wifi/thresholds/semwifi-service.jar/0001-Allow-custom-booster-thresholds-values.patch"
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+            APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
+                "$MODPATH/wifi/thresholds/semwifi-service.jar/0002-Allow-custom-booster-thresholds-values-sdk37.patch"
+        else
+            APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
+                "$MODPATH/wifi/thresholds/semwifi-service.jar/0001-Allow-custom-booster-thresholds-values.patch"
+        fi
         SMALI_PATCH "system" "system/framework/semwifi-service.jar" \
             "smali/com/samsung/android/server/wifi/SemFrameworkFacade.smali" "replace" \
             "getBoosterThresholds()[I" \
@@ -935,10 +1013,20 @@ if $SOURCE_WLAN_SUPPORT_80211AX; then
                 if [[ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]]; then
                     APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
                         "$MODPATH/wifi/80211ax_6ghz/semwifi-service.jar/0001-Disable-80211AX_6GHZ-support.patch"
-                    APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-                        "$MODPATH/wifi/80211ax_6ghz/SecSettings.apk/0001-Disable-80211AX_6GHZ-support.patch"
-                    APPLY_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
-                        "$MODPATH/wifi/80211ax_6ghz/SystemUI.apk/0001-Disable-80211AX_6GHZ-support.patch"
+                    if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+                        APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+                            "$MODPATH/wifi/80211ax_6ghz/SecSettings.apk/0002-Disable-80211AX_6GHZ-support-sdk37.patch"
+                    else
+                        APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+                            "$MODPATH/wifi/80211ax_6ghz/SecSettings.apk/0001-Disable-80211AX_6GHZ-support.patch"
+                    fi
+                    if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+                        APPLY_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
+                            "$MODPATH/wifi/80211ax_6ghz/SystemUI.apk/0002-Disable-80211AX_6GHZ-support-sdk37.patch"
+                    else
+                        APPLY_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
+                            "$MODPATH/wifi/80211ax_6ghz/SystemUI.apk/0001-Disable-80211AX_6GHZ-support.patch"
+                    fi
                     if [ -f "$WORK_DIR/product/overlay/SoftapOverlay/SoftapOverlay.apk" ]; then
                         DECODE_APK "product" "overlay/SoftapOverlay/SoftapOverlay.apk"
                         EVAL "sed -i '/name=\"config_wifi6ghzSupport\"/s/>true</>false</' \"$APKTOOL_DIR/product/overlay/SoftapOverlay/SoftapOverlay.apk/res/values/bools.xml\""
@@ -992,8 +1080,13 @@ if [[ "$SOURCE_WLAN_CONFIG_CONNECTION_PERSONALIZATION" != "$TARGET_WLAN_CONFIG_C
                 "$SOURCE_WLAN_CONFIG_DYNAMIC_SWITCH" \
                 "0" > /dev/null
         fi
-        APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
-            "$MODPATH/wifi/connection_personalization/semwifi-service.jar/0001-Allow-custom-CONNECTION_PERSONALIZATION-value.patch"
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+            APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
+                "$MODPATH/wifi/connection_personalization/semwifi-service.jar/0002-Allow-custom-CONNECTION_PERSONALIZATION-value-sdk37.patch"
+        else
+            APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
+                "$MODPATH/wifi/connection_personalization/semwifi-service.jar/0001-Allow-custom-CONNECTION_PERSONALIZATION-value.patch"
+        fi
         if [[ "$SOURCE_PLATFORM_SDK_VERSION" -lt "37" ]] && [[ "$SOURCE_WLAN_CONFIG_DYNAMIC_SWITCH" != "0" ]]; then
             SMALI_PATCH "system" "system/framework/semwifi-service.jar" \
                 "smali/com/samsung/android/server/wifi/SemWifiInjector.smali" "replace" \
@@ -1001,14 +1094,19 @@ if [[ "$SOURCE_WLAN_CONFIG_CONNECTION_PERSONALIZATION" != "$TARGET_WLAN_CONFIG_C
                 "0" \
                 "$SOURCE_WLAN_CONFIG_DYNAMIC_SWITCH" > /dev/null
         fi
-        SMALI_PATCH "system" "system/framework/semwifi-service.jar" \
-            "smali/com/samsung/android/server/wifi/SemWifiInjector.smali" "replace" \
-            "<init>(Landroid/content/Context;)V" \
-            "CONFIG_CONNECTION_PERSONALIZATION" \
-            "$TARGET_WLAN_CONFIG_CONNECTION_PERSONALIZATION" | \
-            sed "s/CONFIG_CONNECTION_PERSONALIZATION/$SOURCE_WLAN_CONFIG_CONNECTION_PERSONALIZATION/g"
-        [ "${PIPESTATUS[0]}" -eq 0 ] || return 1
-        if [[ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]]; then
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -ne 37 ]; then
+            SMALI_PATCH "system" "system/framework/semwifi-service.jar" \
+                "smali/com/samsung/android/server/wifi/SemWifiInjector.smali" "replace" \
+                "<init>(Landroid/content/Context;)V" \
+                "CONFIG_CONNECTION_PERSONALIZATION" \
+                "$TARGET_WLAN_CONFIG_CONNECTION_PERSONALIZATION" | \
+                sed "s/CONFIG_CONNECTION_PERSONALIZATION/$SOURCE_WLAN_CONFIG_CONNECTION_PERSONALIZATION/g"
+            [ "${PIPESTATUS[0]}" -eq 0 ] || return 1
+        fi
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+            # SDK 37 BtmController already reports the t2s availability value.
+            :
+        elif [[ "$SOURCE_PLATFORM_SDK_VERSION" -gt "37" ]]; then
             SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
                 "$PRODUCT_DISPLAY_SMALI_DIR/com/samsung/android/settings/wifi/develop/compatibility/btm/BtmController.smali" "replace" \
                 "getAvailabilityStatus()I" \
@@ -1053,14 +1151,24 @@ if [[ "$SOURCE_WLAN_CONFIG_CONNECTION_PERSONALIZATION" != "$TARGET_WLAN_CONFIG_C
         fi
 
         if ! $TARGET_WLAN_SUPPORT_APE_SERVICE; then
-            APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
-                "$MODPATH/wifi/ape_service/semwifi-service.jar/0001-Disable-APE_SERVICE-support.patch"
+            if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+                APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
+                    "$MODPATH/wifi/ape_service/semwifi-service.jar/0002-Disable-APE_SERVICE-support-sdk37.patch"
+            else
+                APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
+                    "$MODPATH/wifi/ape_service/semwifi-service.jar/0001-Disable-APE_SERVICE-support.patch"
+            fi
             if [[ "$SOURCE_PLATFORM_SDK_VERSION" -lt "37" ]]; then
                 SMALI_PATCH "system" "system/framework/semwifi-service.jar" \
                     "smali/com/samsung/android/server/wifi/SemQboxController\$1.smali" "remove"
             fi
-            APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-                "$MODPATH/wifi/ape_service/SecSettings.apk/0001-Disable-APE_SERVICE-support.patch"
+            if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+                APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+                    "$MODPATH/wifi/ape_service/SecSettings.apk/0002-Disable-APE_SERVICE-support-sdk37.patch"
+            else
+                APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+                    "$MODPATH/wifi/ape_service/SecSettings.apk/0001-Disable-APE_SERVICE-support.patch"
+            fi
         fi
     else
         # TODO handle these conditions
@@ -1295,18 +1403,23 @@ fi
 # SEC_PRODUCT_FEATURE_WLAN_SEC_SUPPORT_MOBILEAP_WIFI_CONCURRENCY
 if ! $SOURCE_WLAN_SUPPORT_MOBILEAP_WIFI_CONCURRENCY; then
     if $TARGET_WLAN_SUPPORT_MOBILEAP_WIFI_CONCURRENCY; then
-        # Check for target flag instead as we've already took care of this SPF above
-        if ! $TARGET_WLAN_SUPPORT_MOBILEAP_POWER_SAVEMODE; then
-            APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
-                "$MODPATH/wifi/power_savemode/semwifi-service.jar/0002-Enable-MOBILEAP_WIFI_CONCURRENCY-support.patch"
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+            # One UI 9.5 already sets mSupportWifiSharing and SPF_Concurrency to true.
+            :
         else
-            APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
-                "$MODPATH/wifi/wifisharing/semwifi-service.jar/0001-Enable-MOBILEAP_WIFI_CONCURRENCY-support.patch"
+            # Check for target flag instead as we've already took care of this SPF above
+            if ! $TARGET_WLAN_SUPPORT_MOBILEAP_POWER_SAVEMODE; then
+                APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
+                    "$MODPATH/wifi/power_savemode/semwifi-service.jar/0002-Enable-MOBILEAP_WIFI_CONCURRENCY-support.patch"
+            else
+                APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
+                    "$MODPATH/wifi/wifisharing/semwifi-service.jar/0001-Enable-MOBILEAP_WIFI_CONCURRENCY-support.patch"
+            fi
+            SMALI_PATCH "system" "system/framework/semwifi-service.jar" \
+                "smali/com/samsung/android/server/wifi/ap/SemSoftApConfiguration.smali" "replaceall" \
+                "SPF_Concurrency=false" \
+                "SPF_Concurrency=true"
         fi
-        SMALI_PATCH "system" "system/framework/semwifi-service.jar" \
-            "smali/com/samsung/android/server/wifi/ap/SemSoftApConfiguration.smali" "replaceall" \
-            "SPF_Concurrency=false" \
-            "SPF_Concurrency=true"
     fi
 else
     if ! $TARGET_WLAN_SUPPORT_MOBILEAP_WIFI_CONCURRENCY; then
@@ -1422,6 +1535,7 @@ elif $SOURCE_WLAN_SUPPORT_WIFI_TO_CELLULAR && ! $TARGET_WLAN_SUPPORT_WIFI_TO_CEL
 fi
 
 unset TARGET_FIRMWARE_PATH
-unset PRODUCT_DISPLAY_SMALI_DIR PRODUCT_TELEPHONY_SMALI_DIR PRODUCT_REFRESH_DUMP_METHOD \
+unset PRODUCT_DISPLAY_SMALI_DIR PRODUCT_TELEPHONY_SMALI_DIR PRODUCT_REFRESH_DUMP_METHOD PRODUCT_POWER_MANAGER_UTIL_SMALI_DIR \
+    PRODUCT_SYSTEMUI_BASIC_RUNE_SMALI_DIR PRODUCT_SYSTEMUI_LS_RUNE_SMALI_DIR \
     PRODUCT_RESOLUTION_PROFILE PRODUCT_OPTICAL_PROFILE
 unset -f GET_FINGERPRINT_SENSOR_TYPE LOG_MISSING_PATCHES

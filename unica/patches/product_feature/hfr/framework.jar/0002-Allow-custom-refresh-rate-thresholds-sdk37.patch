@@ -1,0 +1,64 @@
+From: MonsterROM_NEXT contributors
+Subject: [PATCH] Allow SDK 37 custom refresh rate thresholds
+
+---
+
+--- a/smali_classes5/com/samsung/android/hardware/display/RefreshRateConfig.smali
++++ b/smali_classes5/com/samsung/android/hardware/display/RefreshRateConfig.smali
+@@ -241,7 +241,7 @@
+ 
+     invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 
+-    const-string/jumbo v0, "HFR_SUPPORTED_REFRESH_RATE_NS: "
++    const-string/jumbo v0, "HFR_SUPPORTED_REFRESH_RATE_NS: CONFIG_HFR_NS"
+ 
+     invoke-virtual {p2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 
+@@ -259,7 +259,7 @@
+ 
+     invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 
+-    const-string/jumbo v0, "SEAMLESS_BRT: "
++    const-string/jumbo v0, "SEAMLESS_BRT: CONFIG_SEAMLESS_BRT"
+ 
+     invoke-virtual {p2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 
+@@ -277,7 +277,7 @@
+ 
+     invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 
+-    const-string/jumbo p1, "SEAMLESS_LUX: "
++    const-string/jumbo p1, "SEAMLESS_LUX: CONFIG_SEAMLESS_LUX"
+ 
+     invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 
+@@ -469,7 +469,7 @@
+ .end method
+ 
+ .method public static blacklist getMainInstance()Lcom/samsung/android/hardware/display/RefreshRateConfig;
+-    .locals 4
++    .locals 5
+ 
+     sget-object v0, Lcom/samsung/android/hardware/display/RefreshRateConfig;->sInstance:Lcom/samsung/android/hardware/display/RefreshRateConfig;
+ 
+@@ -481,14 +481,18 @@
+ 
+     const-string/jumbo v2, "persist.dm.passive.ambient_brightness"
+ 
+-    const-string v3, ""
++    const-string v3, "CONFIG_SEAMLESS_BRT"
+ 
+-    invoke-direct {v0, v3, v3, v1, v2}, Lcom/samsung/android/hardware/display/RefreshRateConfig$BrightnessThreshold;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
++    const-string v4, "CONFIG_SEAMLESS_LUX"
++
++    invoke-direct {v0, v3, v4, v1, v2}, Lcom/samsung/android/hardware/display/RefreshRateConfig$BrightnessThreshold;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+ 
+     const-string v1, "4"
+ 
+     const-string v2, "1,60,120"
+ 
++    const-string v3, "CONFIG_HFR_NS"
++
+     invoke-static {v1, v2, v3, v0}, Lcom/samsung/android/hardware/display/RefreshRateConfig;->createRefreshRateConfig(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/samsung/android/hardware/display/RefreshRateConfig$BrightnessThreshold;)Lcom/samsung/android/hardware/display/RefreshRateConfig;
+ 
+     move-result-object v0

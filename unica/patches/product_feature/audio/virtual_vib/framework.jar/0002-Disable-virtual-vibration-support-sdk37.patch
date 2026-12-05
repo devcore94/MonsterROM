@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Fri, 4 Dec 2026 10:00:00 +0100
+Subject: [PATCH] Disable t2s virtual vibration support on SDK 37
+
+---
+ .../samsung/android/audio/Rune.smali               | 2 +-
+ .../samsung/android/vibrator/VibRune.smali         | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/smali_classes3/com/samsung/android/audio/Rune.smali b/smali_classes3/com/samsung/android/audio/Rune.smali
+--- a/smali_classes3/com/samsung/android/audio/Rune.smali
++++ b/smali_classes3/com/samsung/android/audio/Rune.smali
+@@ -331,5 +331,5 @@
+ .field public static final blacklist SEC_AUDIO_SUPPORT_SOUND_THEME:Z
+ 
+-.field public static final blacklist SEC_AUDIO_SUPPORT_VIRTUAL_VIBRATION_SOUND:Z = true
++.field public static final blacklist SEC_AUDIO_SUPPORT_VIRTUAL_VIBRATION_SOUND:Z = false
+ 
+ .field public static final blacklist SEC_AUDIO_SUPPORT_VOIP_ANTI_HOWLING:Z
+diff --git a/smali_classes3/com/samsung/android/vibrator/VibRune.smali b/smali_classes3/com/samsung/android/vibrator/VibRune.smali
+--- a/smali_classes3/com/samsung/android/vibrator/VibRune.smali
++++ b/smali_classes3/com/samsung/android/vibrator/VibRune.smali
+@@ -49,6 +49,6 @@
+ .field public static final blacklist SUPPORT_VIBRATION_TAG:Z = true
+ 
+-.field public static final blacklist SUPPORT_VIRTUAL_VIBRATION_SOUND:Z = true
++.field public static final blacklist SUPPORT_VIRTUAL_VIBRATION_SOUND:Z = false
+ 
+ 
+ # direct methods
+

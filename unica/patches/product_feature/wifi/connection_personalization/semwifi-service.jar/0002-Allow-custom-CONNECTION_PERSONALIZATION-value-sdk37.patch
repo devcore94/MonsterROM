@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Fri, 4 Dec 2026 10:00:00 +0100
+Subject: [PATCH] Allow custom connection personalization on SDK 37
+
+---
+diff --git a/smali/com/samsung/android/server/wifi/SemWifiInjector.smali b/smali/com/samsung/android/server/wifi/SemWifiInjector.smali
+--- a/smali/com/samsung/android/server/wifi/SemWifiInjector.smali
++++ b/smali/com/samsung/android/server/wifi/SemWifiInjector.smali
+@@ -2006,7 +2006,7 @@
+ 
+     new-instance v2, Lcom/samsung/android/server/wifi/connection/ConnectionPersonalizer;
+ 
+-    const/4 v3, 0x3
++    const/4 v3, 0x0
+ 
+     invoke-direct {v2, v1, v4, v0, v3}, Lcom/samsung/android/server/wifi/connection/ConnectionPersonalizer;-><init>(Landroid/content/Context;Lcom/samsung/android/server/wifi/SemWifiInjector;Landroid/os/HandlerThread;I)V
+ 
+--

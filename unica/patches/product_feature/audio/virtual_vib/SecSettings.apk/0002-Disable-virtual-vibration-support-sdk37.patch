@@ -1,0 +1,137 @@
+From: MonsterROM_NEXT contributors
+Subject: [PATCH] Disable virtual vibration support on SDK 37
+
+---
+
+--- a/smali_classes3/com/samsung/android/settings/asbase/vibration/VirtualVibrationSoundPreferenceController.smali
++++ b/smali_classes3/com/samsung/android/settings/asbase/vibration/VirtualVibrationSoundPreferenceController.smali
+@@ -249,7 +249,7 @@
+ .method public getAvailabilityStatus()I
+     .locals 0
+ 
+-    const/4 p0, 0x0
++    const/4 p0, 0x3
+ 
+     return p0
+ .end method
+@@ -619,37 +619,17 @@
+ 
+     move-result-object v0
+ 
+-    invoke-virtual {p1}, Lcom/samsung/android/settings/cube/ControlValue;->getValue()Ljava/lang/String;
+-
+-    move-result-object p1
+-
+-    invoke-static {p1}, Ljava/lang/Boolean;->parseBoolean(Ljava/lang/String;)Z
+-
+-    move-result p1
+-
+-    iget-object p0, p0, Lcom/android/settingslib/core/AbstractPreferenceController;->mContext:Landroid/content/Context;
+-
+-    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+-
+-    move-result-object p0
+-
+-    const-string/jumbo v1, "vibration_sound_enabled"
+-
+-    const/4 v2, -0x2
+-
+-    invoke-static {p0, v1, p1, v2}, Landroid/provider/Settings$System;->putIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;II)Z
+-
+     new-instance p0, Lcom/samsung/android/settings/cube/ControlResult;
+ 
+     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+ 
+     iput-object v0, p0, Lcom/samsung/android/settings/cube/ControlResult;->mKey:Ljava/lang/String;
+ 
+-    sget-object p1, Lcom/samsung/android/settings/cube/ControlResult$ResultCode;->SUCCESS:Lcom/samsung/android/settings/cube/ControlResult$ResultCode;
++    sget-object p1, Lcom/samsung/android/settings/cube/ControlResult$ResultCode;->FAIL:Lcom/samsung/android/settings/cube/ControlResult$ResultCode;
+ 
+     iput-object p1, p0, Lcom/samsung/android/settings/cube/ControlResult;->mResultCode:Lcom/samsung/android/settings/cube/ControlResult$ResultCode;
+ 
+-    const/4 p1, 0x0
++    sget-object p1, Lcom/samsung/android/settings/cube/ControlResult$ErrorCode;->NOT_SUPPORT_DEVICE:Lcom/samsung/android/settings/cube/ControlResult$ErrorCode;
+ 
+     iput-object p1, p0, Lcom/samsung/android/settings/cube/ControlResult;->mErrorCode:Lcom/samsung/android/settings/cube/ControlResult$ErrorCode;
+ 
+--- a/smali_classes3/com/samsung/android/settings/eternal/provider/items/SoundItem.smali
++++ b/smali_classes3/com/samsung/android/settings/eternal/provider/items/SoundItem.smali
+@@ -3419,46 +3419,6 @@
+     return-object v2
+ 
+     :pswitch_21
+-    const-string/jumbo v0, "vibration_sound_enabled"
+-
+-    const/4 v1, 0x0
+-
+-    invoke-static {v3, v0, v1}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+-
+-    move-result v0
+-
+-    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v2, v1}, Lcom/samsung/android/lib/episode/Scene$Builder;->setValue(Ljava/lang/Object;)Lcom/samsung/android/lib/episode/Scene$Builder;
+-
+-    if-nez v0, :cond_5c
+-
+-    const/4 v13, 0x1
+-
+-    goto :goto_29
+-
+-    :cond_5c
+-    const/4 v13, 0x0
+-
+-    :goto_29
+-    invoke-virtual {v2, v13}, Lcom/samsung/android/lib/episode/Scene$Builder;->setDefault(Z)Lcom/samsung/android/lib/episode/Scene$Builder;
+-
+-    new-instance v1, Ljava/lang/StringBuilder;
+-
+-    const-string/jumbo v3, "backup vibration sound enabled value="
+-
+-    invoke-direct {v1, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-static {v14, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     return-object v2
+ 
+     :pswitch_22
+@@ -7210,31 +7170,14 @@
+ 
+     if-eqz v0, :cond_19
+ 
+-    const-string/jumbo v0, "vibration_sound_enabled"
+-
+-    invoke-static {v4}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+-
+-    move-result v2
+-
+-    invoke-static {v14, v0, v2}, Landroid/provider/Settings$System;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
+ 
+-    new-instance v0, Ljava/lang/StringBuilder;
+ 
+-    move-object/from16 v2, p0
+ 
+-    invoke-direct {v0, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+ 
+-    invoke-static {v4}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+ 
+-    move-result v2
+ 
+-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+ 
+-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+ 
+-    move-result-object v0
+-
+-    invoke-static {v3, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+ 
+     return-object v20
+ 

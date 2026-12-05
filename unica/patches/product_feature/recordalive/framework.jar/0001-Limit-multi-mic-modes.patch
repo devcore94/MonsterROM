@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Fri, 4 Dec 2026 10:00:00 +0100
+Subject: [PATCH] Limit multi-mic modes for t2s audio
+
+---
+ .../SemMultiMicManager.smali                       | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/smali_classes3/com/samsung/android/camera/mic/SemMultiMicManager.smali b/smali_classes3/com/samsung/android/camera/mic/SemMultiMicManager.smali
+--- a/smali_classes3/com/samsung/android/camera/mic/SemMultiMicManager.smali
++++ b/smali_classes3/com/samsung/android/camera/mic/SemMultiMicManager.smali
+@@ -277,9 +277,9 @@
+ .method private static blacklist isValidMode(I)Z
+     .locals 1
+ 
+     if-ltz p0, :cond_1
+ 
+-    const/4 v0, 0x4
++    const/4 v0, 0x2
+ 
+     if-le p0, v0, :cond_0
+ 

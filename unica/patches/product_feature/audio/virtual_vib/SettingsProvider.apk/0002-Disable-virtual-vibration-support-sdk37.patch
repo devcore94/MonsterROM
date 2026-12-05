@@ -1,0 +1,23 @@
+From: MonsterROM_NEXT contributors
+Subject: [PATCH] Disable virtual vibration support on SDK 37
+
+---
+
+--- a/smali/com/android/providers/settings/DatabaseHelper$1.smali
++++ b/smali/com/android/providers/settings/DatabaseHelper$1.smali
+@@ -445,15 +445,6 @@
+ 
+     invoke-static {v0, v2, v8, v1}, Landroid/provider/Settings$System;->putIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;II)Z
+ 
+-    iget-object p0, p0, Lcom/android/providers/settings/DatabaseHelper$1;->this$0:Lcom/android/providers/settings/DatabaseHelper;
+-
+-    invoke-static {p0}, Lcom/android/providers/settings/DatabaseHelper;->-$$Nest$fgetmUserId(Lcom/android/providers/settings/DatabaseHelper;)I
+-
+-    move-result p0
+-
+-    const-string v1, "vibration_sound_enabled"
+-
+-    invoke-static {v0, v1, v8, p0}, Landroid/provider/Settings$System;->putIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;II)Z
+ 
+     return-void
+ .end method
