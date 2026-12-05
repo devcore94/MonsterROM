@@ -1,0 +1,40 @@
+Subject: [PATCH] Constrain old debugfs compatibility to current platform boundaries
+
+Keep the API30 debugfs bridge, but exclude the exact newer protected
+objects and permissions that the One UI 9 platform reserves. No One UI 9
+assertion or new permission is introduced by this compatibility patch.
+
+diff --git a/mapping/30.0.compat.cil b/mapping/30.0.compat.cil
+--- a/mapping/30.0.compat.cil
++++ b/mapping/30.0.compat.cil
+@@ -23,3 +23,6 @@
+-(allow dumpstate debugfs (file (ioctl read getattr lock map open watch watch_reads)))
+-(allow dumpstate debugfs_mmc (file (ioctl read getattr lock map open watch watch_reads)))
+-(allow dumpstate debugfs_wakeup_sources (file (ioctl read getattr lock map open watch watch_reads)))
++; One UI 9 contract: restrict legacy grant
++(allow dumpstate debugfs (file (getattr map)))
++; One UI 9 contract: restrict legacy grant
++(allow dumpstate debugfs_mmc (file (getattr map)))
++; One UI 9 contract: restrict legacy grant
++(allow dumpstate debugfs_wakeup_sources (file (getattr map)))
+@@ -29,4 +32,7 @@
+-(allow init debugfs (file (getattr relabelfrom)))
++; One UI 9 contract: restrict legacy grant
++(allow init debugfs (file (getattr)))
+ (allow init debugfs (lnk_file (getattr relabelfrom)))
+ (allow init debugfs_file_type (file (create getattr open read write setattr relabelfrom unlink map)))
+-(allow init debugfs_fs_type (filesystem (mount remount unmount getattr relabelfrom associate quotamod quotaget watch)))
++; One UI 9 contract: restrict legacy grant
++(allow init debugfs_tracing_debug (filesystem (mount remount relabelfrom)))
++(allow init debugfs_fs_type (filesystem (unmount getattr associate quotamod quotaget watch)))
+@@ -37 +43,2 @@
+-(allow system_server debugfs_wakeup_sources (file (ioctl read getattr lock map open watch watch_reads)))
++; One UI 9 contract: restrict legacy grant
++(allow system_server debugfs_wakeup_sources (file (getattr map)))
+@@ -40 +47,5 @@
+-(allow vendor_init debugfs_fs_type (file (open read setattr map)))
++; One UI 9 contract: restrict legacy grant
++(typeattribute unica_api30_compat_grant_1)
++(typeattributeset unica_api30_compat_grant_1 (and debugfs_fs_type (not (abox_debugfs debugfs debugfs_bootreceiver_tracing debugfs_kcov debugfs_kprobes debugfs_mm_events_tracing debugfs_mmc debugfs_trace_marker debugfs_tracing debugfs_tracing_debug debugfs_tracing_instances debugfs_tracing_printk_formats debugfs_trustzone debugfs_wakeup_sources debugfs_wifi_tracing sec_debugfs vendor_abox_debugfs vendor_dma_buf_debugfs vendor_ion_debugfs vendor_mali_debugfs vendor_regmap_debugfs vendor_wlbtd_debugfs))))
++(allow vendor_init unica_api30_compat_grant_1 (file (open read setattr)))
++(allow vendor_init debugfs_fs_type (file (map)))

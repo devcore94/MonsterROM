@@ -55,6 +55,27 @@ GET_SYSTEM_EXT()
     fi
 }
 
+APPLY_POLICY_PATCH()
+{
+    local POLICY_DIR="$1"
+    local POLICY_PATCH="$2"
+    local PATCH_SUBJECT
+
+    if [ ! -f "$POLICY_PATCH" ]; then
+        ABORT "Missing SELinux policy patch: ${POLICY_PATCH//$SRC_DIR\//}"
+        return 1
+    fi
+
+    PATCH_SUBJECT="$(sed -n 's/^Subject: \[PATCH\] //p' "$POLICY_PATCH")"
+    [ -n "$PATCH_SUBJECT" ] || PATCH_SUBJECT="$(basename "$POLICY_PATCH")"
+    LOG "- Applying SELinux patch: $PATCH_SUBJECT"
+
+    if ! LC_ALL=C git apply --unidiff-zero --check --directory="$POLICY_DIR" --unsafe-paths "$POLICY_PATCH"; then
+        ABORT "SELinux policy patch does not apply: ${POLICY_PATCH//$SRC_DIR\//}"
+        return 1
+    fi
+    LC_ALL=C git apply --unidiff-zero --verbose --directory="$POLICY_DIR" --unsafe-paths "$POLICY_PATCH" || return 1
+}
 CIL_NAME="$(head -n 1 "$WORK_DIR/vendor/etc/selinux/plat_sepolicy_vers.txt")"
 PATCHED=false
 VENDOR_API_LIST="$(find "$WORK_DIR/$(GET_SYSTEM_EXT)/etc/selinux/mapping" -type f -printf "%f\n" | \
@@ -95,9 +116,30 @@ for e in $DUPLICATES; do
     fi
 done
 
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] && [ "$CIL_NAME" = "30.0" ] && [ "$TARGET_PLATFORM" = "exynos2100" ]; then
+    SYSTEM_SELINUX_DIR="$WORK_DIR/system/system/etc/selinux"
+    SYSTEM_EXT_SELINUX_DIR="$WORK_DIR/$(GET_SYSTEM_EXT)/etc/selinux"
+    for SELINUX_DIR in "$SYSTEM_SELINUX_DIR" "$SYSTEM_EXT_SELINUX_DIR"; do
+        for SELINUX_FILE in 30.0.cil 30.0.compat.cil; do
+            if [ ! -s "$SELINUX_DIR/mapping/$SELINUX_FILE" ]; then
+                ABORT "Missing target API30 mapping: $SELINUX_DIR/mapping/$SELINUX_FILE"
+                return 1
+            fi
+        done
+    done
+
+    APPLY_POLICY_PATCH "$SYSTEM_SELINUX_DIR" "$MODPATH/policy_patches/system/0001-Backport-public-type-splits-to-API30.patch" || return 1
+    APPLY_POLICY_PATCH "$SYSTEM_SELINUX_DIR" "$MODPATH/policy_patches/system/0002-Remove-obsolete-cross-user-application-exemption.patch" || return 1
+    APPLY_POLICY_PATCH "$SYSTEM_SELINUX_DIR" "$MODPATH/policy_patches/system/0003-Constrain-API30-debugfs-compatibility.patch" || return 1
+    APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0001-Retain-current-filesystem-and-property-ownership.patch" || return 1
+    PATCHED=true
+
+    unset SYSTEM_SELINUX_DIR SYSTEM_EXT_SELINUX_DIR SELINUX_DIR SELINUX_FILE
+fi
+
 if ! $PATCHED; then
     LOG "\033[0;33m! Nothing to do\033[0m"
 fi
 
 unset ENTRIES DUPLICATES CIL_NAME PATCHED VENDOR_API_LIST
-unset -f GET_SYSTEM_EXT
+unset -f GET_SYSTEM_EXT APPLY_POLICY_PATCH
