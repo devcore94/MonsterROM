@@ -1,0 +1,126 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Salvo Giangreco <giangrecosalvo9@gmail.com>
+Date: Fri, 17 Oct 2025 11:57:50 +0200
+Subject: [PATCH] Apply CSC feature hooks to SDK 37 getters
+
+---
+ smali_classes6/com/samsung/android/feature/SemCscFeature.smali | 54 +++++++++++++++++++++++++++++
+ 1 file changed, 54 insertions(+)
+
+diff --git a/smali_classes6/com/samsung/android/feature/SemCscFeature.smali b/smali_classes6/com/samsung/android/feature/SemCscFeature.smali
+--- a/smali_classes6/com/samsung/android/feature/SemCscFeature.smali
++++ b/smali_classes6/com/samsung/android/feature/SemCscFeature.smali
+@@ -1880,6 +1880,19 @@
+ .method public whitelist getBoolean(Ljava/lang/String;)Z
+     .locals 4
+ 
++    invoke-static {p1}, Lio/mesalabs/unica/CscFeatureHooks;->onGetBoolean(Ljava/lang/String;)Ljava/lang/Boolean;
++    move-result-object v0
++
++    if-eqz v0, :unica_csc_getBoolean_no_default_fallback
++
++    invoke-virtual {v0}, Ljava/lang/Boolean;->booleanValue()Z
++
++    move-result p0
++
++    return p0
++
++    :unica_csc_getBoolean_no_default_fallback
++
+     const-string/jumbo v0, "[getBoolean] tag : "
+ 
+     const/4 v1, 0x0
+@@ -1932,6 +1945,19 @@
+ .method public whitelist getBoolean(Ljava/lang/String;Z)Z
+     .locals 3
+ 
++    invoke-static {p1}, Lio/mesalabs/unica/CscFeatureHooks;->onGetBoolean(Ljava/lang/String;)Ljava/lang/Boolean;
++    move-result-object v0
++
++    if-eqz v0, :unica_csc_getBoolean_with_default_fallback
++
++    invoke-virtual {v0}, Ljava/lang/Boolean;->booleanValue()Z
++
++    move-result p0
++
++    return p0
++
++    :unica_csc_getBoolean_with_default_fallback
++
+     const-string/jumbo v0, "[getBoolean] tag : "
+ 
+     :try_start_0
+@@ -2008,6 +2034,19 @@
+ .method public whitelist getInt(Ljava/lang/String;)I
+     .locals 4
+ 
++    invoke-static {p1}, Lio/mesalabs/unica/CscFeatureHooks;->onGetInt(Ljava/lang/String;)Ljava/lang/Integer;
++    move-result-object v0
++
++    if-eqz v0, :unica_csc_getInt_no_default_fallback
++
++    invoke-virtual {v0}, Ljava/lang/Integer;->intValue()I
++
++    move-result p0
++
++    return p0
++
++    :unica_csc_getInt_no_default_fallback
++
+     const-string/jumbo v0, "[getInt] tag : "
+ 
+     const/4 v1, -0x1
+@@ -2060,6 +2099,19 @@
+ .method public whitelist getInt(Ljava/lang/String;I)I
+     .locals 3
+ 
++    invoke-static {p1}, Lio/mesalabs/unica/CscFeatureHooks;->onGetInt(Ljava/lang/String;)Ljava/lang/Integer;
++    move-result-object v0
++
++    if-eqz v0, :unica_csc_getInt_with_default_fallback
++
++    invoke-virtual {v0}, Ljava/lang/Integer;->intValue()I
++
++    move-result p0
++
++    return p0
++
++    :unica_csc_getInt_with_default_fallback
++
+     const-string/jumbo v0, "[getInt] tag : "
+ 
+     :try_start_0
+@@ -2176,6 +2228,15 @@
+ .method public whitelist getString(Ljava/lang/String;)Ljava/lang/String;
+     .locals 4
+ 
++    invoke-static {p1}, Lio/mesalabs/unica/CscFeatureHooks;->onGetString(Ljava/lang/String;)Ljava/lang/String;
++    move-result-object v0
++
++    if-eqz v0, :unica_csc_getString_no_default_fallback
++
++    return-object v0
++
++    :unica_csc_getString_no_default_fallback
++
+     const-string v0, ""
+ 
+     const-string/jumbo v1, "[getString] tag : "
+@@ -2223,6 +2284,15 @@
+ 
+ .method public whitelist getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+     .locals 3
++
++    invoke-static {p1}, Lio/mesalabs/unica/CscFeatureHooks;->onGetString(Ljava/lang/String;)Ljava/lang/String;
++    move-result-object v0
++
++    if-eqz v0, :unica_csc_getString_with_default_fallback
++
++    return-object v0
++
++    :unica_csc_getString_with_default_fallback
+ 
+     const-string/jumbo v0, "[getString] tag : "
+ 
+-- 
+2.51.0
