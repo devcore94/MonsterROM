@@ -1,0 +1,4 @@
+id=vendor_compat
+name=t2s vendor compatibility
+author=MonsterROM_NEXT
+description=Restores target SELinux mappings and vendor identity entries for the Android 17 donor.
