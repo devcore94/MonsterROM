@@ -1,0 +1,8 @@
+diff --git a/smali/android/app/admin/SecurityLog$SecurityEvent$1.smali b/smali_classes8/android/app/admin/SecurityLog$SecurityEvent$1.smali
+similarity index 100%
+rename from smali/android/app/admin/SecurityLog$SecurityEvent$1.smali
+rename to smali_classes8/android/app/admin/SecurityLog$SecurityEvent$1.smali
+diff --git a/smali/android/app/admin/SecurityLog$SecurityEvent.smali b/smali_classes8/android/app/admin/SecurityLog$SecurityEvent.smali
+similarity index 100%
+rename from smali/android/app/admin/SecurityLog$SecurityEvent.smali
+rename to smali_classes8/android/app/admin/SecurityLog$SecurityEvent.smali
