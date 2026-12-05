@@ -5,6 +5,78 @@ if [ "$(GET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_BATTERY_SUPPORT_BSOH_S
 fi
 SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_SETTINGS_ENABLE_EU_BATTERY_REGULATORY" "TRUE"
 
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/smali_sdk37/system/framework/services.jar/0001-Allow-disabling-secure-windows.patch"
+else
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/legacy/services.jar/0001-Allow-disabling-secure-windows.patch"
+fi
+
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/smali_sdk37/system/framework/services.jar/0002-Allow-app-downgrade.patch"
+else
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/legacy/services.jar/0002-Allow-app-downgrade.patch"
+fi
+
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/smali_sdk37/system/framework/services.jar/0003-Allow-app-target-SDK-bypass.patch"
+else
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/legacy/services.jar/0003-Allow-app-target-SDK-bypass.patch"
+fi
+
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/smali_sdk37/system/framework/services.jar/0004-Allow-disable-screen-capture-detection.patch"
+else
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/legacy/services.jar/0004-Allow-disable-screen-capture-detection.patch"
+fi
+
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/smali_sdk37/system/framework/services.jar/0005-Allow-disable-ASKS.patch"
+else
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/legacy/services.jar/0005-Allow-disable-ASKS.patch"
+fi
+
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    APPLY_PATCH "system" "system/framework/framework.jar" \
+        "$MODPATH/smali_sdk37/system/framework/framework.jar/0001-Allow-unlimited-storage-for-Google-Photos.patch"
+else
+    APPLY_PATCH "system" "system/framework/framework.jar" \
+        "$MODPATH/legacy/framework.jar/0001-Allow-unlimited-storage-for-Google-Photos.patch"
+fi
+
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    APPLY_PATCH "system" "system/framework/framework.jar" \
+        "$MODPATH/smali_sdk37/system/framework/framework.jar/0002-Introduce-SamsungPropsHooks.patch"
+else
+    APPLY_PATCH "system" "system/framework/framework.jar" \
+        "$MODPATH/legacy/framework.jar/0002-Introduce-SamsungPropsHooks.patch"
+fi
+
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    APPLY_PATCH "system" "system/framework/framework.jar" \
+        "$MODPATH/smali_sdk37/system/framework/framework.jar/0003-Introduce-FloatingFeatureHooks.patch"
+else
+    APPLY_PATCH "system" "system/framework/framework.jar" \
+        "$MODPATH/legacy/framework.jar/0003-Introduce-FloatingFeatureHooks.patch"
+fi
+
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    APPLY_PATCH "system" "system/priv-app/MultiSoundSetting/MultiSoundSetting.apk" \
+        "$MODPATH/smali_sdk37/system/priv-app/MultiSoundSetting/MultiSoundSetting.apk/0001-Allow-more-than-five-apps.patch"
+else
+    APPLY_PATCH "system" "system/priv-app/MultiSoundSetting/MultiSoundSetting.apk" \
+        "$MODPATH/legacy/MultiSoundSetting/MultiSoundSetting.apk/0001-Allow-more-than-five-apps.patch"
+fi
+
 SMALI_PATCH "system" "system/framework/framework.jar" \
     "smali/android/app/Instrumentation.smali" "replace" \
     'newApplication(Ljava/lang/Class;Landroid/content/Context;)Landroid/app/Application;' \
@@ -20,24 +92,34 @@ SMALI_PATCH "system" "system/framework/framework.jar" \
 
 DECODE_APK "system" "system/priv-app/SecSettings/SecSettings.apk"
 
-# Disable stock OTA references
-if [ ! -f "$WORK_DIR/system/system/priv-app/ChoiDujour/ChoiDujour.apk" ]; then
+# Disable stock OTA references on sources that still expose this helper.
+# One UI 9.5 removed SoftwareUpdateUtils.isOTAUpgradeAllowed().
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ] && \
+        [ ! -f "$WORK_DIR/system/system/priv-app/ChoiDujour/ChoiDujour.apk" ]; then
     SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
         "smali_classes3/com/samsung/android/settings/softwareupdate/SoftwareUpdateUtils.smali" "return" \
         'isOTAUpgradeAllowed(Landroid/content/Context;)Z' \
         'false'
 fi
 
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    DEVICEINFO_SMALI_DIR="smali_classes3"
+    MODEL_NAME_SMALI="com/samsung/android/settings/deviceinfo/aboutphone/ModelNameProvider.smali"
+else
+    DEVICEINFO_SMALI_DIR="smali_classes4"
+    MODEL_NAME_SMALI="com/samsung/android/settings/deviceinfo/aboutphone/ModelNameGetter.smali"
+fi
+
 # Always show One UI minor version
 SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-    "smali_classes4/com/samsung/android/settings/deviceinfo/softwareinfo/OneUIVersionPreferenceController.smali" "replace" \
+    "$DEVICEINFO_SMALI_DIR/com/samsung/android/settings/deviceinfo/softwareinfo/OneUIVersionPreferenceController.smali" "replace" \
     'isDeviceWithMicroVersion()Z' \
     'move-result p0' \
     'const/4 p0, 0x1'
 
 # Show real device model number
 SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-    "smali_classes4/com/samsung/android/settings/deviceinfo/aboutphone/ModelNameGetter.smali" "replace" \
+    "$DEVICEINFO_SMALI_DIR/$MODEL_NAME_SMALI" "replace" \
     'getModelName()Ljava/lang/String;' \
     'ro.product.model' \
     'ro.boot.em.model'
@@ -86,27 +168,47 @@ SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
     'new-instance p0, Lcom/android/settingslib/search/SearchIndexableResourcesMobile;' \
     'new-instance p0, Lio/mesalabs/unica/search/UnicaSearchIndexableResources;' \
     > /dev/null
-SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-    "smali/com/android/settings/search/SearchFeatureProviderImpl\$\$ExternalSyntheticLambda0.smali" "replace" \
-    'invoke()Ljava/lang/Object;' \
-    'invoke-direct {p0}, Lcom/android/settingslib/search/SearchIndexableResourcesBase;-><init>()V' \
-    'invoke-direct {p0}, Lio/mesalabs/unica/search/UnicaSearchIndexableResources;-><init>()V' \
-    > /dev/null
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "$MODPATH/smali_sdk37/system/priv-app/SecSettings/SecSettings.apk/0001-Use-Unica-search-index-resources.patch"
+else
+    SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "smali/com/android/settings/search/SearchFeatureProviderImpl\$\$ExternalSyntheticLambda0.smali" "replace" \
+        'invoke()Ljava/lang/Object;' \
+        'invoke-direct {p0}, Lcom/android/settingslib/search/SearchIndexableResourcesBase;-><init>()V' \
+        'invoke-direct {p0}, Lio/mesalabs/unica/search/UnicaSearchIndexableResources;-><init>()V' \
+        > /dev/null
+fi
 
 DECODE_APK "system" "system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk"
 LOG "- Patching \"smali_classes2/com/samsung/android/settings/intelligence/search/categorizing/TopLevelKeysCollector.smali\" in /system/system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk"
-SMALI_PATCH "system" "system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk" \
-    "smali_classes2/com/samsung/android/settings/intelligence/search/categorizing/TopLevelKeysCollector.smali" "replace" \
-    '<init>(Landroid/content/Context;)V' \
-    '.locals 36' \
-    '.locals 37' \
-    > /dev/null
-SMALI_PATCH "system" "system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk" \
-    "smali_classes2/com/samsung/android/settings/intelligence/search/categorizing/TopLevelKeysCollector.smali" "replace" \
-    '<init>(Landroid/content/Context;)V' \
-    'filled-new-array/range {v1 .. v35}, [Ljava/lang/String;' \
-    '    const-string v36, "top_level_unica"\n\n    filled-new-array/range {v1 .. v36}, [Ljava/lang/String;' \
-    > /dev/null
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    SMALI_PATCH "system" "system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk" \
+        "smali_classes2/com/samsung/android/settings/intelligence/search/categorizing/TopLevelKeysCollector.smali" "replace" \
+        '<init>(Landroid/content/Context;)V' \
+        '.locals 37' \
+        '.locals 38' \
+        > /dev/null
+    SMALI_PATCH "system" "system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk" \
+        "smali_classes2/com/samsung/android/settings/intelligence/search/categorizing/TopLevelKeysCollector.smali" "replace" \
+        '<init>(Landroid/content/Context;)V' \
+        'filled-new-array/range {v1 .. v36}, [Ljava/lang/String;' \
+        '    const-string v37, "top_level_unica"\n\n    filled-new-array/range {v1 .. v37}, [Ljava/lang/String;' \
+        > /dev/null
+else
+    SMALI_PATCH "system" "system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk" \
+        "smali_classes2/com/samsung/android/settings/intelligence/search/categorizing/TopLevelKeysCollector.smali" "replace" \
+        '<init>(Landroid/content/Context;)V' \
+        '.locals 36' \
+        '.locals 37' \
+        > /dev/null
+    SMALI_PATCH "system" "system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk" \
+        "smali_classes2/com/samsung/android/settings/intelligence/search/categorizing/TopLevelKeysCollector.smali" "replace" \
+        '<init>(Landroid/content/Context;)V' \
+        'filled-new-array/range {v1 .. v35}, [Ljava/lang/String;' \
+        '    const-string v36, "top_level_unica"\n\n    filled-new-array/range {v1 .. v36}, [Ljava/lang/String;' \
+        > /dev/null
+fi
 
 # Show Vulkan renderer toggle if required
 if [[ "$(GET_PROP "ro.hwui.use_vulkan")" != "true" ]]; then

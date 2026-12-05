@@ -1,0 +1,58 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] Allow disabling ASKS on SDK 37
+
+---
+diff --git a/smali/com/android/server/asks/ASKSManagerService.smali b/smali/com/android/server/asks/ASKSManagerService.smali
+--- a/smali/com/android/server/asks/ASKSManagerService.smali
++++ b/smali/com/android/server/asks/ASKSManagerService.smali
+@@ -4492,15 +4492,13 @@
+     move-object p1, v0
+ 
+     :goto_0
+-    const-string/jumbo v1, "ro.build.official.release"
+-
+-    const-string/jumbo v2, "false"
++    const-string/jumbo v1, "persist.sys.unica.asks"
++
++    const-string/jumbo v2, "true"
+ 
+     invoke-static {v1, v2}, Landroid/os/SystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+ 
+     move-result-object v1
+-
+-    const-string/jumbo v2, "true"
+ 
+     invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ 
+@@ -28396,9 +28394,9 @@
+     :cond_6
+     const-string/jumbo v0, "true"
+ 
+-    const-string/jumbo v1, "ro.build.official.release"
+-
+-    const-string/jumbo v2, "false"
++    const-string/jumbo v1, "persist.sys.unica.asks"
++
++    const-string/jumbo v2, "true"
+ 
+     invoke-static {v1, v2}, Landroid/os/SystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+ 
+@@ -30664,13 +30662,13 @@
+ 
+     invoke-virtual {v10, v9}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ 
+-    const-string/jumbo v9, "ro.build.official.release"
+-
+-    invoke-static {v9}, Landroid/os/SystemProperties;->get(Ljava/lang/String;)Ljava/lang/String;
++    const-string/jumbo v9, "persist.sys.unica.asks"
++
++    const-string/jumbo v10, "true"
++
++    invoke-static {v9, v10}, Landroid/os/SystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+ 
+     move-result-object v9
+-
+-    const-string/jumbo v10, "true"
+ 
+     invoke-virtual {v10, v9}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ 

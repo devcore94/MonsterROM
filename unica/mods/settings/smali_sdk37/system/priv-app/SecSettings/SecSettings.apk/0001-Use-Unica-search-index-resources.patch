@@ -1,0 +1,22 @@
+From 7cf693c9e91909663c730e89273661e9d34187bd Mon Sep 17 00:00:00 2001
+From: Salvo Giangreco <giangrecosalvo9@gmail.com>
+Date: Thu, 2 Oct 2025 20:48:54 +0200
+Subject: [PATCH] Use UN1CA search index resources on SDK 37
+
+---
+diff --git a/smali/com/android/settings/search/SearchFeatureProviderImpl$$ExternalSyntheticLambda0.smali b/smali/com/android/settings/search/SearchFeatureProviderImpl$$ExternalSyntheticLambda0.smali
+--- a/smali/com/android/settings/search/SearchFeatureProviderImpl$$ExternalSyntheticLambda0.smali
++++ b/smali/com/android/settings/search/SearchFeatureProviderImpl$$ExternalSyntheticLambda0.smali
+@@ -12,7 +12,9 @@
+ 
+     new-instance p0, Lio/mesalabs/unica/search/UnicaSearchIndexableResources;
+ 
+-    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++    invoke-direct {p0}, Lio/mesalabs/unica/search/UnicaSearchIndexableResources;-><init>()V
++
++    return-object p0
+ 
+     new-instance v0, Ljava/util/HashSet;
+ 
+-- 
+2.51.0

@@ -9,18 +9,18 @@
 # instance fields
 .field public final synthetic f$0:Lio/mesalabs/unica/settings/hma/HideMyApplistFragment;
 
-.field public final synthetic f$1:Ljava/util/List;
+.field public final synthetic f$1:I
 
 
 # direct methods
-.method public synthetic constructor <init>(Lio/mesalabs/unica/settings/hma/HideMyApplistFragment;Ljava/util/List;)V
+.method public synthetic constructor <init>(Lio/mesalabs/unica/settings/hma/HideMyApplistFragment;I)V
     .locals 0
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     iput-object p1, p0, Lio/mesalabs/unica/settings/hma/HideMyApplistFragment$$ExternalSyntheticLambda1;->f$0:Lio/mesalabs/unica/settings/hma/HideMyApplistFragment;
 
-    iput-object p2, p0, Lio/mesalabs/unica/settings/hma/HideMyApplistFragment$$ExternalSyntheticLambda1;->f$1:Ljava/util/List;
+    iput p2, p0, Lio/mesalabs/unica/settings/hma/HideMyApplistFragment$$ExternalSyntheticLambda1;->f$1:I
 
     return-void
 .end method
@@ -28,21 +28,13 @@
 
 # virtual methods
 .method public final run()V
-    .locals 2
+    .locals 1
 
     iget-object v0, p0, Lio/mesalabs/unica/settings/hma/HideMyApplistFragment$$ExternalSyntheticLambda1;->f$0:Lio/mesalabs/unica/settings/hma/HideMyApplistFragment;
 
-    iget-object p0, p0, Lio/mesalabs/unica/settings/hma/HideMyApplistFragment$$ExternalSyntheticLambda1;->f$1:Ljava/util/List;
+    iget p0, p0, Lio/mesalabs/unica/settings/hma/HideMyApplistFragment$$ExternalSyntheticLambda1;->f$1:I
 
-    iget-object v1, v0, Lio/mesalabs/unica/settings/hma/HideMyApplistFragment;->mAppPickerView:Landroidx/picker/widget/SeslAppPickerListView;
-
-    invoke-virtual {v1, p0}, Landroidx/picker/widget/SeslAppPickerView;->submitList(Ljava/util/List;)V
-
-    iget-object p0, v0, Lio/mesalabs/unica/settings/hma/HideMyApplistFragment;->mLoadingViewController:Lcom/android/settings/widget/LoadingViewController;
-
-    const/4 v0, 0x0
-
-    invoke-virtual {p0, v0}, Lcom/android/settings/widget/LoadingViewController;->showContent(Z)V
+    invoke-virtual {v0, p0}, Lio/mesalabs/unica/settings/hma/HideMyApplistFragment;->lambda$loadApps$1$io-mesalabs-unica-settings-hma-HideMyApplistFragment(I)V
 
     return-void
 .end method
