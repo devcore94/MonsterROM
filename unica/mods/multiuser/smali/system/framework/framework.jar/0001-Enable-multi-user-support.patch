@@ -1,19 +1,14 @@
 From c4061be22ffe1e3c100ed378041d30cfe7f43c56 Mon Sep 17 00:00:00 2001
 From: Salvo Giangreco <giangrecosalvo9@gmail.com>
-Date: Sat, 20 Sep 2025 00:18:19 +0200
-Subject: [PATCH] Enable multi user support
+Subject: [PATCH] Enable multi-user support on SDK 37
 
 ---
- .../multiuser/MultiUserSupportsHelper.smali   | 22 +------------------
- 1 file changed, 1 insertion(+), 21 deletions(-)
-
-diff --git a/smali_classes6/com/samsung/android/core/pm/multiuser/MultiUserSupportsHelper.smali b/smali_classes6/com/samsung/android/core/pm/multiuser/MultiUserSupportsHelper.smali
-index c4045340..89638bdf 100644
---- a/smali_classes6/com/samsung/android/core/pm/multiuser/MultiUserSupportsHelper.smali
-+++ b/smali_classes6/com/samsung/android/core/pm/multiuser/MultiUserSupportsHelper.smali
-@@ -15,32 +15,12 @@
+diff --git a/smali_classes3/com/samsung/android/core/pm/multiuser/MultiUserSupportsHelper.smali b/smali_classes3/com/samsung/android/core/pm/multiuser/MultiUserSupportsHelper.smali
+--- a/smali_classes3/com/samsung/android/core/pm/multiuser/MultiUserSupportsHelper.smali
++++ b/smali_classes3/com/samsung/android/core/pm/multiuser/MultiUserSupportsHelper.smali
+@@ -19,66 +19,19 @@
  .method static constructor blacklist <clinit>()V
-     .locals 2
+     .locals 4
  
 -    const-string/jumbo v0, "ro.build.characteristics"
 -
@@ -21,30 +16,73 @@ index c4045340..89638bdf 100644
 -
 -    invoke-static {v0, v1}, Landroid/os/SystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 -
+-    move-result-object v2
+-
+-    const-string/jumbo v3, "tablet"
+-
+-    invoke-virtual {v2, v3}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+-
+-    move-result v2
+-
+-    sput-boolean v2, Lcom/samsung/android/core/pm/multiuser/MultiUserSupportsHelper;->IS_TABLET:Z
+-
+-    invoke-static {v0, v1}, Landroid/os/SystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+-
 -    move-result-object v0
 -
--    const-string/jumbo v1, "tablet"
+-    const-string/jumbo v1, "desktop"
 -
 -    invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 -
 -    move-result v0
-+    const/4 v0, 0x1
- 
-     sput-boolean v0, Lcom/samsung/android/core/pm/multiuser/MultiUserSupportsHelper;->IS_TABLET:Z
- 
+-
+-    sput-boolean v0, Lcom/samsung/android/core/pm/multiuser/MultiUserSupportsHelper;->IS_DESKTOP:Z
+-
+-    const/4 v1, 0x1
+-
+-    if-nez v2, :cond_1
+-
 -    if-eqz v0, :cond_0
 -
-     const/16 v1, 0x8
- 
 -    goto :goto_0
 -
 -    :cond_0
--    const/4 v1, 0x1
+-    move v3, v1
 -
+-    goto :goto_1
+-
+-    :cond_1
 -    :goto_0
-     sput v1, Lcom/samsung/android/core/pm/multiuser/MultiUserSupportsHelper;->DEFAULT_MAX_USERS:I
+-    const/16 v3, 0x8
+-
+-    :goto_1
+-    sput v3, Lcom/samsung/android/core/pm/multiuser/MultiUserSupportsHelper;->DEFAULT_MAX_USERS:I
+-
+-    if-nez v2, :cond_3
+-
+-    if-eqz v0, :cond_2
+-
+-    goto :goto_2
+-
+-    :cond_2
++    const/4 v0, 0x1
++
++    sput-boolean v0, Lcom/samsung/android/core/pm/multiuser/MultiUserSupportsHelper;->IS_TABLET:Z
++
+     const/4 v1, 0x0
  
-     sput-boolean v0, Lcom/samsung/android/core/pm/multiuser/MultiUserSupportsHelper;->DEFAULT_ENABLE_STATUS:Z
+-    :cond_3
+-    :goto_2
+-    sput-boolean v1, Lcom/samsung/android/core/pm/multiuser/MultiUserSupportsHelper;->DEFAULT_ENABLE_STATUS:Z
++    sput-boolean v1, Lcom/samsung/android/core/pm/multiuser/MultiUserSupportsHelper;->IS_DESKTOP:Z
++
++    const/16 v1, 0x8
++
++    sput v1, Lcom/samsung/android/core/pm/multiuser/MultiUserSupportsHelper;->DEFAULT_MAX_USERS:I
++
++    sput-boolean v0, Lcom/samsung/android/core/pm/multiuser/MultiUserSupportsHelper;->DEFAULT_ENABLE_STATUS:Z
+ 
+     return-void
+ .end method
 -- 
-2.51.0
-
+2.55.0
