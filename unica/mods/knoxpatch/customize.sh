@@ -30,20 +30,24 @@ SMALI_PATCH "system" "system/framework/samsungkeystoreutils.jar" \
 APPLY_PATCH "system" "system/framework/services.jar" \
     "$MODPATH/services.jar/0001-Bypass-ICD-verification.patch"
 
-# Disable SAK in DarManagerService
+# Disable SAK and DRK in DarManagerService
+DAR_MANAGER_SMALI="smali/com/android/server/knox/dar/DarManagerService.smali"
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    DAR_MANAGER_SMALI="smali_classes2/com/android/server/knox/dar/DarManagerService.smali"
+fi
 SMALI_PATCH "system" "system/framework/services.jar" \
-    "smali/com/android/server/knox/dar/DarManagerService.smali" "return" \
+    "$DAR_MANAGER_SMALI" "return" \
     'checkDeviceIntegrity([Ljava/security/cert/Certificate;)Z' 'true'
-
-# Disable DRK in DarManagerService
 SMALI_PATCH "system" "system/framework/services.jar" \
-    "smali/com/android/server/knox/dar/DarManagerService.smali" "return" \
+    "$DAR_MANAGER_SMALI" "return" \
     'isDeviceRootKeyInstalled()Z' 'true'
 
-# Disable root checks in StorageManagerService
-SMALI_PATCH "system" "system/framework/services.jar" \
-    "smali/com/android/server/StorageManagerService.smali" "return" \
-    'isRootedDevice()Z' 'false'
+# Disable the legacy StorageManagerService root check (removed in SDK 37)
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ]; then
+    SMALI_PATCH "system" "system/framework/services.jar" \
+        "smali/com/android/server/StorageManagerService.smali" "return" \
+        'isRootedDevice()Z' 'false'
+fi
 
 # Spoof ROT/IntegrityStatus in Knox Matrix
 if [ -f "$WORK_DIR/system/system/priv-app/KmxService/KmxService.apk" ]; then
@@ -51,10 +55,10 @@ if [ -f "$WORK_DIR/system/system/priv-app/KmxService/KmxService.apk" ]; then
     DOWNLOAD_FILE "$(GET_GALAXY_STORE_DOWNLOAD_URL "com.samsung.android.kmxservice")" \
         "$WORK_DIR/system/system/priv-app/KmxService/KmxService.apk"
     SMALI_PATCH "system" "system/priv-app/KmxService/KmxService.apk" \
-        "smali/com/samsung/android/kmxservice/common/util/RootOfTrust.smali" "return" \
+        "smali/com/samsung/android/kmxservice/sdk/util/RootOfTrust.smali" "return" \
         'getVerifiedBootState()I' '0'
     SMALI_PATCH "system" "system/priv-app/KmxService/KmxService.apk" \
-        "smali/com/samsung/android/kmxservice/common/util/RootOfTrust.smali" "return" \
+        "smali/com/samsung/android/kmxservice/sdk/util/RootOfTrust.smali" "return" \
         'isDeviceLocked()Z' 'true'
     SMALI_PATCH "system" "system/priv-app/KmxService/KmxService.apk" \
         "smali/com/samsung/android/kmxservice/fabrickeystore/keystore/cert/RootOfTrust.smali" "return" \
@@ -63,24 +67,12 @@ if [ -f "$WORK_DIR/system/system/priv-app/KmxService/KmxService.apk" ]; then
         "smali/com/samsung/android/kmxservice/fabrickeystore/keystore/cert/RootOfTrust.smali" "return" \
         'isDeviceLocked()Z' 'true'
     SMALI_PATCH "system" "system/priv-app/KmxService/KmxService.apk" \
-        "smali/com/samsung/android/kmxservice/sdk/trustchain/util/RootOfTrust.smali" "return" \
-        'getVerifiedBootState()I' '0'
-    SMALI_PATCH "system" "system/priv-app/KmxService/KmxService.apk" \
-        "smali/com/samsung/android/kmxservice/sdk/trustchain/util/RootOfTrust.smali" "return" \
-        'isDeviceLocked()Z' 'true'
-    SMALI_PATCH "system" "system/priv-app/KmxService/KmxService.apk" \
-        "smali/com/samsung/android/kmxservice/common/util/IntegrityStatus.smali" "return" \
+        "smali/com/samsung/android/kmxservice/sdk/util/IntegrityStatus.smali" "return" \
         'getStatus()I' '0'
     SMALI_PATCH "system" "system/priv-app/KmxService/KmxService.apk" \
-        "smali/com/samsung/android/kmxservice/common/util/IntegrityStatus.smali" "return" \
+        "smali/com/samsung/android/kmxservice/sdk/util/IntegrityStatus.smali" "return" \
         'isNormal()Z' 'true'
     SMALI_PATCH "system" "system/priv-app/KmxService/KmxService.apk" \
         "smali/com/samsung/android/kmxservice/fabrickeystore/keystore/cert/IntegrityStatus.smali" "return" \
-        'isNormal()Z' 'true'
-    SMALI_PATCH "system" "system/priv-app/KmxService/KmxService.apk" \
-        "smali/com/samsung/android/kmxservice/sdk/trustchain/util/IntegrityStatus.smali" "return" \
-        'getStatus()I' '0'
-    SMALI_PATCH "system" "system/priv-app/KmxService/KmxService.apk" \
-        "smali/com/samsung/android/kmxservice/sdk/trustchain/util/IntegrityStatus.smali" "return" \
         'isNormal()Z' 'true'
 fi
