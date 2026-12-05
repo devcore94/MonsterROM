@@ -1,5 +1,11 @@
 # Native ARM32 support is independent of the 64-bit-only Android app ABI.
-# Both services retain their stock failure/reboot and SELinux contracts.
+# Preserve the stock reboot policy and SELinux transition for the system test.
+service boringssl_self_test32 /system/bin/boringssl_self_test32
+    reboot_on_failure reboot,boringssl-self-check-failed
+    stdio_to_kmsg
+    capabilities
+    user nobody
+
 on early-init && property:ro.unica.compat32=s21fe-api36-native-only
     exec_start boringssl_self_test32_vendor
 

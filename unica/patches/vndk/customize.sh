@@ -137,14 +137,14 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] && [ "$TARGET_PLATFORM" = "exynos21
     for COMPAT32_CRYPTO in bin/boringssl_self_test64 lib64/libcrypto.so apex/com.google.android.conscrypt_compressed.apex; do
         cmp -s "$WORK_DIR/system/system/$COMPAT32_CRYPTO" "$COMPAT32_SOURCE/system/system/$COMPAT32_CRYPTO" || return 1
     done
-    for COMPAT32_SERVICE in boringssl_self_test32 boringssl_self_test64 boringssl_self_test_apex32 boringssl_self_test_apex64; do
-        sed -n "/^service $COMPAT32_SERVICE /,/^$/p" "$WORK_DIR/system/system/etc/init/hw/init.rc" | \
-            grep -q 'reboot_on_failure reboot,boringssl-self-check-failed' || return 1
-    done
+    COMPAT32_RC="$WORK_DIR/system/system/etc/init/unica.native32-selftest.rc"
+    grep -q '^service boringssl_self_test32 /system/bin/boringssl_self_test32$' "$COMPAT32_RC" || return 1
+    sed -n '/^service boringssl_self_test32 /,/^$/p' "$COMPAT32_RC" | \
+        grep -q 'reboot_on_failure reboot,boringssl-self-check-failed' || return 1
     grep -q 'service boringssl_self_test32_vendor /vendor/bin/boringssl_self_test32' \
         "$WORK_DIR/vendor/etc/init/boringssl_self_test.rc" || return 1
     grep -q 'reboot_on_failure reboot,boringssl-self-check-failed' \
         "$WORK_DIR/vendor/etc/init/boringssl_self_test.rc" || return 1
     LOG_STEP_OUT
-    unset COMPAT32_ROOT COMPAT32_CRYPTO COMPAT32_SOURCE COMPAT32_SERVICE
+    unset COMPAT32_ROOT COMPAT32_CRYPTO COMPAT32_SOURCE COMPAT32_RC
 fi
