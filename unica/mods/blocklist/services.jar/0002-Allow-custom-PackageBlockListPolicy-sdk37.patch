@@ -1,0 +1,50 @@
+diff --git a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali b/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
+--- a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
++++ b/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
+@@ -22576,22 +22576,18 @@
+     .catchall {:try_start_4 .. :try_end_4} :catchall_0
+ 
+     :try_start_5
+-    sget-object v2, Lcom/samsung/android/server/pm/install/PackageBlockListPolicy;->sIsRduDevice:Ljava/util/concurrent/atomic/AtomicBoolean;
+-
+-    invoke-virtual {v2}, Ljava/util/concurrent/atomic/AtomicBoolean;->get()Z
+-
+-    move-result v2
++    const/4 v2, 0x1
+ 
+     if-nez v2, :cond_7
+ 
+     goto :goto_3
+ 
+     :cond_7
+-    sget-object v2, Lcom/samsung/android/server/pm/install/PackageBlockListPolicy;->sLduBlocklist:Ljava/util/HashSet;
++    sget-object v2, Lcom/samsung/android/server/pm/install/PackageBlockListPolicy;->sBlocklist:Ljava/util/HashSet;
+ 
+     if-nez v2, :cond_8
+ 
+-    const-string v2, "/system/etc/ldu_blocklist.xml"
++    const-string v2, "/system/etc/unica_blocklist.xml"
+ 
+     invoke-static {v2}, Lcom/samsung/android/server/pm/install/PmConfigParser;->parsePackages(Ljava/lang/String;)Ljava/util/List;
+ 
+@@ -22601,7 +22597,7 @@
+ 
+     invoke-direct {v3, v2}, Ljava/util/HashSet;-><init>(Ljava/util/Collection;)V
+ 
+-    sput-object v3, Lcom/samsung/android/server/pm/install/PackageBlockListPolicy;->sLduBlocklist:Ljava/util/HashSet;
++    sput-object v3, Lcom/samsung/android/server/pm/install/PackageBlockListPolicy;->sBlocklist:Ljava/util/HashSet;
+ 
+     move-object v2, v3
+ 
+diff --git a/smali_classes2/com/samsung/android/server/pm/install/PackageBlockListPolicy.smali b/smali_classes2/com/samsung/android/server/pm/install/PackageBlockListPolicy.smali
+--- a/smali_classes2/com/samsung/android/server/pm/install/PackageBlockListPolicy.smali
++++ b/smali_classes2/com/samsung/android/server/pm/install/PackageBlockListPolicy.smali
+@@ -5,6 +5,8 @@
+ 
+ # static fields
+ .field public static sBypassBlocklist:Z = false
++
++.field public static sBlocklist:Ljava/util/HashSet;
+ 
+ .field public static final sIsRduDevice:Ljava/util/concurrent/atomic/AtomicBoolean;
+ 

@@ -1,6 +1,11 @@
 DELETE_FROM_WORK_DIR "system" "system/etc/ldu_blocklist.xml"
 
-APPLY_PATCH "system" "system/framework/services.jar" \
-    "$MODPATH/services.jar/0001-Allow-custom-PackageBlockListPolicy.patch"
-SMALI_PATCH "system" "system/framework/services.jar" \
-    "smali_classes2/com/samsung/android/server/pm/install/PackageBlockListPolicy\$1.smali" 'remove'
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/services.jar/0002-Allow-custom-PackageBlockListPolicy-sdk37.patch"
+else
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/services.jar/0001-Allow-custom-PackageBlockListPolicy.patch"
+    SMALI_PATCH "system" "system/framework/services.jar" \
+        "smali_classes2/com/samsung/android/server/pm/install/PackageBlockListPolicy\$1.smali" 'remove'
+fi
