@@ -81,12 +81,23 @@ for f in "$APKTOOL_DIR/system/priv-app/wallpaper-res/wallpaper-res.apk/res/raw/v
     ENCODE_MP4 "$f"
 done
 LOG "- Downloading latest Samsung Wallpaper app"
-DOWNLOAD_FILE "$(GET_GALAXY_STORE_DOWNLOAD_URL "000008552712")" \
-    "$WORK_DIR/system/system/priv-app/SpriteWallpaper/SpriteWallpaper.apk"
-APPLY_PATCH "system" "system/priv-app/SpriteWallpaper/SpriteWallpaper.apk" \
-    "$MODPATH/SpriteWallpaper.apk/0001-Force-Paradigm-wallpapers-motion-animator.patch"
-APPLY_PATCH "system" "system/priv-app/SpriteWallpaper/SpriteWallpaper.apk" \
-    "$MODPATH/SpriteWallpaper.apk/0002-Adjust-motion-animator-for-60fps-video-files.patch"
+SPRITEWALLPAPER_URL="$(GET_GALAXY_STORE_DOWNLOAD_URL "000008552712" 2>/dev/null || true)"
+if [ "$SPRITEWALLPAPER_URL" ]; then
+    DOWNLOAD_FILE "$SPRITEWALLPAPER_URL" \
+        "$WORK_DIR/system/system/priv-app/SpriteWallpaper/SpriteWallpaper.apk"
+else
+    LOG "- Keeping the Samsung Wallpaper app from the donor firmware"
+fi
+unset SPRITEWALLPAPER_URL
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    APPLY_PATCH "system" "system/priv-app/SpriteWallpaper/SpriteWallpaper.apk" \
+        "$MODPATH/smali_sdk37/system/priv-app/SpriteWallpaper/SpriteWallpaper.apk/0001-Force-60fps-Paradigm-wallpaper-animator.patch"
+else
+    APPLY_PATCH "system" "system/priv-app/SpriteWallpaper/SpriteWallpaper.apk" \
+        "$MODPATH/SpriteWallpaper.apk/0001-Force-Paradigm-wallpapers-motion-animator.patch"
+    APPLY_PATCH "system" "system/priv-app/SpriteWallpaper/SpriteWallpaper.apk" \
+        "$MODPATH/SpriteWallpaper.apk/0002-Adjust-motion-animator-for-60fps-video-files.patch"
+fi
 APPLY_PATCH "system" "system/priv-app/wallpaper-res/wallpaper-res.apk" \
     "$MODPATH/wallpaper-res.apk/0001-Adjust-metadata-for-60fps-video-files.patch"
 
