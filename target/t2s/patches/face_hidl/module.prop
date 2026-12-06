@@ -1,0 +1,4 @@
+id=face_hidl
+name=t2s HIDL face enrollment
+author=UN1CA
+description=Keeps face enrollment compatible with the S21+ HIDL service.
