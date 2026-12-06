@@ -1,0 +1,36 @@
+Subject: [PATCH] Scope legacy app VM signal checks
+
+Permit only the current platform app-to-own-VM sigkill pairs while
+retaining the API30 signal restrictions for all other cases.
+
+--- a/plat_pub_versioned.cil
++++ b/plat_pub_versioned.cil
+@@ -5759,3 +5759,8 @@
+ (neverallow base_typeattr_198_30_0 base_typeattr_196_30_0 (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
+-(neverallow appdomain base_typeattr_199_30_0 (process (sigkill sigstop signal)))
++(neverallow appdomain base_typeattr_199_30_0 (process (sigstop signal)))
++(neverallow appdomain vendor_t2s_app_vm_signal_other_targets_30_0 (process (sigkill)))
++(neverallow vendor_t2s_app_vm_signal_platform_app_all_virtmgr_crosvm_other_sources_30_0 platform_app_all_virtmgr_crosvm (process (sigkill)))
++(neverallow vendor_t2s_app_vm_signal_priv_app_all_virtmgr_crosvm_other_sources_30_0 priv_app_all_virtmgr_crosvm (process (sigkill)))
++(neverallow vendor_t2s_app_vm_signal_shell_virtmgr_crosvm_other_sources_30_0 shell_virtmgr_crosvm (process (sigkill)))
++(neverallow vendor_t2s_app_vm_signal_untrusted_app_all_virtmgr_crosvm_other_sources_30_0 untrusted_app_all_virtmgr_crosvm (process (sigkill)))
+ (neverallow appdomain rootfs_30_0 (file (write create setattr relabelfrom relabelto append unlink link rename)))
+@@ -13109 +13114,18 @@
+ (typeattributeset vendor_t2s_property_read_system_prop_other_sources_30_0 ((and (base_typeattr_487_30_0) ((not (hal_camera_default))))))
++
++; Scope current property readers and app-to-own-VM signal exceptions.
++(typeattribute vendor_t2s_app_vm_signal_other_targets_30_0)
++(expandtypeattribute (vendor_t2s_app_vm_signal_other_targets_30_0) true)
++(typeattributeset vendor_t2s_app_vm_signal_other_targets_30_0 ((and (base_typeattr_199_30_0) ((not (platform_app_all_virtmgr_crosvm priv_app_all_virtmgr_crosvm shell_virtmgr_crosvm untrusted_app_all_virtmgr_crosvm))))))
++(typeattribute vendor_t2s_app_vm_signal_platform_app_all_virtmgr_crosvm_other_sources_30_0)
++(expandtypeattribute (vendor_t2s_app_vm_signal_platform_app_all_virtmgr_crosvm_other_sources_30_0) true)
++(typeattributeset vendor_t2s_app_vm_signal_platform_app_all_virtmgr_crosvm_other_sources_30_0 ((and (appdomain) ((not (platform_app_all))))))
++(typeattribute vendor_t2s_app_vm_signal_priv_app_all_virtmgr_crosvm_other_sources_30_0)
++(expandtypeattribute (vendor_t2s_app_vm_signal_priv_app_all_virtmgr_crosvm_other_sources_30_0) true)
++(typeattributeset vendor_t2s_app_vm_signal_priv_app_all_virtmgr_crosvm_other_sources_30_0 ((and (appdomain) ((not (priv_app_all))))))
++(typeattribute vendor_t2s_app_vm_signal_shell_virtmgr_crosvm_other_sources_30_0)
++(expandtypeattribute (vendor_t2s_app_vm_signal_shell_virtmgr_crosvm_other_sources_30_0) true)
++(typeattributeset vendor_t2s_app_vm_signal_shell_virtmgr_crosvm_other_sources_30_0 ((and (appdomain) ((not (shell))))))
++(typeattribute vendor_t2s_app_vm_signal_untrusted_app_all_virtmgr_crosvm_other_sources_30_0)
++(expandtypeattribute (vendor_t2s_app_vm_signal_untrusted_app_all_virtmgr_crosvm_other_sources_30_0) true)
++(typeattributeset vendor_t2s_app_vm_signal_untrusted_app_all_virtmgr_crosvm_other_sources_30_0 ((and (appdomain) ((not (untrusted_app_all))))))

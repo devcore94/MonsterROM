@@ -162,6 +162,7 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] && [ "$CIL_NAME" = "30.0" ] && [ "$
     fi
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0008-Align-legacy-property-assertions.patch" || return 1
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0009-Scope-legacy-property-readers.patch" || return 1
+    APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0010-Scope-legacy-vm-signal-checks.patch" || return 1
     PATCHED=true
 
     unset SYSTEM_SELINUX_DIR SYSTEM_EXT_SELINUX_DIR SELINUX_DIR SELINUX_FILE
