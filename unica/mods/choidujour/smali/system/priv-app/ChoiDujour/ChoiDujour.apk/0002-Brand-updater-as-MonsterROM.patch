@@ -1,0 +1,44 @@
+From: MonsterROM_NEXT <local>
+Subject: [PATCH] Brand updater as MonsterROM
+
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -19,11 +19,11 @@
+     <string name="about_menu_app_info">App info</string>
+     <string name="about_open_source_disclaimer">This app makes use of components released under the following licenses. All rights are reserved to their respective owners.</string>
+     <string name="about_open_source_licences">Open source licenses</string>
+     <string name="about_open_source_positive">Got it!</string>
+-    <string name="about_title">About UN1CA Updates</string>
++    <string name="about_title">About MonsterROM Updates</string>
+     <string name="androidx_startup">androidx.startup</string>
+-    <string name="app_name">UN1CA Updates</string>
++    <string name="app_name">MonsterROM Updates</string>
+     <string name="appbar_scrolling_view_behavior">com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior</string>
+     <string name="bottomsheet_action_expand_halfway">Expand halfway</string>
+     <string name="copy">Copy</string>
+     <string name="download_completed_notification_title">Update ready to install</string>
+@@ -87,9 +87,9 @@
+     <string name="home_metered_network_dialog_positive">Download</string>
+     <string name="home_metered_network_dialog_title">Warning</string>
+     <string name="home_rom_version">ROM version</string>
+     <string name="home_security_patch">Security patch level</string>
+-    <string name="home_unofficial_build_dialog_message">"You are running an unofficial UN1CA build. You won't be able to receive updates through this app. Use the \"%1$s\" feature to install updates manually."</string>
++    <string name="home_unofficial_build_dialog_message">"You are running an unofficial MonsterROM build. You won't be able to receive updates through this app. Use the \"%1$s\" feature to install updates manually."</string>
+     <string name="home_unofficial_build_dialog_negative">Local update</string>
+     <string name="home_unofficial_build_dialog_positive">OK</string>
+     <string name="home_unofficial_build_dialog_title">Warning</string>
+     <string name="home_whats_new_summary">Check out the latest features and improvements.</string>
+@@ -146,10 +146,10 @@
+     <string name="settings_auto_updates_check_interval_never">Never</string>
+     <string name="settings_auto_updates_check_interval_weekly">Once a week</string>
+     <string name="settings_metered_network_warning">Metered network warning</string>
+     <string name="settings_reboot_to_recovery">Reboot to recovery after installing</string>
+-    <string name="settings_show_app_on_app_screen">Show UN1CA Updates on Apps screen</string>
+-    <string name="settings_title">UN1CA Updates settings</string>
++    <string name="settings_show_app_on_app_screen">Show MonsterROM Updates on Apps screen</string>
++    <string name="settings_title">MonsterROM Updates settings</string>
+     <string name="side_sheet_accessibility_pane_title">Side Sheet</string>
+     <string name="simplified_app_name">Updates</string>
+     <string name="summary_collapsed_preference_list">%1$s, %2$s</string>
+     <string name="unica_settings">UN1CA Settings</string>

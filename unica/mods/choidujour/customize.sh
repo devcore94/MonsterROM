@@ -12,15 +12,23 @@ LOG "- Patching /system/system/etc/security/otacerts.zip"
 EVAL "rm \"$WORK_DIR/system/system/etc/security/otacerts.zip\""
 EVAL "cd \"$SRC_DIR\"; zip -q \"$WORK_DIR/system/system/etc/security/otacerts.zip\" \"./security/unica_ota.x509.pem\""
 
+DECODE_APK "system" "system/priv-app/ChoiDujour/ChoiDujour.apk"
 DECODE_APK "system" "system/priv-app/SecSettings/SecSettings.apk"
 
-APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-    "$MODPATH/suggestions/SecSettings.apk/0001-Launch-UN1CA-Updates-from-suggestions.patch"
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+    APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "$MODPATH/suggestions/SecSettings.apk/0002-Launch-MonsterROM-Updates-sdk37.patch"
+else
+    APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "$MODPATH/suggestions/SecSettings.apk/0001-Launch-UN1CA-Updates-from-suggestions.patch"
+fi
 
-# Disable stock OTA references
-SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-    "smali_classes3/com/samsung/android/settings/softwareupdate/SoftwareUpdateUtils.smali" "return" \
-    "isOTAUpgradeAllowed(Landroid/content/Context;)Z" "false"
+# The old Samsung OTA gate was removed from SoftwareUpdateUtils in SDK 37.
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ]; then
+    SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "smali_classes3/com/samsung/android/settings/softwareupdate/SoftwareUpdateUtils.smali" "return" \
+        "isOTAUpgradeAllowed(Landroid/content/Context;)Z" "false"
+fi
 
 # Dynamically patch SecSettings
 # - Add missing/non-xml files in place
