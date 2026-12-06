@@ -3,6 +3,11 @@ if $DEBUG; then
     return 0
 fi
 
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    LOG "- Keeping the One UI 9.5 wallpaper resources and SpriteWallpaper app"
+    return 0
+fi
+
 # [
 COMPRESS_WEBP()
 {
