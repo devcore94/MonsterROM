@@ -32,6 +32,11 @@ LOG "- Disabling Knox Zero Trust tracing in /system/system/lib64/libandroid_serv
 git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
     "$MODPATH/blobs/libandroid_servers.so/0001-Disable-ZT-tracing-sdk37.patch" || return 1
 
+# Preserve the HDM JNI method table while returning its unavailable results.
+LOG "- Disabling legacy HDM JNI in /system/system/lib64/libandroid_servers.so"
+git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
+    "$MODPATH/blobs/libandroid_servers.so/0002-Disable-HDM-native-sdk37.patch" || return 1
+
 # Disable the DualDAR/SDP and Knox Zero Trust daemons. Keep the native
 # libraries: installd, vold and system server link them at load time.
 for FILE in system/bin/dualdard system/bin/sdp_cryptod system/bin/ztd \
@@ -189,6 +194,8 @@ unset APP PACKAGE PACKAGE_PATTERN FILE
 # them on this 64-bit donor.
 APPLY_PATCH "system" "system/framework/services.jar" \
     "$MODPATH/hdm/services.jar/0002-Disable-HDM-service-entrypoint-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/framework/services.jar" \
+    "$MODPATH/hdm/services.jar/0003-Disable-HDM-AIDL-sdk37.patch" || return 1
 APPLY_PATCH "system" "system/framework/services.jar" \
     "$MODPATH/mpos/services.jar/0002-Disable-MPOS-service-entrypoint-sdk37.patch" || return 1
 
