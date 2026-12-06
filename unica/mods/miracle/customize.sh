@@ -11,6 +11,15 @@ if [ ! "$(GET_PROP "system" "ro.unica.codename")" ]; then
 fi
 
 # 2025 Audio Pack
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    LOG "- Keeping the One UI 9.5 sound pack"
+    SET_PROP "vendor" "ro.config.ringtone" "ACH_Galaxy_Bells.ogg"
+    SET_PROP "vendor" "ro.config.notification_sound" "ACH_Brightline.ogg"
+    SET_PROP "vendor" "ro.config.alarm_alert" "ACH_Morning_Xylophone.ogg"
+    SET_PROP "vendor" "ro.config.media_sound" "Media_preview_Over_the_horizon.ogg"
+    SET_PROP "vendor" "ro.config.ringtone_2" "ACH_Atomic_Bell.ogg"
+    SET_PROP "vendor" "ro.config.notification_sound_2" "ACH_Three_Star.ogg"
+else
 LOG_STEP_IN "- Adding 2025 Audio Pack"
 DELETE_FROM_WORK_DIR "system" "system/hidden/INTERNAL_SDCARD/Music/Samsung/Over_the_Horizon.mp3"
 ADD_TO_WORK_DIR "pa2qxxx" "system" \
@@ -43,6 +52,7 @@ ADD_TO_WORK_DIR "pa2qxxx" "system" \
 APPLY_PATCH "system" "system/priv-app/SecSoundPicker/SecSoundPicker.apk" \
     "$MODPATH/brandsound/SecSoundPicker.apk/0001-Enable-SUPPORT_SAMSUNG_BRAND_SOUND_ONEUI_7.patch"
 LOG_STEP_OUT
+fi
 
 # Adaptive colour tone
 if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
@@ -89,6 +99,10 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ]; then
 fi
 
 # Media Context Analyzer
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    # The donor JNI loads the matching SDK 37 analyzer from its APEX.
+    LOG "- Keeping the One UI 9.5 Media Context Analyzer libraries and models"
+else
 LOG_STEP_IN "- Adding Media Context Analyzer feature"
 ADD_TO_WORK_DIR "a56xnaxx" "system" "system/etc/mediacontextanalyzer/Detection.tflite" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "a56xnaxx" "system" "system/etc/mediacontextanalyzer/human-pet-det_SR-V131.tflite" 0 0 644 "u:object_r:system_file:s0"
@@ -103,6 +117,7 @@ ADD_TO_WORK_DIR "a56xnaxx" "system" "system/lib64/libvideo-highlight-arm64-v8a.s
 SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_MMFW_CONFIG_MEDIA_CONTEXT_ANALYZER_CORE" "GPU"
 SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_MMFW_SUPPORT_MEDIA_CONTEXT_ANALYZER" "TRUE"
 LOG_STEP_OUT
+fi
 
 # Audio eraser
 # Requires SEC_PRODUCT_FEATURE_MMFW_SUPPORT_MEDIA_CONTEXT_ANALYZER
@@ -129,6 +144,9 @@ fi
 # Now brief
 # Requires SEC_FLOATING_FEATURE_COMMON_CONFIG_AI_VERSION >= 20251
 # or SEC_FLOATING_FEATURE_FRAMEWORK_SUPPORT_AI_BRIEF_FOR_UT
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    LOG "- Keeping the One UI 9.5 Smart Suggestions and Now Brief implementation"
+else
 LOG_STEP_IN "- Adding Now brief feature"
 ADD_TO_WORK_DIR "pa2qxxx" "system" \
     "system/etc/default-permissions/default-permissions-com.samsung.android.app.moments.xml" 0 0 644 "u:object_r:system_file:s0"
@@ -151,6 +169,7 @@ EVAL "sed -i \"s/710500000/711100100/g\" \"$APKTOOL_DIR/system/priv-app/SamsungS
 # ]
 SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_FRAMEWORK_SUPPORT_PERSONALIZED_DATA_CORE" "TRUE"
 LOG_STEP_OUT
+fi
 
 # Semantic search
 # Requires SEC_FLOATING_FEATURE_COMMON_CONFIG_AI_VERSION >= 20251
@@ -201,6 +220,9 @@ else
 fi
 
 # Pet Detector in Galaxy AI
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    LOG "- Keeping the t2s vendor Pet Detector configuration"
+else
 LOG_STEP_IN "- Adding Pet Detector support in Galaxy AI features"
 if [ -d "$WORK_DIR/vendor/etc/petdetector/studio_pd" ]; then
     DELETE_FROM_WORK_DIR "vendor" "etc/petdetector/studio_pd"
@@ -209,3 +231,4 @@ ADD_TO_WORK_DIR "pa2qxxx" "vendor" "etc/petdetector/studio_pd/config_thresholds.
 ADD_TO_WORK_DIR "pa2qxxx" "vendor" "etc/petdetector/studio_pd/studio_pd_cnn.info" 0 0 644 "u:object_r:vendor_configs_file:s0"
 ADD_TO_WORK_DIR "pa2qxxx" "vendor" "etc/petdetector/studio_pd/studio_pd_cnn.tflite" 0 0 644 "u:object_r:vendor_configs_file:s0"
 LOG_STEP_OUT
+fi
