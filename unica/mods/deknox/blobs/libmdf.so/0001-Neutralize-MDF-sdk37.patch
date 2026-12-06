@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Subject: [PATCH] Neutralize native MDF on S948B ZZKU
+
+Adapt the S948B XXU6ZZKU libmdf.so without replacing the donor's ELF interface.
+Keep its headers, dependencies, symbols, relocations and remaining code intact.
+The binary preimage identifies the supported firmware (SHA-256
+47d56c99bcfcd9a404a317e5cfc86813725b8d24dca7b56cfd6f4cca9d2eeb1f).
+
+Match the disabled SDK 37 reference entry points:
+- mdf_get_property, mdf_get_version and mdf_init_property return -2.
+- mdf_is_supported, mdf_is_applied, mdf_is_ready, mdf_is_enforced,
+  mdf_is_enabled and mdf_is_disabled return false.
+
+Only the first three instructions of those nine methods are changed. The
+compact Git binary delta contains the changes, not a replacement library.
+
+---
+diff --git a/libmdf.so b/libmdf.so
+index 01d6ce711b6a82ae6272032b5954f457e6852a61..6f78725f71be46bc493bf6c45aa701154e5fdc20 100644
+GIT binary patch
+delta 202
+zcmeB}%F!{EV?#(9hXO-`&;jQ7Ym;NrEO_Eon6JVFHZMqHVFZgjV3yYcE7_3lV*pYD
+z6X;@Lm?F=>Q25~be5t?H2UqM@X1)qih^%I^PKE@kDFGQ0D5m6tOc4N@B96zD85vhl
+PT-RKYxxFHjQD7keq}EK5
+
+delta 128
+zcmeB}%F!{EV?#(9#{ou$E%wUHS0~4$S@3`u{|_@<{9Dbma`S>T7Dg12$s5vrCRbGQ
+zaCNaTOp#|`D12~za$ltsQzOe{yGo_W0T~jL=T!2r<%47eCd*aIO`ef)1#H6K>U}Fe
+Rb2I#GuE^Y8k;y2q5CDg2G8+H@
+
+--
+2.53.0

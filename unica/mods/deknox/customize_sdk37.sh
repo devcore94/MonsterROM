@@ -1,8 +1,12 @@
 # Mirror the original UN1CA DeKnox property change on the Android 17 branch.
 # The 64-bit donor still links its native storage stack to several Knox
-# libraries, so the property/Java gates are changed without deleting those
-# blobs.
+# libraries. Preserve their interfaces while disabling the MDF entry points.
 SET_PROP_IF_DIFF "vendor" "ro.security.fips.ux" "Disabled" || return 1
+
+# This binary patch checks the exact S948B ZZKU preimage through git apply.
+LOG "- Applying native MDF patch to /system/system/lib64/libmdf.so"
+git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
+    "$MODPATH/blobs/libmdf.so/0001-Neutralize-MDF-sdk37.patch" || return 1
 
 # Disable the DualDAR/SDP daemon entry points. Keep the native libraries: the
 # Android 17 installd/vold/libepm/libandroid_servers binaries link them at load
@@ -14,8 +18,8 @@ for FILE in system/bin/dualdard system/bin/sdp_cryptod \
     DELETE_FROM_WORK_DIR "system" "$FILE" || return 1
 done
 
-# Keep the donor Android 17 storage stack intact. Its installd and vold are
-# coupled to the target device's credential-storage and DualDAR providers.
+# Keep the donor Android 17 storage stack and its native interfaces intact.
+# Its installd and vold depend on the target's credential-storage providers.
 # Do not replay the original 64/32-bit ADD_TO_WORK_DIR blob swaps here: the
 # S948B source has no ARM32 system/lib cohort, and its 64-bit binaries are
 # linked against this donor's exact Knox/payment/blockchain dependency set.
@@ -23,8 +27,9 @@ done
 # libmdf.so, libsqlite.so, and 64-bit libepm.so (plus qssi apexd/gsid and
 # service.incremental). SDK 37 already copies these same S948B blobs as the
 # source system; re-copying a 64/32 donor or deleting their linked libraries
-# would create unresolved NEEDED entries in installd, vold, and libepm.
-# DeKnox therefore removes Java/init entry points while preserving those blobs.
+# would create unresolved NEEDED entries in installd, vold, and libepm. The
+# MDF patch above retains its S948B exports and dependencies; the other linked
+# storage libraries remain in place.
 for APP in app/BlockchainBasicKit priv-app/HdmApk priv-app/KnoxFrameBufferProvider \
         priv-app/KnoxGuard priv-app/KnoxMposAgent priv-app/KnoxNeuralNetworkRuntime \
         priv-app/KnoxPushManager priv-app/KnoxSandbox priv-app/KnoxZtFramework \
