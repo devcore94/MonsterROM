@@ -1,0 +1,16 @@
+Subject: [PATCH] Show auto-confirm for existing four-digit PINs
+
+diff --git a/smali_classes2/com/android/settings/security/screenlock/AutoPinConfirmPreferenceController.smali b/smali_classes2/com/android/settings/security/screenlock/AutoPinConfirmPreferenceController.smali
+--- a/smali_classes2/com/android/settings/security/screenlock/AutoPinConfirmPreferenceController.smali
++++ b/smali_classes2/com/android/settings/security/screenlock/AutoPinConfirmPreferenceController.smali
+@@ -44,9 +44,9 @@
+     invoke-virtual {p0, v1}, Lcom/android/internal/widget/LockPatternUtils;->getPinLength(I)I
+
+     move-result p0
+
+-    const/4 v0, 0x6
++    const/4 v0, 0x4
+
+     if-lt p0, v0, :cond_0
+
+     const/4 p0, 0x1
