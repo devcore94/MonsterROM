@@ -117,6 +117,8 @@ APPLY_PATCH "system" "system/framework/framework.jar" \
 APPLY_PATCH "system" "system/framework/framework.jar" \
     "$MODPATH/ddar/framework.jar/0004-Disable-DualDAR-owner-state-sdk37.patch" || return 1
 APPLY_PATCH "system" "system/framework/framework.jar" \
+    "$MODPATH/ddar/framework.jar/0005-Restore-credential-routing-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/framework/framework.jar" \
     "$MODPATH/ddar/framework.jar/0003-Neutralize-MDF-feature-gates-sdk37.patch" || return 1
 APPLY_PATCH "system" "system/framework/services.jar" \
     "$MODPATH/ddar/services.jar/0003-Disable-DualDAR-service-entrypoints-sdk37.patch" || return 1
