@@ -1,0 +1,11 @@
+Subject: [PATCH] Allow observed boot-time display and audio accesses
+
+Allow vendor init to set its vendor HWC property and the Samsung boot
+sound process to find the framework audio service.
+
+--- a/vendor_sepolicy.cil
++++ b/vendor_sepolicy.cil
+@@ -16973 +16973,3 @@
+ (typeattributeset bpfdomain (hal_health_default))
++(allow vendor_init vendor_hwc_vsync_prop (property_service (set)))
++(allow samsungpowersoundplay audio_service (service_manager (find)))
