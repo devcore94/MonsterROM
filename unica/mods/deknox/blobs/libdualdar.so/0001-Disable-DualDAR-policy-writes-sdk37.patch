@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Subject: [PATCH] Reject S948B DualDAR manager policy writes
+
+Retain the S948B DualDAR library and its ABI for linked clients.
+DDARManager::setPolicy returns false before issuing a policy ioctl, matching
+its existing failure convention. Read-side policy and lock-state functions,
+the manager singleton and every other exported interface remain intact.
+
+Update the replacement leaf function's FDE program to match its unchanged SP
+and return address. The binary preimage is SHA-256
+ea03af9e72bda192dc65f8621d5498d97c498cbdab5a77aa2da70fac0bb9e3cb.
+
+---
+diff --git a/libdualdar.so b/libdualdar.so
+index bf1e7cdaea379582646fcf07dfe293a1e86e4668..96261e602cf4ee33ec2dd4f4f7ad8c37ac872a3b 100644
+GIT binary patch
+delta 36
+scmZpe#o927b%U$Z<Rg~an+u%&MDfI{FkgMZEU$HdIsV$_in$%@0TGW6b^rhX
+
+delta 50
+zcmV-20L}k^ngxKG1+YazlYv4R6089XAHV`s4gk~C)z;kJ-9#<3a6<fAlOVqYlboO!
+IvxuE|uL+qJWB>pF
+
+--
+2.53.0

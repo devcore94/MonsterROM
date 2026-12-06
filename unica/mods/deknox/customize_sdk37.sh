@@ -14,6 +14,12 @@ LOG "- Disabling native DualDAR policy writes in /system/system/lib64/libepm.so"
 git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
     "$MODPATH/blobs/libepm.so/0001-Disable-DualDAR-policy-writes-sdk37.patch" || return 1
 
+# Preserve the linked DualDAR manager and its read-side APIs, but reject
+# direct attempts to write a DualDAR policy through it.
+LOG "- Disabling native DualDAR policy writes in /system/system/lib64/libdualdar.so"
+git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
+    "$MODPATH/blobs/libdualdar.so/0001-Disable-DualDAR-policy-writes-sdk37.patch" || return 1
+
 # Disable the DualDAR/SDP daemon entry points. Keep the native libraries: the
 # Android 17 installd/vold/libepm/libandroid_servers binaries link them at load
 # time even after their Java services are disabled.
