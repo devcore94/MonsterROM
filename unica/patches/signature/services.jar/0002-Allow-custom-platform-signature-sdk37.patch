@@ -2,6 +2,8 @@ From: UN1CA
 Subject: [PATCH] Allow custom platform signature on SDK 37
 
 Backport platform-signature spoofing for the One UI 9 PackageManager ABI.
+Normalize custom platform SigningDetails during the initial system scan so
+shared-UID reconciliation sees the donor platform certificate on fresh boots.
 
 ---
 diff --git a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali b/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
@@ -168,16 +170,7 @@ diff --git a/smali_classes2/com/android/server/pm/ScanPackageUtils.smali b/smali
      .locals 5
  
      const/high16 v0, 0x10000
-@@ -361,15 +361,15 @@
- 
-     invoke-interface {p0}, Lcom/android/internal/pm/parsing/pkg/ParsedPackage;->getPackageName()Ljava/lang/String;
- 
--    move-result-object v3
--
--    invoke-virtual {p1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-+    move-result-object v3
-+
-+    invoke-virtual {p1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+@@ -367,9 +367,9 @@
  
      move-result p1
  
@@ -190,7 +183,18 @@ diff --git a/smali_classes2/com/android/server/pm/ScanPackageUtils.smali b/smali
  
      invoke-interface {p2}, Lcom/android/server/pm/pkg/AndroidPackage;->getSigningDetails()Landroid/content/pm/SigningDetails;
  
-@@ -383,12 +383,29 @@
+@@ -377,18 +377,43 @@
+-
++
+     invoke-interface {p0}, Lcom/android/internal/pm/parsing/pkg/ParsedPackage;->getSigningDetails()Landroid/content/pm/SigningDetails;
+-
++
+-    move-result-object p2
+-
+-    invoke-static {p1, p2}, Lcom/android/server/pm/PackageManagerServiceUtils;->compareSignatures(Landroid/content/pm/SigningDetails;Landroid/content/pm/SigningDetails;)I
++    move-result-object v3
++
++    invoke-static {p1, v3}, Lcom/android/server/pm/PackageManagerServiceUtils;->compareSignatures(Landroid/content/pm/SigningDetails;Landroid/content/pm/SigningDetails;)I
  
      move-result p1
  
@@ -216,6 +220,14 @@ diff --git a/smali_classes2/com/android/server/pm/ScanPackageUtils.smali b/smali
 +
 +    if-eqz p1, :cond_custom_done
 +
++    if-eqz p2, :cond_custom_platform_key
++
++    invoke-interface {p2}, Lcom/android/server/pm/pkg/AndroidPackage;->getSigningDetails()Landroid/content/pm/SigningDetails;
++
++    move-result-object v3
++
++    invoke-interface {p0, v3}, Lcom/android/internal/pm/parsing/pkg/ParsedPackage;->setSigningDetails(Landroid/content/pm/SigningDetails;)Lcom/android/internal/pm/parsing/pkg/ParsedPackage;
++
 +    :cond_custom_platform_key
      move v1, v2
  
@@ -224,7 +236,7 @@ diff --git a/smali_classes2/com/android/server/pm/ScanPackageUtils.smali b/smali
      invoke-interface {p0, v1}, Lcom/android/internal/pm/parsing/pkg/ParsedPackage;->setSignedWithPlatformKey(Z)Lcom/android/internal/pm/parsing/pkg/ParsedPackage;
  
      if-nez v0, :cond_d
-@@ -4930,3 +4947,48 @@
+@@ -4930,3 +4955,48 @@
      :goto_2
      return-void
  .end method
@@ -273,4 +285,3 @@ diff --git a/smali_classes2/com/android/server/pm/ScanPackageUtils.smali b/smali
 +    :goto_custom_signature_result
 +    return p0
 +.end method
-
