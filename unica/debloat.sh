@@ -227,10 +227,12 @@ system/app/MinusOnePage
 "
 
 # Samsung Language Core
-SYSTEM_DEBLOAT+="
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ]; then
+    SYSTEM_DEBLOAT+="
 system/etc/permissions/signature-permissions-com.samsung.android.offline.languagemodel.xml
 system/priv-app/OfflineLanguageModel_stub
 "
+fi
 
 # Samsung Messages
 SYSTEM_DEBLOAT+="
