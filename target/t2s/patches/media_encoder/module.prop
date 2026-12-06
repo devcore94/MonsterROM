@@ -1,0 +1,4 @@
+id=t2s_media_encoder
+name=t2s video encoder compatibility
+author=MonsterROM_NEXT
+description=Bounds the One UI 9 AVC encoder profile read to its stack buffer.
