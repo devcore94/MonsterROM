@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Date: Sun, 6 Dec 2026 10:00:00 +0000
+Subject: [PATCH] Disable Android 17 KnoxGuard30 service
+
+The S948B Android 17 framework starts KnoxGuard30 directly from SystemServer.
+Abort the constructor before it reads the KnoxGuard TA or registers receivers;
+SystemServer already catches the constructor failure and continues boot.
+
+---
+ .../service/KnoxGuard30Service.smali                | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/smali_classes2/com/samsung/android/knoxguard30/service/KnoxGuard30Service.smali b/smali_classes2/com/samsung/android/knoxguard30/service/KnoxGuard30Service.smali
+--- a/smali_classes2/com/samsung/android/knoxguard30/service/KnoxGuard30Service.smali
++++ b/smali_classes2/com/samsung/android/knoxguard30/service/KnoxGuard30Service.smali
+@@ -72,6 +72,14 @@
+     move-object/from16 v0, p1
+
+     invoke-direct/range {p0 .. p0}, Lcom/samsung/android/knoxguard/IKnoxGuardManager$Stub;-><init>()V
++
++    new-instance v1, Ljava/lang/UnsupportedOperationException;
++
++    const-string v2, "KnoxGuard is unsupported"
++
++    invoke-direct {v1, v2}, Ljava/lang/UnsupportedOperationException;-><init>(Ljava/lang/String;)V
++
++    throw v1
+
