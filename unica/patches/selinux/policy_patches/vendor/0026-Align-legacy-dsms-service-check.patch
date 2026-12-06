@@ -11,7 +11,7 @@ preserve the existing vendor_service attribute.
 +; The current DSMS policy already restricts registration to its HAL server.
 +(neverallow coredomain vendor_t2s_non_dsms_service_30_0 (service_manager (add)))
 +(neverallow vendor_t2s_non_dsms_core_30_0 vendor_t2s_dsms_service_30_0 (service_manager (add)))
-@@ -13223,0 +13226,12 @@
+@@ -13228,0 +13231,12 @@
 +
 +; Preserve the old core/vendor boundary outside the current DSMS server.
 +(typeattribute vendor_t2s_non_dsms_service_30_0)

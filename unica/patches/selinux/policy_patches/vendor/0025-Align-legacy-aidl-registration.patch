@@ -1,6 +1,6 @@
 Subject: [PATCH] Align legacy AIDL HAL registration checks
 
-Retain API30 restrictions outside current AIDL HAL servers and the
+Retain API30 restrictions outside guarded AIDL HAL services and the
 original VR HWC service pair. Current per-service checks still apply.
 
 --- a/plat_pub_versioned.cil
@@ -12,21 +12,26 @@ original VR HWC service pair. Current per-service checks still apply.
 +(neverallow base_typeattr_239_30_0 vendor_t2s_nonhal_nonvr_service_30_0 (service_manager (add)))
 +(neverallow vendor_t2s_nonhalserver_30_0 vendor_t2s_hal_service_30_0 (service_manager (add)))
 +(neverallow vendor_t2s_nonvr_source_30_0 vendor_t2s_vr_service_30_0 (service_manager (add)))
-@@ -13202,0 +13207,17 @@
+@@ -13202,0 +13207,22 @@
 +
 +; Scoped exceptions for the current AIDL HAL and original VR service pairs.
 +(typeattribute vendor_t2s_nonhal_nonvr_service_30_0)
 +(expandtypeattribute (vendor_t2s_nonhal_nonvr_service_30_0) true)
-+(typeattributeset vendor_t2s_nonhal_nonvr_service_30_0 ((and (base_typeattr_240_30_0) ((not (hal_service_type vr_hwc_service_30_0))))))
++(typeattributeset vendor_t2s_nonhal_nonvr_service_30_0 ((and (base_typeattr_240_30_0) ((not (vendor_t2s_guarded_hal_service_30_0 vr_hwc_service_30_0))))))
 +(typeattribute vendor_t2s_nonhalserver_30_0)
 +(expandtypeattribute (vendor_t2s_nonhalserver_30_0) true)
 +(typeattributeset vendor_t2s_nonhalserver_30_0 ((and (base_typeattr_239_30_0) ((not (halserverdomain))))))
 +(typeattribute vendor_t2s_hal_service_30_0)
 +(expandtypeattribute (vendor_t2s_hal_service_30_0) true)
-+(typeattributeset vendor_t2s_hal_service_30_0 ((and (base_typeattr_240_30_0) (hal_service_type))))
++(typeattributeset vendor_t2s_hal_service_30_0 ((and (base_typeattr_240_30_0) (vendor_t2s_guarded_hal_service_30_0))))
 +(typeattribute vendor_t2s_nonvr_source_30_0)
 +(expandtypeattribute (vendor_t2s_nonvr_source_30_0) true)
 +(typeattributeset vendor_t2s_nonvr_source_30_0 ((and (base_typeattr_239_30_0) ((not (vr_hwc_30_0))))))
 +(typeattribute vendor_t2s_vr_service_30_0)
 +(expandtypeattribute (vendor_t2s_vr_service_30_0) true)
 +(typeattributeset vendor_t2s_vr_service_30_0 ((and (base_typeattr_240_30_0) (vr_hwc_service_30_0))))
++
++; Only HAL service types with current per-service registration guards.
++(typeattribute vendor_t2s_guarded_hal_service_30_0)
++(expandtypeattribute (vendor_t2s_guarded_hal_service_30_0) true)
++(typeattributeset vendor_t2s_guarded_hal_service_30_0 (hal_audio_service hal_audiocontrol_service hal_authsecret_service hal_bluetooth_service hal_bootctl_service hal_broadcastradio_service hal_camera_service hal_can_controller_service hal_cas_service hal_codec2_service hal_confirmationui_service hal_contexthub_service hal_drm_service hal_dumpstate_service hal_evs_service hal_face_service hal_fingerprint_service hal_gatekeeper_service hal_gnss_service hal_graphics_allocator_service hal_graphics_composer_service hal_health_service hal_health_storage_service hal_ir_service hal_memtrack_service hal_neuralnetworks_service hal_nfc_service hal_power_stats_service hal_radio_service hal_secure_element_service hal_sensors_service hal_tetheroffload_service hal_thermal_service hal_tv_input_service hal_tv_tuner_service hal_usb_gadget_service hal_usb_service hal_vehicle_service hal_weaver_service hal_wifi_hostapd_service hal_wifi_service hal_wifi_supplicant_service))
