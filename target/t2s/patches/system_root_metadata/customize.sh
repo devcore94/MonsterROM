@@ -2,6 +2,21 @@
 sed -i -E 's|^system/system/(.+)$|system/\1|' "$WORK_DIR/configs/fs_config-system"
 sed -i -E 's|^/system/system/(.+)$|/system/\1|' "$WORK_DIR/configs/file_context-system"
 
+# The merged system_ext metadata also contributes a "/" entry. If kept, its
+# system_file label overrides the system-as-root rootfs label in the EROFS image.
+SYSTEM_CONTEXTS="$WORK_DIR/configs/file_context-system"
+if ! grep -Fxq '/ u:object_r:rootfs:s0' "$SYSTEM_CONTEXTS" ||
+        ! grep -Fxq '/ u:object_r:system_file:s0' "$SYSTEM_CONTEXTS"; then
+    ABORT "Unexpected system-as-root file contexts"
+    return 1
+fi
+sed -i '/^\/ u:object_r:system_file:s0$/d' "$SYSTEM_CONTEXTS" || return 1
+if [ "$(grep -c '^/ ' "$SYSTEM_CONTEXTS")" -ne 1 ]; then
+    ABORT "Expected exactly one system root file context"
+    return 1
+fi
+unset SYSTEM_CONTEXTS
+
 # The read-only system root must already contain the SPU mount point.
 EVAL "mkdir -p \"$WORK_DIR/system/spu\"" || return 1
 
