@@ -49,4 +49,21 @@ if ! LC_ALL=C git apply --check --directory="$VENDOR_SELINUX_DIR" --unsafe-paths
     return 1
 fi
 LC_ALL=C git apply --verbose --directory="$VENDOR_SELINUX_DIR" --unsafe-paths "$TARGET_VENDOR_SELINUX_PATCH" || return 1
+# The target vendor already owns the radio data label and wins over the
+# donor's duplicate platform entry in Android's file-context lookup order.
+if ! grep -Eq '^/data/misc/radio\(/\.\*\)\?[[:blank:]]+u:object_r:radio_data_file:s0([[:blank:]]|$)' \
+        "$VENDOR_SELINUX_DIR/vendor_file_contexts"; then
+    ABORT "Missing t2s radio data file context"
+    return 1
+fi
+TARGET_RADIO_CONTEXT_PATCH="$MODPATH/selinux/0002-Preserve-t2s-radio-data-label.patch"
+SYSTEM_SELINUX_DIR="$WORK_DIR/system/system/etc/selinux"
+LOG "- Preserving the t2s radio data file label"
+if ! LC_ALL=C git apply --check --directory="$SYSTEM_SELINUX_DIR" --unsafe-paths "$TARGET_RADIO_CONTEXT_PATCH"; then
+    ABORT "t2s radio file-context patch does not apply"
+    return 1
+fi
+LC_ALL=C git apply --verbose --directory="$SYSTEM_SELINUX_DIR" --unsafe-paths "$TARGET_RADIO_CONTEXT_PATCH" || return 1
+unset TARGET_RADIO_CONTEXT_PATCH SYSTEM_SELINUX_DIR
+
 unset VENDOR_SELINUX_DIR TARGET_VENDOR_SELINUX_PATCH
