@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Subject: [PATCH] Disable S948B DualDAR native operations
+
+Reject DualDAR key provisioning, crypto task creation, vendor library
+loading, policy writes, and debug or decryption-bypass operations using
+the donor methods' existing failure return conventions.
+
+Keep all ELF exports and dependencies. Preserve policy and lock-state reads,
+lock-state updates, key eviction, task shutdown, and policy restoration so
+linked storage clients and cleanup paths retain their original interfaces.
+Update the changed leaf functions' unwind records. This delta expects the
+library after the DualDAR policy-write patch.
+
+---
+diff --git a/libdualdar.so b/libdualdar.so
+index 96261e602cf4ee33ec2dd4f4f7ad8c37ac872a3b..d7d27de4672811bc852365d44dfcc6f85afcf878 100644
+GIT binary patch
+delta 597
+zcmZpe#o927b;Dk#$ww@;Cl@%eOn&2ZaI&kD_T(GRp+H)Fa)^s1n7_kC6{yA@tVY4r
+z6RduUtLo&Vmd3m$3=9k&91IK(au^siCObN5gGCyEA{TO@B9mj>JSU4XNrPo%I2jmL
+z<U?gP|8U#L2$Yhae8R&KXskZi3LDS8U~3hac))xUFHaDE;sln-YrI^6wyJ|oD&b{d
+z;AmoCxH9>mCB)V>K#?Udk;xt2o*=cGe|RqlnVd6MX7iQ>Q&@T8RhX|nV3yZ9z#M;V
+zbI7s+CRC9ND>#_IiodM#VHANWMAft=fEiWOhV=?eEFiU$Gv+Ex{<84_Sek*MK?rQi
+zgH1AwlMk$7Wrqq(1`2Fe*`mP&6lBqX*}-7p@bft@!xUh63jM7<xMIID^Hq>`kliq&
+zz&dAa+rfcqf6V?AMieV2I~)_){NTV2Hn8XdCa6P}9AAR!-NhlNPz5F@oH>DFHc&uk
+Ya>Cg;7=oKk&J{o`g?V7}hVucn01xono&W#<
+
+delta 732
+zcmZutOKcKR6n*oi;B-2r7STY3U;;$^V7g#IG?7mSLZOKh!=j5OvM{>Q=%Nb~VnSVa
+zVZ5lc(ppp6Fxo`$6@yVDU098&wZ_tqR>Q7tO}eNNqHl&aHr3UA_uO;OIqxQiHOXO3
+z{$&6L0w%qa6|7|()1gm`m8G?BUqu&u54?7YE>V}ql3?isoNBtQ&2Xdqh``1f!AfD3
+z-5^)GdZFMqw6k-6M~%r@@s#RtoDOz5ltjlK#UaV|!M)QKlMxG6`fh|+URnM8MU@a+
+zpd)zZn8GaolZ9u~s_>35l%EPZsHxGx;~vFTY{C7z-Q5VGFo#g}5?lzK;FUH>+l9+Y
+z3w@z(80b2v!scd#a#s|XY=#O9tcI=dHtYv~#B_jX-88hX;l8xIo!8Sn<5u!YF~K4=
+zPIrg9%cq4QU1sm7e#F4zoM4r<?oGeCz37Taitc_Mulz^$Q6vNt-ZscZ&CUI-2yr(M
+zT7(DQeJV0Vk?c+c2BSe3iXJAL(Xkjv_swK_ETsW^(MaNx=P}%zu#xrL4@MnrJnUf%
+zxYzgWR~s^TZEWQ?tNmC{=w%X{l2}UNal1_Nj}KuEd3-<XI%H7xV53l_RRc$gw(;5%
+z2CA7Ra2D;vKJCP`(ZbP5URZBMDSBXiJu#C5bFq`8pO!e_%1(0aRhYR2S~xk|L8|4F
+zR#2?#iRW_dA|sRRn=IZ!UdXj`j65EDhhbsf1A}uJwZ`A8mAL1xG73P}KG?7S0bhO}
+A0RR91
+
+--
+2.53.0

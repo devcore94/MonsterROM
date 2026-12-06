@@ -21,6 +21,8 @@ git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
 LOG "- Disabling native DualDAR policy writes in /system/system/lib64/libdualdar.so"
 git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
     "$MODPATH/blobs/libdualdar.so/0001-Disable-DualDAR-policy-writes-sdk37.patch" || return 1
+git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
+    "$MODPATH/blobs/libdualdar.so/0002-Disable-DualDAR-native-operations-sdk37.patch" || return 1
 
 # Keep the JNI-linked client ABI while reporting DualDAR trusted-app
 # communication as unavailable.
