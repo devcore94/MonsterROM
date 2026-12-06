@@ -71,6 +71,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work-dir", type=Path, required=True)
     parser.add_argument("--secilc", default="secilc")
+    parser.add_argument("--patch", type=Path, default=PATCH,
+                        help="Applied assertion patch to reverse and compare")
     args = parser.parse_args()
     work = args.work_dir.resolve()
     current = work / "vendor/etc/selinux/plat_pub_versioned.cil"
@@ -80,7 +82,7 @@ def main():
         previous = temp / "plat_pub_versioned.cil"
         shutil.copyfile(current, previous)
         command = ["git", "apply", "--reverse", "--unidiff-zero", "--unsafe-paths",
-                   f"--directory={temp}", str(PATCH)]
+                   f"--directory={temp}", str(args.patch.resolve())]
         result = subprocess.run(command, capture_output=True, text=True)
         if result.returncode:
             raise RuntimeError(f"Cannot reconstruct pre-patch policy:\n{result.stderr}")

@@ -1,0 +1,111 @@
+Subject: [PATCH] Align legacy runtime assertions with current services
+
+Carry forward the current APEX, ART, random, and package temporary file
+exceptions. Split the old zygote, vendor file, and proc assertions so
+only the already-permitted source, target, and permission combinations
+are exempted; retain the remaining legacy restrictions.
+
+--- a/plat_pub_versioned.cil
++++ b/plat_pub_versioned.cil
+@@ -5796,4 +5796,4 @@
+ (neverallow base_typeattr_200_30_0 apk_data_file_30_0 (fifo_file (write create setattr relabelfrom relabelto append unlink link rename)))
+-(neverallow base_typeattr_200_30_0 apk_tmp_file_30_0 (file (write create setattr relabelfrom relabelto append unlink link rename)))
+-(neverallow base_typeattr_200_30_0 apk_tmp_file_30_0 (dir (write create setattr relabelfrom relabelto append unlink link rename)))
++(neverallow vendor_t2s_apk_tmp_source_30_0 apk_tmp_file_30_0 (file (write create setattr relabelfrom relabelto append unlink link rename)))
++(neverallow vendor_t2s_apk_tmp_source_30_0 apk_tmp_file_30_0 (dir (write create setattr relabelfrom relabelto append unlink link rename)))
+ (neverallow base_typeattr_200_30_0 apk_tmp_file_30_0 (lnk_file (write create setattr relabelfrom relabelto append unlink link rename)))
+@@ -5933,8 +5933,8 @@
+ (neverallow appdomain cache_recovery_file_30_0 (lnk_file (write create setattr relabelfrom append unlink link rename)))
+-(neverallow bluetooth_30_0 base_typeattr_205_30_0 (file (execute execute_no_trans)))
++(neverallow bluetooth_30_0 vendor_t2s_apex_art_data_target_30_0 (file (execute execute_no_trans)))
+ (neverallow isolated_app_30_0 base_typeattr_205_30_0 (file (execute execute_no_trans)))
+-(neverallow nfc_30_0 base_typeattr_205_30_0 (file (execute execute_no_trans)))
+-(neverallow radio_30_0 base_typeattr_205_30_0 (file (execute execute_no_trans)))
+-(neverallow shared_relro_30_0 base_typeattr_205_30_0 (file (execute execute_no_trans)))
+-(neverallow system_app_30_0 base_typeattr_205_30_0 (file (execute execute_no_trans)))
++(neverallow nfc_30_0 vendor_t2s_apex_art_data_target_30_0 (file (execute execute_no_trans)))
++(neverallow radio_30_0 vendor_t2s_apex_art_data_target_30_0 (file (execute execute_no_trans)))
++(neverallow shared_relro_30_0 vendor_t2s_apex_art_data_target_30_0 (file (execute execute_no_trans)))
++(neverallow system_app_30_0 vendor_t2s_apex_art_data_target_30_0 (file (execute execute_no_trans)))
+ (neverallow base_typeattr_198_30_0 input_device_30_0 (chr_file (ioctl read write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+@@ -6543,3 +6543,3 @@
+ (neverallow base_typeattr_181_30_0 kernel_30_0 (security (setsecparam)))
+-(neverallow base_typeattr_222_30_0 hw_random_device_30_0 (chr_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow vendor_t2s_prng_hwrandom_source_30_0 hw_random_device_30_0 (chr_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+ (neverallow base_typeattr_223_30_0 keychord_device_30_0 (chr_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+@@ -6562,3 +6562,3 @@
+ (neverallow domain cache_recovery_file_30_0 (file (execute)))
+-(neverallow base_typeattr_196_30_0 base_typeattr_205_30_0 (file (execute execute_no_trans)))
++(neverallow base_typeattr_196_30_0 vendor_t2s_apex_art_data_target_30_0 (file (execute execute_no_trans)))
+ (neverallow domain nativetest_data_file_30_0 (file (write create setattr relabelfrom append unlink link rename)))
+@@ -6878,3 +6878,4 @@
+ (neverallow base_typeattr_181_30_0 proc_30_0 (file (mounton)))
+-(neverallow base_typeattr_181_30_0 proc_30_0 (dir (mounton)))
++(neverallow base_typeattr_181_30_0 vendor_t2s_proc_other_targets_30_0 (dir (mounton)))
++(neverallow vendor_t2s_proc_other_sources_30_0 proc (dir (mounton)))
+ (neverallow base_typeattr_282_30_0 domain (process (transition dyntransition)))
+@@ -6882,4 +6883,4 @@
+ (neverallow installd_30_0 system_data_file_30_0 (file (write create setattr relabelto append link rename execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm execute_no_trans entrypoint)))
+-(neverallow base_typeattr_284_30_0 system_app_data_file_30_0 (file (create unlink open)))
+-(neverallow base_typeattr_284_30_0 system_app_data_file_30_0 (dir (create unlink open)))
++(neverallow vendor_t2s_artd_system_app_data_source_30_0 system_app_data_file_30_0 (file (create unlink open)))
++(neverallow vendor_t2s_artd_system_app_data_source_30_0 system_app_data_file_30_0 (dir (create unlink open)))
+ (neverallow base_typeattr_284_30_0 system_app_data_file_30_0 (lnk_file (create unlink open)))
+@@ -6918,3 +6919,5 @@
+ (neverallow base_typeattr_285_30_0 shell_30_0 (process (transition dyntransition)))
+-(neverallow base_typeattr_286_30_0 base_typeattr_287_30_0 (process (transition dyntransition)))
++(neverallow base_typeattr_286_30_0 vendor_t2s_isolated_other_targets_30_0 (process (transition dyntransition)))
++(neverallow base_typeattr_286_30_0 isolated_app (process (transition)))
++(neverallow vendor_t2s_isolated_other_sources_30_0 isolated_app (process (dyntransition)))
+ (neverallow base_typeattr_288_30_0 app_data_file_30_0 (lnk_file (read)))
+@@ -6939,3 +6942,5 @@
+ (neverallow base_typeattr_182_30_0 same_process_hwservice (hwservice_manager (add)))
+-(neverallow base_typeattr_300_30_0 vendor_file_30_0 (file (write create setattr relabelfrom append unlink link rename execute open execute_no_trans)))
++(neverallow base_typeattr_300_30_0 vendor_file_30_0 (file (write create setattr relabelfrom append unlink link rename execute execute_no_trans)))
++(neverallow vendor_t2s_vendor_file_other_sources_30_0 vendor_file (file (open)))
++(neverallow vendor_t2s_vendor_ota_other_sources_30_0 vendor_boot_ota_file (file (open)))
+ (neverallow domain proc_type (dir (write create link rename add_name remove_name reparent rmdir)))
+@@ -6949,3 +6954,3 @@
+ (neverallow base_typeattr_217_30_0 mnt_product_file_30_0 (dir (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent search rmdir)))
+-(neverallow base_typeattr_303_30_0 sysfs_batteryinfo_30_0 (file (read open)))
++(neverallow vendor_t2s_batteryinfo_source_30_0 sysfs_batteryinfo_30_0 (file (read open)))
+ (neverallow base_typeattr_304_30_0 hal_codec2_hwservice_30_0 (hwservice_manager (add)))
+@@ -13015 +13020,38 @@
+ (typeattributeset vendor_t2s_app_proc_target_30_0 ((and (proc_30_0) ((not (proc_bootconfig proc_bpf proc_cpu_alignment proc_firmware_config proc_watermark_scale_factor))))))
++
++; Carry current ART, APEX and system service exceptions into API30.
++(typeattribute vendor_t2s_artd_system_app_data_source_30_0)
++(expandtypeattribute (vendor_t2s_artd_system_app_data_source_30_0) true)
++(typeattributeset vendor_t2s_artd_system_app_data_source_30_0 ((and (base_typeattr_284_30_0) ((not (artd))))))
++(typeattribute vendor_t2s_prng_hwrandom_source_30_0)
++(expandtypeattribute (vendor_t2s_prng_hwrandom_source_30_0) true)
++(typeattributeset vendor_t2s_prng_hwrandom_source_30_0 ((and (base_typeattr_222_30_0) ((not (prng_seeder))))))
++(typeattribute vendor_t2s_apex_art_data_target_30_0)
++(expandtypeattribute (vendor_t2s_apex_art_data_target_30_0) true)
++(typeattributeset vendor_t2s_apex_art_data_target_30_0 ((and (base_typeattr_205_30_0) ((not (apex_art_data_file))))))
++(typeattribute vendor_t2s_batteryinfo_source_30_0)
++(expandtypeattribute (vendor_t2s_batteryinfo_source_30_0) true)
++(typeattributeset vendor_t2s_batteryinfo_source_30_0 ((and (base_typeattr_303_30_0) ((not (apexd init))))))
++(typeattribute vendor_t2s_apk_tmp_source_30_0)
++(expandtypeattribute (vendor_t2s_apk_tmp_source_30_0) true)
++(typeattributeset vendor_t2s_apk_tmp_source_30_0 ((and (base_typeattr_200_30_0) ((not (aasa_platform_app aasa_service_app ker_app))))))
++
++; Split legacy assertions to retain unaffected permissions.
++(typeattribute vendor_t2s_isolated_other_targets_30_0)
++(expandtypeattribute (vendor_t2s_isolated_other_targets_30_0) true)
++(typeattributeset vendor_t2s_isolated_other_targets_30_0 ((and (base_typeattr_287_30_0) ((not (isolated_app))))))
++(typeattribute vendor_t2s_isolated_other_sources_30_0)
++(expandtypeattribute (vendor_t2s_isolated_other_sources_30_0) true)
++(typeattributeset vendor_t2s_isolated_other_sources_30_0 ((and (base_typeattr_286_30_0) ((not (native_app_zygote native_webview_zygote zygote_next))))))
++(typeattribute vendor_t2s_vendor_file_other_sources_30_0)
++(expandtypeattribute (vendor_t2s_vendor_file_other_sources_30_0) true)
++(typeattributeset vendor_t2s_vendor_file_other_sources_30_0 ((and (base_typeattr_300_30_0) ((not (profcollectd))))))
++(typeattribute vendor_t2s_vendor_ota_other_sources_30_0)
++(expandtypeattribute (vendor_t2s_vendor_ota_other_sources_30_0) true)
++(typeattributeset vendor_t2s_vendor_ota_other_sources_30_0 ((and (base_typeattr_300_30_0) ((not (update_engine))))))
++(typeattribute vendor_t2s_proc_other_targets_30_0)
++(expandtypeattribute (vendor_t2s_proc_other_targets_30_0) true)
++(typeattributeset vendor_t2s_proc_other_targets_30_0 ((and (proc_30_0) ((not (proc))))))
++(typeattribute vendor_t2s_proc_other_sources_30_0)
++(expandtypeattribute (vendor_t2s_proc_other_sources_30_0) true)
++(typeattributeset vendor_t2s_proc_other_sources_30_0 ((and (base_typeattr_181_30_0) ((not (dexopt_chroot_setup))))))
