@@ -23,13 +23,13 @@ diff --git a/smali/android/app/ApplicationPackageManager.smali b/smali/android/a
 +
 +    const-string v1, "com.google.android.feature.GOOGLE_EXPERIENCE"
 +
-+    const-string v2, "com.google.android.apps.photos.NEXUS_PRELOAD"
++    const-string v3, "com.google.android.apps.photos.NEXUS_PRELOAD"
 +
-+    const-string v3, "com.google.android.apps.photos.nexus_preload"
++    const-string v5, "com.google.android.apps.photos.nexus_preload"
 +
-+    const-string v4, "com.google.android.feature.PIXEL_EXPERIENCE"
++    const-string v6, "com.google.android.feature.PIXEL_EXPERIENCE"
 +
-+    filled-new-array {v2, v3, v4, v0, v1}, [Ljava/lang/String;
++    filled-new-array {v3, v5, v6, v0, v1}, [Ljava/lang/String;
 +
 +    move-result-object v0
 +
