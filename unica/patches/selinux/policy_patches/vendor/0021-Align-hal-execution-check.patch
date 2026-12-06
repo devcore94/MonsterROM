@@ -1,0 +1,19 @@
+Subject: [PATCH] Align legacy HAL execution check
+
+Match the current platform shell and toolbox exceptions in the API30
+HAL execution assertion while keeping all other legacy checks.
+
+--- a/plat_pub_versioned.cil
++++ b/plat_pub_versioned.cil
+@@ -8313,3 +8313,3 @@
+ (neverallow base_typeattr_392_30_0 fs_type (file (execute_no_trans)))
+-(neverallow base_typeattr_392_30_0 file_type (file (execute_no_trans)))
++(neverallow base_typeattr_392_30_0 vendor_t2s_hal_exec_other_targets_30_0 (file (execute_no_trans)))
+ (neverallow base_typeattr_181_30_0 halserverdomain (process (transition)))
+@@ -13197 +13197,6 @@
+ (typeattributeset vendor_t2s_bpf_prop_other_sources_30_0 ((and (base_typeattr_217_30_0) ((not (bpfdomain))))))
++
++; Retain the API30 HAL check outside current shell and toolbox exceptions.
++(typeattribute vendor_t2s_hal_exec_other_targets_30_0)
++(expandtypeattribute (vendor_t2s_hal_exec_other_targets_30_0) true)
++(typeattributeset vendor_t2s_hal_exec_other_targets_30_0 ((and (file_type) ((not (shell_exec toolbox_exec))))))
