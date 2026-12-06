@@ -66,4 +66,13 @@ fi
 LC_ALL=C git apply --verbose --directory="$SYSTEM_SELINUX_DIR" --unsafe-paths "$TARGET_RADIO_CONTEXT_PATCH" || return 1
 unset TARGET_RADIO_CONTEXT_PATCH SYSTEM_SELINUX_DIR
 
+TARGET_SPU_CONTEXT_PATCH="$MODPATH/selinux/0003-Restore-SPU-block-device-access.patch"
+LOG "- Restoring the t2s SPU block-device label and access"
+if ! LC_ALL=C git apply --check --directory="$VENDOR_SELINUX_DIR" --unsafe-paths "$TARGET_SPU_CONTEXT_PATCH"; then
+    ABORT "t2s SPU SELinux patch does not apply"
+    return 1
+fi
+LC_ALL=C git apply --verbose --directory="$VENDOR_SELINUX_DIR" --unsafe-paths "$TARGET_SPU_CONTEXT_PATCH" || return 1
+unset TARGET_SPU_CONTEXT_PATCH
+
 unset VENDOR_SELINUX_DIR TARGET_VENDOR_SELINUX_PATCH
