@@ -46,3 +46,20 @@ SET_PROP "system" "ro.build.product" "$TARGET_BUILD_PRODUCT" || return 1
 
 unset TARGET_FIRMWARE_PATH TARGET_SYSTEM_BUILD_PROP TARGET_SYSTEM_EXT_BUILD_PROP TARGET_PRODUCT_BUILD_PROP TARGET_VENDOR_BUILD_PROP
 unset TARGET_BUILD_PROP PARTITION PROP PROP_NAME PROP_VALUE TARGET_DEVICE TARGET_BUILD_PRODUCT
+
+# The t2s macloader writes this property during Wi-Fi initialization.
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+    if $TARGET_OS_BUILD_SYSTEM_EXT_PARTITION; then
+        TARGET_SYSTEM_EXT_SELINUX_DIR="$WORK_DIR/system_ext/etc/selinux"
+    else
+        TARGET_SYSTEM_EXT_SELINUX_DIR="$WORK_DIR/system/system/system_ext/etc/selinux"
+    fi
+    TARGET_WIFI_SAP_PATCH="$MODPATH/selinux/0001-Restore-wifi-sap-property-context.patch"
+    LOG "- Restoring the t2s Wi-Fi hotspot property context"
+    if ! LC_ALL=C git apply --check --directory="$TARGET_SYSTEM_EXT_SELINUX_DIR" --unsafe-paths "$TARGET_WIFI_SAP_PATCH"; then
+        ABORT "t2s Wi-Fi property context patch does not apply"
+        return 1
+    fi
+    LC_ALL=C git apply --verbose --directory="$TARGET_SYSTEM_EXT_SELINUX_DIR" --unsafe-paths "$TARGET_WIFI_SAP_PATCH" || return 1
+    unset TARGET_SYSTEM_EXT_SELINUX_DIR TARGET_WIFI_SAP_PATCH
+fi
