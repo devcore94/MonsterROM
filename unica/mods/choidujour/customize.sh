@@ -13,6 +13,8 @@ EVAL "rm \"$WORK_DIR/system/system/etc/security/otacerts.zip\""
 EVAL "cd \"$SRC_DIR\"; zip -q \"$WORK_DIR/system/system/etc/security/otacerts.zip\" \"./security/unica_ota.x509.pem\""
 
 DECODE_APK "system" "system/priv-app/ChoiDujour/ChoiDujour.apk"
+APPLY_PATCH "system" "system/priv-app/ChoiDujour/ChoiDujour.apk"     "$MODPATH/patches/ChoiDujour.apk/0001-Route-update-checks-to-MonsterROM-feed.patch"
+APPLY_PATCH "system" "system/priv-app/ChoiDujour/ChoiDujour.apk"     "$MODPATH/patches/ChoiDujour.apk/0002-Brand-updater-as-MonsterROM.patch"
 DECODE_APK "system" "system/priv-app/SecSettings/SecSettings.apk"
 
 if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
