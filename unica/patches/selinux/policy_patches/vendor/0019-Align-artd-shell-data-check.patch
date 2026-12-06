@@ -1,0 +1,12 @@
+Subject: [PATCH] Align legacy ART shell data check
+
+Carry the current artd exception into the API30 shell-data directory
+check while preserving the other legacy restrictions.
+
+--- a/plat_pub_versioned.cil
++++ b/plat_pub_versioned.cil
+@@ -12328,3 +12328,3 @@
+ (typeattribute base_typeattr_291_30_0)
+-(typeattributeset base_typeattr_291_30_0 ((and (domain) ((not (appdomain adbd_30_0 dumpstate_30_0 init_30_0 installd_30_0 simpleperf_app_runner_30_0 system_server_30_0))))))
++(typeattributeset base_typeattr_291_30_0 ((and (domain) ((not (appdomain adbd_30_0 artd dumpstate_30_0 init_30_0 installd_30_0 simpleperf_app_runner_30_0 system_server_30_0))))))
+ (typeattribute base_typeattr_290_30_0)
