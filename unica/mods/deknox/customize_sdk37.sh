@@ -30,6 +30,13 @@ for APP in app/BlockchainBasicKit priv-app/HdmApk priv-app/KnoxFrameBufferProvid
         priv-app/KnoxPushManager priv-app/KnoxSandbox priv-app/KnoxZtFramework \
         priv-app/knoxanalyticsagent; do
     DELETE_FROM_WORK_DIR "system" "system/$APP" || return 1
+    # These inventories record APKs and compiled dex files by directory path.
+    for FILE in "etc/apks_count_list.txt" "etc/irremovable_list.txt"; do
+        if [ -f "$WORK_DIR/system/system/$FILE" ]; then
+            sed -i "\@^[[:space:]]*/system/$APP/@d" \
+                "$WORK_DIR/system/system/$FILE" || return 1
+        fi
+    done
 done
 
 # Drop package metadata for the removed apps, including the uploader's power
@@ -76,14 +83,6 @@ for PACKAGE in com.samsung.android.coldwalletservice com.samsung.android.hdmapp 
                 "$WORK_DIR/system/system/$FILE" || return 1
         fi
     done
-done
-
-# These inventories list the removed analytics uploader by APK and dex paths.
-for FILE in "etc/apks_count_list.txt" "etc/irremovable_list.txt"; do
-    if [ -f "$WORK_DIR/system/system/$FILE" ]; then
-        sed -i '\@^[[:space:]]*/system/priv-app/knoxanalyticsagent/@d' \
-            "$WORK_DIR/system/system/$FILE" || return 1
-    fi
 done
 
 # Remove shared permission grants for the disabled KnoxGuard and DualDAR
