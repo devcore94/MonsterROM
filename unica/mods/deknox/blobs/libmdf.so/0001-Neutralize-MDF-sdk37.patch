@@ -2,32 +2,36 @@ From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: UN1CA <unica@localhost>
 Subject: [PATCH] Neutralize native MDF on S948B ZZKU
 
-Adapt the S948B XXU6ZZKU libmdf.so without replacing the donor's ELF interface.
-Keep its headers, dependencies, symbols, relocations and remaining code intact.
-The binary preimage identifies the supported firmware (SHA-256
-47d56c99bcfcd9a404a317e5cfc86813725b8d24dca7b56cfd6f4cca9d2eeb1f).
+Adapt S948B XXU6ZZKU without replacing its native ELF interface.
+mdf_get_property, mdf_get_version and mdf_init_property return -2.
+mdf_is_supported, mdf_is_applied, mdf_is_ready, mdf_is_enforced,
+mdf_is_enabled and mdf_is_disabled return false, matching the SDK 37
+reference. Other code and every dynamic symbol remain from the donor.
 
-Match the disabled SDK 37 reference entry points:
-- mdf_get_property, mdf_get_version and mdf_init_property return -2.
-- mdf_is_supported, mdf_is_applied, mdf_is_ready, mdf_is_enforced,
-  mdf_is_enabled and mdf_is_disabled return false.
-
-Only the first three instructions of those nine methods are changed. The
-compact Git binary delta contains the changes, not a replacement library.
+The changed leaf functions retain the CIE's stack-pointer frame and no
+signed or saved return address. Their FDE programs are updated accordingly,
+so asynchronous stack unwinding describes the replacement instructions.
+The binary preimage is SHA-256
+47d56c99bcfcd9a404a317e5cfc86813725b8d24dca7b56cfd6f4cca9d2eeb1f.
 
 ---
 diff --git a/libmdf.so b/libmdf.so
-index 01d6ce711b6a82ae6272032b5954f457e6852a61..6f78725f71be46bc493bf6c45aa701154e5fdc20 100644
+index 01d6ce711b6a82ae6272032b5954f457e6852a61..b5a0b1ad4afd6dc13a0ea72642b98767ca564be1 100644
 GIT binary patch
-delta 202
-zcmeB}%F!{EV?#(9hXO-`&;jQ7Ym;NrEO_Eon6JVFHZMqHVFZgjV3yYcE7_3lV*pYD
-z6X;@Lm?F=>Q25~be5t?H2UqM@X1)qih^%I^PKE@kDFGQ0D5m6tOc4N@B96zD85vhl
-PT-RKYxxFHjQD7keq}EK5
+delta 336
+zcmeB}%F!{EW5ZIT$)Zfsd>RZ440l)=7|s|oFbFVC7G#p+1qpGmF)(Z}VPJ>=ipYaS
+zOn@SHfFdd&k;yK`f*|c+nI53b8JG-MWCu{>2#UxPpvWGW$mB1^iIYW`<Tsa?JTT-?
+zU}z9Jz#M;Va!i^9PrM5ARhYo$1!*jdV37yR@>*ae8`6CYKuTZ&T`UY!<QW(WA6%a=
+z^|$)qiv7yWS3wGq)lAmOkU%vhAVUJhlzfmW0zgy5@t86r;|hxFnkzE5S7b5@ECc{Z
+C)nv8+
 
-delta 128
-zcmeB}%F!{EV?#(9#{ou$E%wUHS0~4$S@3`u{|_@<{9Dbma`S>T7Dg12$s5vrCRbGQ
-zaCNaTOp#|`D12~za$ltsQzOe{yGo_W0T~jL=T!2r<%47eCd*aIO`ef)1#H6K>U}Fe
-Rb2I#GuE^Y8k;y2q5CDg2G8+H@
+delta 338
+zcmeB}%F!{EW5ZITdLLaEJ^>dVS%G;>b6H||<ON*#81CJ5(Pdy@&;a5)tPBiij2RdN
+z7=auYpjrbDs9L5EJn{w}FvTFX9Bd2>8%!7&B7kgEwH3%p!RDF()!qTBog84MGTFnJ
+zcXFti0xMALjLBp_Gc~pyK;{t$^9hi-2gFpG{KYs?2IK|>pc@n>v&>_g%fa-8M_vKw
+zipwB3Z!R=>Y{+qdkztFyGV|5RF=-Y&Ajbd03>W`aGp*dbAdQ6)MP%}Zbf3u;l{{Qs
+zEDTfR85jy5T%X)mDaF*tGTE+DX>ve@#N;`ZJZ$+OS%JxNm2#73WLyE8@V9#3%Fo;k
+PKbtEuw^w8`3M>Qwq&i}4
 
 --
 2.53.0
