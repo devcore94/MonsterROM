@@ -1,8 +1,12 @@
-# Disable app compaction
-# Guard the patch as the source firmware might have this already disabled
-LOG "- Applying \"Disable app compaction\" to /system/system/framework/services.jar"
-APPLY_PATCH "system" "system/framework/services.jar" \
-    "$MODPATH/appcompactor/services.jar/0001-Disable-app-compaction.patch" &> /dev/null || true
+# SDK 37 already has a disabled compaction default and reports it as off.
+# The legacy constructor patch does not apply to its changed class layout.
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    LOG "- Keeping the SDK 37 donor's disabled app-compaction default"
+else
+    LOG "- Applying \"Disable app compaction\" to /system/system/framework/services.jar"
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/appcompactor/services.jar/0001-Disable-app-compaction.patch" &> /dev/null || true
+fi
 
 # Disable FM Radio country restrictions
 if [[ "$(GET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_FMRADIO_CONFIG_CHIP_VENDOR")" != "0" ]]; then
