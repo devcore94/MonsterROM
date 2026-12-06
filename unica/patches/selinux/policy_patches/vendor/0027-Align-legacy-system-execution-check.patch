@@ -1,0 +1,10 @@
+Subject: [PATCH] Align legacy system execution check
+
+Retain API30 restrictions while recognizing the current platform system
+executable exceptions. This changes no runtime allow rules.
+
+--- a/plat_pub_versioned.cil
++++ b/plat_pub_versioned.cil
+@@ -12383 +12383 @@
+-(typeattributeset base_typeattr_267_30_0 ((and (system_file_type) ((not (crash_dump_exec_30_0 system_lib_file_30_0 system_linker_exec_30_0 iorap_inode2filename_exec_30_0 iorap_prefetcherd_exec_30_0 netutils_wrapper_exec_30_0))))))
++(typeattributeset base_typeattr_267_30_0 ((and (system_file_type) ((not (crash_dump_exec_30_0 system_lib_file_30_0 system_linker_exec_30_0 iorap_inode2filename_exec_30_0 iorap_prefetcherd_exec_30_0 netutils_wrapper_exec_30_0 crash_dump_exec early_virtmgr_exec system_lib_file system_bootstrap_lib_file system_linker_exec netutils_wrapper_exec shell_exec toolbox_exec virtualizationmanager_exec))))))
