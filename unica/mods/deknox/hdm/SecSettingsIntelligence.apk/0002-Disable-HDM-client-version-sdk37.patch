@@ -12,11 +12,10 @@ while retaining the public wrapper and its existing ABI.
 diff --git a/smali_classes2/com/samsung/android/knox/hdm/HdmManager.smali b/smali_classes2/com/samsung/android/knox/hdm/HdmManager.smali
 --- a/smali_classes2/com/samsung/android/knox/hdm/HdmManager.smali
 +++ b/smali_classes2/com/samsung/android/knox/hdm/HdmManager.smali
-@@ -62,7 +62,8 @@
+@@ -62,6 +62,7 @@
  .method public static getHdmVersion()Ljava/lang/String;
      .locals 4
  
-     .line 205
 -    sget-object v0, Lcom/samsung/android/knox/hdm/HdmManager;->TAG:Ljava/lang/String;
 +    const/4 v0, 0x0
 +    goto :cond_1

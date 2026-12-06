@@ -13,11 +13,10 @@ This preserves the method signature and avoids a startup-side service call.
 diff --git a/smali/com/samsung/android/knox/containercore/provisioning/DualDarStartedService.smali b/smali/com/samsung/android/knox/containercore/provisioning/DualDarStartedService.smali
 --- a/smali/com/samsung/android/knox/containercore/provisioning/DualDarStartedService.smali
 +++ b/smali/com/samsung/android/knox/containercore/provisioning/DualDarStartedService.smali
-@@ -1901,7 +1901,8 @@
+@@ -1901,6 +1901,7 @@
  .method private validatePrerequisiteForDualDar(Landroid/content/Context;Ljava/lang/String;Landroid/os/Bundle;ZZ)I
      .locals 0
  
-     .line 214
 -    const-string p0, "KNOXCORE::DualDarStartedService"
 +    const/4 p0, 0x5
 +    return p0

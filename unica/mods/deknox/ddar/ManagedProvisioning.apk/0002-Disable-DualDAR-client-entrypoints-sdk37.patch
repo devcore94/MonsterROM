@@ -13,21 +13,19 @@ instantiating the disabled DualDAR policy service.
 diff --git a/smali/com/samsung/android/knox/container/KnoxContainerManager.smali b/smali/com/samsung/android/knox/container/KnoxContainerManager.smali
 --- a/smali/com/samsung/android/knox/container/KnoxContainerManager.smali
 +++ b/smali/com/samsung/android/knox/container/KnoxContainerManager.smali
-@@ -4015,5 +4015,5 @@
+@@ -4015,4 +4015,4 @@
      iget-object v0, p0, Lcom/samsung/android/knox/container/KnoxContainerManager;->mDualDARPolicy:Lcom/samsung/android/knox/ddar/DualDARPolicy;
  
 -    if-nez v0, :cond_1
 +    goto :cond_1
  
-     .line 2536
 diff --git a/smali/com/samsung/android/knox/ddar/DualDARPolicy.smali b/smali/com/samsung/android/knox/ddar/DualDARPolicy.smali
 --- a/smali/com/samsung/android/knox/ddar/DualDARPolicy.smali
 +++ b/smali/com/samsung/android/knox/ddar/DualDARPolicy.smali
-@@ -80,8 +80,8 @@
+@@ -80,7 +80,7 @@
  .method public static getDualDARVersion()Ljava/lang/String;
      .locals 1
  
-     .line 448
 -    const-string v0, "1.9.0"
 +    const/4 v0, 0x0
  

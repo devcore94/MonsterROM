@@ -32,13 +32,12 @@ the public DualDAR profile/crypto helpers.
  
  .field public static final greylist SEC_PRODUCT_FEATURE_KNOX_SUPPORT_MDM:Z = true
  
-@@ -3260,61 +3260,19 @@
+@@ -3260,57 +3260,19 @@
  .end method
  
  .method public static greylist isDualDARCustomCrypto(I)Z
 -    .locals 2
 -
--    .line 937
 -    invoke-static {p0}, Lcom/samsung/android/knox/SemPersonaManager;->getUserInfo(I)Landroid/content/pm/UserInfo;
 -
 -    move-result-object p0
@@ -47,7 +46,6 @@ the public DualDAR profile/crypto helpers.
 -
 -    if-eqz p0, :cond_0
 -
--    .line 939
 -    iget p0, p0, Landroid/content/pm/UserInfo;->flags:I
 -
 -    const/high16 v1, 0x4000000
@@ -69,7 +67,6 @@ the public DualDAR profile/crypto helpers.
  .method public static greylist isDualDARNativeCrypto(I)Z
 -    .locals 2
 -
--    .line 926
 -    invoke-static {p0}, Lcom/samsung/android/knox/SemPersonaManager;->getUserInfo(I)Landroid/content/pm/UserInfo;
 -
 -    move-result-object p0
@@ -78,7 +75,6 @@ the public DualDAR profile/crypto helpers.
 -
 -    if-eqz p0, :cond_0
 -
--    .line 928
 -    iget p0, p0, Landroid/content/pm/UserInfo;->flags:I
 -
 -    const/high16 v1, 0x2000000
@@ -98,25 +94,22 @@ the public DualDAR profile/crypto helpers.
  .end method
  
  .method public static greylist isExternalStorageEnabled(I)Z
-@@ -5708,41 +5666,8 @@
+@@ -5708,37 +5666,8 @@
  .end method
  
  .method public greylist getDualDARProfile()Landroid/os/Bundle;
 -    .locals 2
 -
--    .line 963
 -    sget-object v0, Lcom/samsung/android/knox/SemPersonaManager;->TAG:Ljava/lang/String;
 -
 -    const-string/jumbo v1, "getDualDARProfile"
 -
 -    invoke-static {v0, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
 -
--    .line 964
 -    iget-object p0, p0, Lcom/samsung/android/knox/SemPersonaManager;->mService:Lcom/samsung/android/knox/ISemPersonaManager;
 -
 -    if-eqz p0, :cond_0
 -
--    .line 966
 -    :try_start_0
 -    invoke-interface {p0}, Lcom/samsung/android/knox/ISemPersonaManager;->getDualDARProfile()Landroid/os/Bundle;
 -
@@ -129,7 +122,6 @@ the public DualDAR profile/crypto helpers.
 -    :catch_0
 -    move-exception p0
 -
--    .line 968
 -    sget-object v0, Lcom/samsung/android/knox/SemPersonaManager;->TAG:Ljava/lang/String;
 -
 -    const-string/jumbo v1, "Failed talking with enterprise policy service"
@@ -141,13 +133,12 @@ the public DualDAR profile/crypto helpers.
      const/4 p0, 0x0
  
      return-object p0
-@@ -7652,52 +7577,9 @@
+@@ -7652,48 +7577,9 @@
  .end method
  
  .method public greylist setDualDARProfile(Landroid/os/Bundle;)I
 -    .locals 3
 -
--    .line 948
 -    sget-object v0, Lcom/samsung/android/knox/SemPersonaManager;->TAG:Ljava/lang/String;
 -
 -    new-instance v1, Ljava/lang/StringBuilder;
@@ -164,12 +155,10 @@ the public DualDAR profile/crypto helpers.
 -
 -    invoke-static {v0, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
 -
--    .line 949
 -    iget-object p0, p0, Lcom/samsung/android/knox/SemPersonaManager;->mService:Lcom/samsung/android/knox/ISemPersonaManager;
 -
 -    if-eqz p0, :cond_0
 -
--    .line 951
 -    :try_start_0
 -    invoke-interface {p0, p1}, Lcom/samsung/android/knox/ISemPersonaManager;->setDualDARProfile(Landroid/os/Bundle;)I
 -
@@ -182,7 +171,6 @@ the public DualDAR profile/crypto helpers.
 -    :catch_0
 -    move-exception p0
 -
--    .line 953
 -    sget-object p1, Lcom/samsung/android/knox/SemPersonaManager;->TAG:Ljava/lang/String;
 -
 -    const-string/jumbo v0, "setDualDARProfile Remote exception"
