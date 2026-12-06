@@ -27,8 +27,11 @@ else
     SETTINGS_SMALI_DIR="smali"
 fi
 
-# SDK 37 already validates the configured minimum in handleNext$2(); the six-digit gate was removed.
-if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ]; then
+# Settings checks the chosen PIN length again before saving the checkbox.
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "$MODPATH/sdk37/SecSettings.apk/0001-Save-four-digit-PIN-auto-confirm.patch"
+else
     SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
         "$SETTINGS_SMALI_DIR/com/android/settings/password/ChooseLockPassword\$ChooseLockPasswordFragment.smali" "replace" \
         'handleNext$2()V' \

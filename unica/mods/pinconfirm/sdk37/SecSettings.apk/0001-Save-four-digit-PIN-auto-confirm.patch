@@ -1,0 +1,22 @@
+Subject: [PATCH] Save four-digit PIN auto-confirm
+
+diff --git a/smali_classes2/com/android/settings/password/ChooseLockPassword$ChooseLockPasswordFragment.smali b/smali_classes2/com/android/settings/password/ChooseLockPassword$ChooseLockPasswordFragment.smali
+--- a/smali_classes2/com/android/settings/password/ChooseLockPassword$ChooseLockPasswordFragment.smali
++++ b/smali_classes2/com/android/settings/password/ChooseLockPassword$ChooseLockPasswordFragment.smali
+@@ -2488,15 +2488,15 @@
+
+     iget-object v1, p0, Lcom/android/settings/password/ChooseLockPassword$ChooseLockPasswordFragment;->mChosenPassword:Lcom/android/internal/widget/LockscreenCredential;
+
+     invoke-virtual {v1}, Lcom/android/internal/widget/LockscreenCredential;->size()I
+
+     move-result v1
+
+-    const/4 v2, 0x6
++    const/4 v2, 0x4
+
+     if-lt v1, v2, :cond_16
+
+     goto :goto_7
+
+     :cond_16
+     move v3, v4
