@@ -154,6 +154,11 @@ while IFS= read -r f; do
     fi
 done < <(find "$MODPATH/SecSettings.apk" -type f)
 
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "$MODPATH/smali_sdk37/system/priv-app/SecSettings/SecSettings.apk/0002-Use-One-UI-9.5-settings-APIs.patch"
+fi
+
 # Add UN1CA Settings SearchIndexableData registrations
 LOG "- Patching \"smali/com/android/settingslib/search/SearchIndexableResourcesMobile.smali\" in /system/system/priv-app/SecSettings.apk"
 SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
