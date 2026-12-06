@@ -1,0 +1,44 @@
+Subject: [PATCH] Scope legacy property reader assertions
+
+Carry forward the current platform property readers while retaining
+the old restrictions for other sources, targets, and file operations.
+
+--- a/plat_pub_versioned.cil
++++ b/plat_pub_versioned.cil
+@@ -10352,3 +10352,10 @@
+ (neverallow base_typeattr_496_30_0 exported_wifi_prop_30_0 (property_service (set)))
+-(neverallow base_typeattr_487_30_0 base_typeattr_497_30_0 (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow base_typeattr_487_30_0 base_typeattr_497_30_0 (file (ioctl write create setattr lock relabelfrom append unlink link rename watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow base_typeattr_487_30_0 vendor_t2s_property_reads_other_targets_30_0 (file (read open)))
++(neverallow vendor_t2s_property_read_charger_config_prop_other_sources_30_0 charger_config_prop (file (read open)))
++(neverallow vendor_t2s_property_read_recovery_config_prop_other_sources_30_0 recovery_config_prop (file (read open)))
++(neverallow vendor_t2s_property_read_drm_service_config_prop_other_sources_30_0 drm_service_config_prop (file (read open)))
++(neverallow vendor_t2s_property_read_dalvik_dynamic_config_prop_other_sources_30_0 dalvik_dynamic_config_prop (file (read open)))
++(neverallow vendor_t2s_property_read_telephony_config_prop_other_sources_30_0 telephony_config_prop (file (read open)))
++(neverallow vendor_t2s_property_read_system_prop_other_sources_30_0 system_prop (file (read open)))
+ (neverallow base_typeattr_489_30_0 nfc_prop_30_0 (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
+@@ -13079 +13086,24 @@
+ (typeattributeset vendor_t2s_media_variant_other_sources_30_0 ((and (base_typeattr_226_30_0) ((not (init_dev_config))))))
++
++; Scope current property readers and app-to-own-VM signal exceptions.
++(typeattribute vendor_t2s_property_reads_other_targets_30_0)
++(expandtypeattribute (vendor_t2s_property_reads_other_targets_30_0) true)
++(typeattributeset vendor_t2s_property_reads_other_targets_30_0 ((and (base_typeattr_497_30_0) ((not (charger_config_prop recovery_config_prop mediadrm_config_prop drm_service_config_prop dalvik_dynamic_config_prop telephony_config_prop system_prop))))))
++(typeattribute vendor_t2s_property_read_charger_config_prop_other_sources_30_0)
++(expandtypeattribute (vendor_t2s_property_read_charger_config_prop_other_sources_30_0) true)
++(typeattributeset vendor_t2s_property_read_charger_config_prop_other_sources_30_0 ((and (base_typeattr_487_30_0) ((not (charger_type))))))
++(typeattribute vendor_t2s_property_read_recovery_config_prop_other_sources_30_0)
++(expandtypeattribute (vendor_t2s_property_read_recovery_config_prop_other_sources_30_0) true)
++(typeattributeset vendor_t2s_property_read_recovery_config_prop_other_sources_30_0 ((and (base_typeattr_487_30_0) ((not (charger_type))))))
++(typeattribute vendor_t2s_property_read_drm_service_config_prop_other_sources_30_0)
++(expandtypeattribute (vendor_t2s_property_read_drm_service_config_prop_other_sources_30_0) true)
++(typeattributeset vendor_t2s_property_read_drm_service_config_prop_other_sources_30_0 ((and (base_typeattr_487_30_0) ((not (hal_drm_server))))))
++(typeattribute vendor_t2s_property_read_dalvik_dynamic_config_prop_other_sources_30_0)
++(expandtypeattribute (vendor_t2s_property_read_dalvik_dynamic_config_prop_other_sources_30_0) true)
++(typeattributeset vendor_t2s_property_read_dalvik_dynamic_config_prop_other_sources_30_0 ((and (base_typeattr_487_30_0) ((not (hal_power_server))))))
++(typeattribute vendor_t2s_property_read_telephony_config_prop_other_sources_30_0)
++(expandtypeattribute (vendor_t2s_property_read_telephony_config_prop_other_sources_30_0) true)
++(typeattributeset vendor_t2s_property_read_telephony_config_prop_other_sources_30_0 ((and (base_typeattr_487_30_0) ((not (hal_telephony_server init_dev_config))))))
++(typeattribute vendor_t2s_property_read_system_prop_other_sources_30_0)
++(expandtypeattribute (vendor_t2s_property_read_system_prop_other_sources_30_0) true)
++(typeattributeset vendor_t2s_property_read_system_prop_other_sources_30_0 ((and (base_typeattr_487_30_0) ((not (hal_camera_default))))))
