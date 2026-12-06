@@ -1,0 +1,19 @@
+Subject: [PATCH] Scope legacy IORap service lookup assertion
+
+Keep the API30 service lookup check outside the diagnostic readers
+already permitted by the current platform policy.
+
+--- a/plat_pub_versioned.cil
++++ b/plat_pub_versioned.cil
+@@ -9431,3 +9431,3 @@
+ (neverallow base_typeattr_459_30_0 iorapd_data_file_30_0 (fifo_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+-(neverallow base_typeattr_460_30_0 iorapd_service_30_0 (service_manager (find)))
++(neverallow vendor_t2s_iorap_service_other_sources_30_0 iorapd_service_30_0 (service_manager (find)))
+ (neverallow iorapd_30_0 base_typeattr_461_30_0 (binder (call)))
+@@ -13186 +13186,6 @@
+ (typeattributeset vendor_t2s_sysfs_other_targets_30_0 ((and (sysfs_30_0) ((not (sysfs_fs_incfs_features))))))
++
++; Preserve the old service check outside the current diagnostic readers.
++(typeattribute vendor_t2s_iorap_service_other_sources_30_0)
++(expandtypeattribute (vendor_t2s_iorap_service_other_sources_30_0) true)
++(typeattributeset vendor_t2s_iorap_service_other_sources_30_0 ((and (base_typeattr_460_30_0) ((not (atrace shell system_app traceur_app))))))

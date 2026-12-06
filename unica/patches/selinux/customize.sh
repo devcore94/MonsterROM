@@ -168,6 +168,7 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] && [ "$CIL_NAME" = "30.0" ] && [ "$
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0013-Scope-legacy-iorap-cleanup.patch" || return 1
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0014-Align-legacy-capability-assertions.patch" || return 1
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0015-Align-init-sysfs-assertion.patch" || return 1
+    APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0016-Scope-iorap-service-check.patch" || return 1
     PATCHED=true
 
     unset SYSTEM_SELINUX_DIR SYSTEM_EXT_SELINUX_DIR SELINUX_DIR SELINUX_FILE
