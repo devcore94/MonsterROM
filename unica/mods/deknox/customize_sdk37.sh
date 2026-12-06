@@ -175,18 +175,32 @@ APPLY_PATCH "system_ext" "priv-app/StorageManager/StorageManager.apk" \
 
 APPLY_PATCH "system" "system/app/Traceur/Traceur.apk" \
     "$MODPATH/hdm/Traceur.apk/0002-Disable-HDM-client-version-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/app/Traceur/Traceur.apk" \
+    "$MODPATH/hdm/Traceur.apk/0003-Disable-HDM-service-lookup-sdk37.patch" || return 1
 APPLY_PATCH "system" "system/framework/knoxsdk.jar" \
     "$MODPATH/hdm/knoxsdk.jar/0002-Disable-HDM-client-version-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/framework/knoxsdk.jar" \
+    "$MODPATH/hdm/knoxsdk.jar/0003-Disable-HDM-service-lookup-sdk37.patch" || return 1
 APPLY_PATCH "system" "system/priv-app/DeviceDiagnostics/DeviceDiagnostics.apk" \
     "$MODPATH/hdm/DeviceDiagnostics.apk/0002-Disable-HDM-client-version-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/priv-app/DeviceDiagnostics/DeviceDiagnostics.apk" \
+    "$MODPATH/hdm/DeviceDiagnostics.apk/0003-Disable-HDM-service-lookup-sdk37.patch" || return 1
 APPLY_PATCH "system" "system/priv-app/ManagedProvisioning/ManagedProvisioning.apk" \
     "$MODPATH/hdm/ManagedProvisioning.apk/0002-Disable-HDM-client-version-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/priv-app/ManagedProvisioning/ManagedProvisioning.apk" \
+    "$MODPATH/hdm/ManagedProvisioning.apk/0003-Disable-HDM-service-lookup-sdk37.patch" || return 1
 APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
     "$MODPATH/hdm/SecSettings.apk/0002-Disable-HDM-client-version-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+    "$MODPATH/hdm/SecSettings.apk/0003-Disable-HDM-service-lookup-sdk37.patch" || return 1
 APPLY_PATCH "system" "system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk" \
     "$MODPATH/hdm/SecSettingsIntelligence.apk/0002-Disable-HDM-client-version-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk" \
+    "$MODPATH/hdm/SecSettingsIntelligence.apk/0003-Disable-HDM-service-lookup-sdk37.patch" || return 1
 APPLY_PATCH "system_ext" "priv-app/StorageManager/StorageManager.apk" \
     "$MODPATH/hdm/StorageManager.apk/0002-Disable-HDM-client-version-sdk37.patch" || return 1
+APPLY_PATCH "system_ext" "priv-app/StorageManager/StorageManager.apk" \
+    "$MODPATH/hdm/StorageManager.apk/0003-Disable-HDM-service-lookup-sdk37.patch" || return 1
 
 # The attestation clients are still shipped in the donor framework/APKs, but
 # report BLDP/MPOS as unsupported after their services are removed.
