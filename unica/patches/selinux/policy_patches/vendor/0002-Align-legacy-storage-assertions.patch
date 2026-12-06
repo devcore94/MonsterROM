@@ -1,0 +1,55 @@
+Subject: [PATCH] Align legacy vold assertions with Android 17 storage policy
+
+The API 30 vendor public policy predates Android 17 storage services.
+Its vold neverallow attributes include current platform domains that the
+Android 17 equivalents explicitly permit: gsid, apexd, keystore, tee,
+casefolding_remover and storageproxyd_system.
+
+Keep every original API 30 exception and restrict the new apexd exceptions
+to vold metadata assertions. The fsck, restorecon and vold-data assertions
+continue using their original attributes. Expand the new assertion-only
+attributes so Android init's boot-time policy output remains unchanged.
+
+diff --git a/plat_pub_versioned.cil b/plat_pub_versioned.cil
+index b9496b2..59c6cb4 100644
+--- a/plat_pub_versioned.cil
++++ b/plat_pub_versioned.cil
+@@ -11701 +11701 @@
+-(neverallow base_typeattr_312_30_0 vold_metadata_file_30_0 (dir (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent search rmdir)))
++(neverallow vendor_t2s_vold_metadata_dir_30_0 vold_metadata_file_30_0 (dir (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent search rmdir)))
+@@ -11706,8 +11706,8 @@
+-(neverallow base_typeattr_537_30_0 vold_metadata_file_30_0 (file (ioctl read write create setattr lock relabelfrom append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+-(neverallow base_typeattr_537_30_0 vold_metadata_file_30_0 (lnk_file (ioctl read write create setattr lock relabelfrom append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+-(neverallow base_typeattr_537_30_0 vold_metadata_file_30_0 (sock_file (ioctl read write create setattr lock relabelfrom append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+-(neverallow base_typeattr_537_30_0 vold_metadata_file_30_0 (fifo_file (ioctl read write create setattr lock relabelfrom append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+-(neverallow base_typeattr_539_30_0 vold_metadata_file_30_0 (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+-(neverallow base_typeattr_539_30_0 vold_metadata_file_30_0 (lnk_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+-(neverallow base_typeattr_539_30_0 vold_metadata_file_30_0 (sock_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+-(neverallow base_typeattr_539_30_0 vold_metadata_file_30_0 (fifo_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow vendor_t2s_vold_metadata_write_30_0 vold_metadata_file_30_0 (file (ioctl read write create setattr lock relabelfrom append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow vendor_t2s_vold_metadata_write_30_0 vold_metadata_file_30_0 (lnk_file (ioctl read write create setattr lock relabelfrom append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow vendor_t2s_vold_metadata_write_30_0 vold_metadata_file_30_0 (sock_file (ioctl read write create setattr lock relabelfrom append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow vendor_t2s_vold_metadata_write_30_0 vold_metadata_file_30_0 (fifo_file (ioctl read write create setattr lock relabelfrom append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow vendor_t2s_vold_metadata_all_30_0 vold_metadata_file_30_0 (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow vendor_t2s_vold_metadata_all_30_0 vold_metadata_file_30_0 (lnk_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow vendor_t2s_vold_metadata_all_30_0 vold_metadata_file_30_0 (sock_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow vendor_t2s_vold_metadata_all_30_0 vold_metadata_file_30_0 (fifo_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+@@ -11825 +11825 @@
+-(typeattributeset base_typeattr_541_30_0 ((and (domain) ((not (hal_bootctl_server hal_health_storage_server hal_keymaster_server system_suspend_server healthd_30_0 hwservicemanager_30_0 iorapd_service_30_0 servicemanager_30_0 system_server_30_0))))))
++(typeattributeset base_typeattr_541_30_0 ((and (domain) ((not (hal_bootctl_server hal_health_storage_server hal_keymaster_server system_suspend_server healthd_30_0 hwservicemanager_30_0 iorapd_service_30_0 servicemanager_30_0 system_server_30_0 keystore tee casefolding_remover storageproxyd_system))))))
+@@ -11827 +11827 @@
+-(typeattributeset base_typeattr_540_30_0 ((and (domain) ((not (apexd_30_0 system_server_30_0 update_verifier_30_0 vdc_30_0 vold_30_0))))))
++(typeattributeset base_typeattr_540_30_0 ((and (domain) ((not (apexd_30_0 system_server_30_0 update_verifier_30_0 vdc_30_0 vold_30_0 gsid))))))
+@@ -12905,0 +12906,12 @@
++
++(typeattribute vendor_t2s_vold_metadata_all_30_0)
++(expandtypeattribute vendor_t2s_vold_metadata_all_30_0 true)
++(typeattributeset vendor_t2s_vold_metadata_all_30_0 ((and (domain) ((not (init_30_0 kernel_30_0 vold_30_0 vold_prepare_subdirs_30_0 apexd))))))
++
++(typeattribute vendor_t2s_vold_metadata_write_30_0)
++(expandtypeattribute vendor_t2s_vold_metadata_write_30_0 true)
++(typeattributeset vendor_t2s_vold_metadata_write_30_0 ((and (domain) ((not (init_30_0 vold_30_0 vold_prepare_subdirs_30_0 apexd))))))
++
++(typeattribute vendor_t2s_vold_metadata_dir_30_0)
++(expandtypeattribute vendor_t2s_vold_metadata_dir_30_0 true)
++(typeattributeset vendor_t2s_vold_metadata_dir_30_0 ((and (domain) ((not (init_30_0 vold_30_0 apexd))))))
