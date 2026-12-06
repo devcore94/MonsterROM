@@ -1,0 +1,4 @@
+id=floppy_kernel
+name=t2s One UI 9.5 kernel
+author=MonsterROM_NEXT
+description=Bundles the S21+ BPF-compatible boot and vendor_boot images.
