@@ -127,6 +127,8 @@ def main():
     parser.add_argument("--secilc", default="secilc", help="Host secilc executable")
     parser.add_argument("--strict-neverallows", action="store_true",
                         help="Also enforce neverallow rules; Android init does not use this mode")
+    parser.add_argument("--diagnostics", type=Path,
+                        help="Write full secilc stderr to this file")
     args = parser.parse_args()
     work = args.work_dir.resolve()
     system = work / "system/system/etc/selinux"
@@ -175,6 +177,8 @@ def main():
         command.extend(map(str, inputs))
         command.extend(("-o", str(Path(temp) / "policy"), "-f", "/dev/null"))
         result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        if args.diagnostics:
+            args.diagnostics.write_text(result.stderr)
         if result.returncode:
             lines = result.stderr.splitlines()
             count = sum("neverallow check failed" in line for line in lines)
