@@ -7,6 +7,7 @@ fi
 
 if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq "37" ]; then
     APPLY_PATCH "system" "system/framework/services.jar" "$MODPATH/services.jar/0002-Allow-custom-platform-signature-sdk37.patch"
+    APPLY_PATCH "system" "system/framework/services.jar" "$MODPATH/services.jar/0003-Keep-SDK-37-package-scans-verifier-safe.patch"
 else
     APPLY_PATCH "system" "system/framework/services.jar" "$MODPATH/services.jar/0001-Allow-custom-platform-signature.patch"
 fi
