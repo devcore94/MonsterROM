@@ -1,0 +1,20 @@
+Subject: [PATCH] Align legacy init sysfs assertion
+
+Match current init sysfs reads and the incfs feature probe while
+retaining the legacy write and remaining open restrictions.
+
+--- a/plat_pub_versioned.cil
++++ b/plat_pub_versioned.cil
+@@ -9165,3 +9165,4 @@
+ (neverallow init_30_0 shell_data_file_30_0 (dir (write add_name remove_name)))
+-(neverallow init_30_0 sysfs_30_0 (file (read write open)))
++(neverallow init_30_0 sysfs_30_0 (file (write)))
++(neverallow init_30_0 vendor_t2s_sysfs_other_targets_30_0 (file (open)))
+ (neverallow base_typeattr_182_30_0 init_30_0 (process (ptrace)))
+@@ -13180 +13181,6 @@
+ (typeattributeset vendor_t2s_nfc_suspend_other_sources_30_0 ((and (base_typeattr_192_30_0) ((not (nfc))))))
++
++; Preserve open restrictions outside the current incfs feature label.
++(typeattribute vendor_t2s_sysfs_other_targets_30_0)
++(expandtypeattribute (vendor_t2s_sysfs_other_targets_30_0) true)
++(typeattributeset vendor_t2s_sysfs_other_targets_30_0 ((and (sysfs_30_0) ((not (sysfs_fs_incfs_features))))))
