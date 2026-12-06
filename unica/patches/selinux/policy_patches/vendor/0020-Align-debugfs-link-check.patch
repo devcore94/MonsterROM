@@ -1,0 +1,12 @@
+Subject: [PATCH] Align legacy debugfs link reads
+
+Retain the legacy debugfs link restrictions except for the read operation
+already permitted by the current platform policy.
+
+--- a/plat_pub_versioned.cil
++++ b/plat_pub_versioned.cil
+@@ -6957,3 +6957,3 @@
+ (neverallow base_typeattr_295_30_0 debugfs_30_0 (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
+-(neverallow base_typeattr_295_30_0 debugfs_30_0 (lnk_file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow base_typeattr_295_30_0 debugfs_30_0 (lnk_file (ioctl write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
+ (neverallow domain debugfs_type (file (execute execute_no_trans)))
