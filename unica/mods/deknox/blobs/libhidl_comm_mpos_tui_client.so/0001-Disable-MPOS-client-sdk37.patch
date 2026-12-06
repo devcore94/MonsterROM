@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Subject: [PATCH] Disable native MPOS context creation on S948B
+
+Keep the MPOS client ELF and exported ABI while returning null from
+get_mpos_ctx. The S948B JNI client treats a null context as failure and its
+cleanup function accepts null. Leave the other client methods and dependencies
+intact and update the changed leaf's unwind instructions.
+
+---
+diff --git a/libhidl_comm_mpos_tui_client.so b/libhidl_comm_mpos_tui_client.so
+index 6c9f10d29549ffecb77bc681b32c65d438b9e632..b265f08209b1f8fcd2f748acac72b733abbf643f 100644
+GIT binary patch
+delta 36
+ucmV+<0NelAp9R>T1+b}MleBF+v*cj}Rt#Sx1J&RIA1c5DU)Hnqx8#>O_YqhC
+
+delta 69
+zcmV-L0J{I!p9R>T1+b}M2ShDI4zK}SlMiPb7z3mO3?HxoTn+%!)YaD4*xB0K+}_<p
+bEwkfc1y&3{BLmg{!vfL$dj+Yp^ta@f_52`t
+
+--
+2.53.0

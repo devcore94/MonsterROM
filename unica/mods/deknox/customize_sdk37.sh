@@ -44,6 +44,11 @@ LOG "- Disabling Knox policy parameter JNI in /system/system/lib64/libandroid_se
 git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
     "$MODPATH/blobs/libandroid_servers.so/0003-Disable-Knox-parameter-native-sdk37.patch" || return 1
 
+# Retain the MPOS client ABI, but do not create a trusted-app context.
+LOG "- Disabling MPOS context creation in /system/system/lib64/libhidl_comm_mpos_tui_client.so"
+git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
+    "$MODPATH/blobs/libhidl_comm_mpos_tui_client.so/0001-Disable-MPOS-client-sdk37.patch" || return 1
+
 # Disable the DualDAR/SDP and Knox Zero Trust daemons. Keep the native
 # libraries: installd, vold and system server link them at load time.
 for FILE in system/bin/dualdard system/bin/sdp_cryptod system/bin/ztd \
