@@ -1,0 +1,4 @@
+id=t2s_vaultkeeper
+name=t2s VaultKeeper client
+author=MonsterROM_NEXT
+description=Connects One UI 9 system clients to the target HIDL VaultKeeper service.
