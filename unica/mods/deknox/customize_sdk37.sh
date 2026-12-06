@@ -53,6 +53,8 @@ git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
 LOG "- Disabling MPOS context creation in /system/system/lib64/libhidl_comm_mpos_tui_client.so"
 git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
     "$MODPATH/blobs/libhidl_comm_mpos_tui_client.so/0001-Disable-MPOS-client-sdk37.patch" || return 1
+git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
+    "$MODPATH/blobs/libhidl_comm_mpos_tui_client.so/0002-Disable-MPOS-transport-sdk37.patch" || return 1
 
 # Retain the blockchain keystore client ABI while rejecting its TA context.
 LOG "- Disabling blockchain context creation in /system/system/lib64/libtlc_blockchain_keystore.so"

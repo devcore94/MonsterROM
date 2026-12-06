@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Subject: [PATCH] Disable native MPOS transport on S948B
+
+Return an empty shared pointer from the MPOS AIDL lookup, matching its
+existing unavailable-service path. Return null from the native MPOS context
+factory, which its caller already handles. Preserve the client ABI and update
+the two changed leaf functions' unwind records. This delta expects the library
+after the MPOS context-entry patch.
+
+---
+diff --git a/libhidl_comm_mpos_tui_client.so b/libhidl_comm_mpos_tui_client.so
+index b265f08209b1f8fcd2f748acac72b733abbf643f..9dd7284fd494db8bfeb097f83c732b858f930574 100644
+GIT binary patch
+delta 71
+zcmcaHpY_Ik)(x#0(^(uCRT&vJug*|n0<$M8FbQpD$qrEDiC1C1DqqX6@&I%Ewap1V
+T4(ec$2h8$XV39SOb>;v7SPB^I
+
+delta 147
+zcmcaHpY_Ik)(x#0YA(7id<q^svI>(~=CRG?;9~OOkymix=86GQ9()X!@7)Ee;NHAC
+zLy5@*q_!Y}M>b$G(-fAeY|}WVbIstH$u~=2p3qzoE~W!K@&yq<Emy8yyME*5EvQb$
+q>|jM6du8UUf2;Sc{LIbpb8|wEgF0B`|6#_9f2)~RZeFulXAS^~X*FH|
+
+--
+2.53.0
