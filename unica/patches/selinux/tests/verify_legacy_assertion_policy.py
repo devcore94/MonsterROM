@@ -21,7 +21,7 @@ MODULE = Path(__file__).resolve().parents[1]
 PATCH = MODULE / "policy_patches/vendor/0005-Align-legacy-type-assertions.patch"
 
 
-def inputs(work, versioned):
+def inputs(work, versioned, vendor_policy=None):
     system = work / "system/system/etc/selinux"
     ext = work / "system_ext/etc/selinux"
     if not ext.is_dir():
@@ -43,7 +43,7 @@ def inputs(work, versioned):
     for path in (product / "product_sepolicy.cil", product / "mapping/30.0.cil"):
         if path.is_file():
             paths.append(path)
-    paths.extend((versioned, vendor / "vendor_sepolicy.cil"))
+    paths.extend((versioned, vendor_policy or vendor / "vendor_sepolicy.cil"))
     if (odm / "odm_sepolicy.cil").is_file():
         paths.append(odm / "odm_sepolicy.cil")
     genfs = vendor / "genfs_labels_version.txt"

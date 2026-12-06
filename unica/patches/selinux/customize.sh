@@ -140,6 +140,26 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] && [ "$CIL_NAME" = "30.0" ] && [ "$
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0004-Align-runtime-neverallow-exceptions.patch" || return 1
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0005-Align-legacy-type-assertions.patch" || return 1
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0006-Align-legacy-runtime-assertions.patch" || return 1
+
+    # S948B ZZKU does not contain IORap; avoid removing these grants from
+    # another donor or if the executable has been added to the work directory.
+    if [ "$TARGET_CODENAME" = "t2s" ] && [[ "$SOURCE_FIRMWARE" == SM-S948B/EUX/* ]] &&
+            grep -Fqx "ro.build.version.incremental=S948BXXU6ZZKU" "$FW_DIR/SM-S948B_EUX/system/system/build.prop"; then
+        IORAP_PRESENT=false
+        for IORAP_PARTITION in system/system "$(GET_SYSTEM_EXT)" vendor odm; do
+            for IORAP_BINARY in iorapd iorap.prefetcherd iorap.inode2filename; do
+                if [ -e "$WORK_DIR/$IORAP_PARTITION/bin/$IORAP_BINARY" ]; then
+                    IORAP_PRESENT=true
+                fi
+            done
+        done
+        if ! $IORAP_PRESENT; then
+            APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0007-Remove-unused-iorap-access.patch" || return 1
+        else
+            LOG "- IORap executable found; retaining legacy IORap permissions"
+        fi
+        unset IORAP_PRESENT IORAP_PARTITION IORAP_BINARY
+    fi
     PATCHED=true
 
     unset SYSTEM_SELINUX_DIR SYSTEM_EXT_SELINUX_DIR SELINUX_DIR SELINUX_FILE
