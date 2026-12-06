@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Subject: [PATCH] Disable remaining MDF flag entry points on S948B
+
+Keep the original S948B MDF ELF and exported ABI. getCCModeFlag,
+setCCModeFlag, getSBFlag and setSBFlag return -1 without accessing secBlock.
+Their JNI wrappers already forward those return values; the FIPS self-test
+JNI entry point also returns -1, matching the SDK 37 Java-side MDF stubs.
+The general-purpose memory-clearing function remains intact.
+
+Update the changed leaf functions' unwind records. The binary delta expects
+the library after the preceding MDF status patch.
+
+---
+diff --git a/libmdf.so b/libmdf.so
+index b5a0b1ad4afd6dc13a0ea72642b98767ca564be1..677ea80e9ed5503102a6fbf6d1477a7ef1c0b039 100644
+GIT binary patch
+delta 187
+zcmeB}%F!{EV?(RS<PdXpJ{txGh7;@z3@#Q73<4~Z1I>;29DqU`91IL1K)DEzkQpCP
+zlEDWkqydzhzyuW1n|#2Cg|h=FRO7_JkTO}2Nq+MT(-$T@@hZ$$85kOb4lu`G+uW0t
+h!-OirlFPz^Dk4(ogC>$w+JdU9`A_-wKjn-)lK@1*Go=6k
+
+delta 344
+zcmeB}%F!{EV?(Qnt&6S;-vUM-9$AISOjB6qvCZY+VwPdzkq3(LF<icK?=DaQHv@wW
+z0|Ubeb_NC)3kC)O79a<t@4(~<x}w_5H<)?k4={#+lwZAe{RT)2g9A_r2L}U#2vB1L
+zvU>6Q91PVU3mAX~Gxz{?XaKcNU;=VLHf&%F;E^=|xoj%OJg&JsT+AUrw*f`Lmcbmy
+zpaE3g0n}UL#K4dOWP|kzxbVmd%ww9%!sNpvFW|z*0CpI|<{73hOnB^-nXmqDX1e&d
+znq%eWo~#@uhzK(?M1&=mg#}eaq|k?j$zFM~m!H(;n$i-8`oGotSN>&YnArTMeEXkr
+H#-2$4;2&hC
+
+--
+2.53.0

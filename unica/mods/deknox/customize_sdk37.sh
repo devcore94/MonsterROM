@@ -7,6 +7,8 @@ SET_PROP_IF_DIFF "vendor" "ro.security.fips.ux" "Disabled" || return 1
 LOG "- Applying native MDF patch to /system/system/lib64/libmdf.so"
 git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
     "$MODPATH/blobs/libmdf.so/0001-Neutralize-MDF-sdk37.patch" || return 1
+git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
+    "$MODPATH/blobs/libmdf.so/0002-Disable-MDF-flags-sdk37.patch" || return 1
 
 # Keep the S948B storage ABI and policy queries while rejecting new DualDAR
 # policy writes. The binary patch checks the exact S948B ZZKU preimage.
