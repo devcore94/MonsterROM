@@ -1,0 +1,206 @@
+Subject: [PATCH] Align legacy API30 assertions with current type splits
+
+Keep the API30 checks while matching the current platform exceptions for
+APEX, ART, storage, vendor services, and system properties. Each exception
+is confined to the assertion whose matching platform rule permits it.
+
+--- a/plat_pub_versioned.cil
++++ b/plat_pub_versioned.cil
+@@ -5522,4 +5522,4 @@
+ (allow apexd_30_0 apexd_prop_30_0 (file (read getattr map open)))
+-(neverallow base_typeattr_184_30_0 apex_service_30_0 (service_manager (find)))
+-(neverallow base_typeattr_185_30_0 apexd_30_0 (binder (call)))
++(neverallow vendor_t2s_apex_service_source_30_0 apex_service_30_0 (service_manager (find)))
++(neverallow vendor_t2s_apexd_binder_source_30_0 apexd_30_0 (binder (call)))
+ (neverallow domain apexd_30_0 (process (ptrace)))
+@@ -5733,3 +5733,3 @@
+ (neverallow base_typeattr_192_30_0 self (cap2_userns (mac_override mac_admin syslog wake_alarm block_suspend audit_read)))
+-(neverallow appdomain dev_type (blk_file (read write)))
++(neverallow appdomain vendor_t2s_app_block_device_target_30_0 (blk_file (read write)))
+ (neverallow appdomain audio_device_30_0 (chr_file (read write)))
+@@ -5738,3 +5738,3 @@
+ (neverallow appdomain radio_device_30_0 (chr_file (read write)))
+-(neverallow appdomain video_device_30_0 (chr_file (read write)))
++(neverallow vendor_t2s_webcam_video_source_30_0 video_device_30_0 (chr_file (read write)))
+ (neverallow appdomain rpmsg_device_30_0 (chr_file (read write)))
+@@ -5751,3 +5751,3 @@
+ (neverallow base_typeattr_194_30_0 domain (netlink_dnrt_socket (ioctl read write create getattr setattr lock relabelfrom relabelto append map bind connect listen accept getopt setopt shutdown recvfrom sendto name_bind)))
+-(neverallow appdomain domain (netlink_kobject_uevent_socket (write append)))
++(neverallow vendor_t2s_app_netlink_source_30_0 domain (netlink_kobject_uevent_socket (write append)))
+ (neverallow appdomain socket_device_30_0 (sock_file (write)))
+@@ -5810,4 +5810,4 @@
+ (neverallow base_typeattr_201_30_0 apk_private_data_file_30_0 (fifo_file (write create setattr relabelfrom relabelto append unlink link rename)))
+-(neverallow base_typeattr_201_30_0 apk_private_tmp_file_30_0 (file (write create setattr relabelfrom relabelto append unlink link rename)))
+-(neverallow base_typeattr_201_30_0 apk_private_tmp_file_30_0 (dir (write create setattr relabelfrom relabelto append unlink link rename)))
++(neverallow vendor_t2s_apk_private_tmp_file_source_30_0 apk_private_tmp_file_30_0 (file (write create setattr relabelfrom relabelto append unlink link rename)))
++(neverallow vendor_t2s_apk_private_tmp_dir_source_30_0 apk_private_tmp_file_30_0 (dir (write create setattr relabelfrom relabelto append unlink link rename)))
+ (neverallow base_typeattr_201_30_0 apk_private_tmp_file_30_0 (lnk_file (write create setattr relabelfrom relabelto append unlink link rename)))
+@@ -5915,3 +5915,3 @@
+ (neverallow base_typeattr_204_30_0 sysfs_30_0 (fifo_file (write)))
+-(neverallow appdomain proc_30_0 (file (write)))
++(neverallow appdomain vendor_t2s_app_proc_target_30_0 (file (write)))
+ (neverallow appdomain proc_30_0 (dir (write)))
+@@ -6010,3 +6010,3 @@
+ (neverallow base_typeattr_207_30_0 bootloader_boot_reason_prop_30_0 (file (ioctl read getattr lock map open watch watch_reads)))
+-(neverallow base_typeattr_207_30_0 last_boot_reason_prop_30_0 (file (ioctl read getattr lock map open watch watch_reads)))
++(neverallow vendor_t2s_boot_reason_property_source_30_0 last_boot_reason_prop_30_0 (file (ioctl read getattr lock map open watch watch_reads)))
+ (neverallow bootanim_30_0 last_boot_reason_prop_30_0 (file (ioctl read getattr lock map open watch watch_reads)))
+@@ -6557,3 +6557,3 @@
+ (neverallow base_typeattr_182_30_0 base_typeattr_182_30_0 (blk_file (rename)))
+-(neverallow domain device_30_0 (chr_file (read write open)))
++(neverallow domain vendor_t2s_virtualization_device_target_30_0 (chr_file (read write open)))
+ (neverallow domain cache_file_30_0 (file (execute)))
+@@ -6626,3 +6626,3 @@
+ (neverallow base_typeattr_181_30_0 system_file_type (file (mounton)))
+-(neverallow base_typeattr_181_30_0 system_file_type (dir (mounton)))
++(neverallow vendor_t2s_dexopt_system_mount_source_30_0 system_file_type (dir (mounton)))
+ (neverallow base_typeattr_181_30_0 system_file_type (lnk_file (mounton)))
+@@ -6633,3 +6633,3 @@
+ (neverallow base_typeattr_181_30_0 vendor_file_type (file (mounton)))
+-(neverallow base_typeattr_181_30_0 vendor_file_type (dir (mounton)))
++(neverallow vendor_t2s_dexopt_vendor_mount_source_30_0 vendor_file_type (dir (mounton)))
+ (neverallow base_typeattr_181_30_0 vendor_file_type (lnk_file (mounton)))
+@@ -6674,3 +6674,3 @@
+ (neverallow base_typeattr_231_30_0 exported_pm_prop_30_0 (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
+-(neverallow base_typeattr_232_30_0 serialno_prop_30_0 (file (ioctl read getattr lock map open watch watch_reads)))
++(neverallow vendor_t2s_serialno_property_source_30_0 serialno_prop_30_0 (file (ioctl read getattr lock map open watch watch_reads)))
+ (neverallow base_typeattr_233_30_0 firstboot_prop_30_0 (file (ioctl read getattr lock map open watch watch_reads)))
+@@ -6679,3 +6679,3 @@
+ (neverallow base_typeattr_236_30_0 system_block_device_30_0 (blk_file (write append)))
+-(neverallow base_typeattr_237_30_0 misc_block_device_30_0 (blk_file (ioctl read write lock relabelfrom append link rename open)))
++(neverallow vendor_t2s_misc_block_device_source_30_0 misc_block_device_30_0 (blk_file (ioctl read write lock relabelfrom append link rename open)))
+ (neverallow base_typeattr_238_30_0 base_typeattr_182_30_0 (binder (set_context_mgr)))
+@@ -6809,3 +6809,3 @@
+ (neverallow base_typeattr_247_30_0 base_typeattr_248_30_0 (xdp_socket (connect sendto)))
+-(neverallow base_typeattr_247_30_0 base_typeattr_248_30_0 (unix_stream_socket (connectto)))
++(neverallow base_typeattr_247_30_0 vendor_t2s_coredomain_socket_target_30_0 (unix_stream_socket (connectto)))
+ (neverallow base_typeattr_249_30_0 core_data_file_type (sock_file (create setattr lock relabelfrom relabelto map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+@@ -6840,3 +6840,3 @@
+ (neverallow base_typeattr_263_30_0 vendor_data_file_30_0 (dir (ioctl read write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent rmdir)))
+-(neverallow base_typeattr_264_30_0 vendor_data_file_30_0 (file (create setattr lock relabelfrom relabelto unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow base_typeattr_264_30_0 vendor_t2s_vendor_userdir_target_30_0 (file (create setattr lock relabelfrom relabelto unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+ (neverallow base_typeattr_264_30_0 vendor_data_file_30_0 (lnk_file (create setattr lock relabelfrom relabelto unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+@@ -6920,7 +6920,7 @@
+ (neverallow base_typeattr_288_30_0 app_data_file_30_0 (lnk_file (read)))
+-(neverallow base_typeattr_288_30_0 privapp_data_file_30_0 (lnk_file (read)))
++(neverallow vendor_t2s_artd_privapp_link_source_30_0 privapp_data_file_30_0 (lnk_file (read)))
+ (neverallow base_typeattr_289_30_0 shell_data_file_30_0 (lnk_file (read)))
+-(neverallow base_typeattr_290_30_0 shell_data_file_30_0 (dir (write create setattr relabelfrom link rename add_name remove_name reparent rmdir)))
++(neverallow vendor_t2s_artd_shell_dir_source_30_0 shell_data_file_30_0 (dir (write create setattr relabelfrom link rename add_name remove_name reparent rmdir)))
+ (neverallow base_typeattr_291_30_0 shell_data_file_30_0 (dir (open search)))
+-(neverallow base_typeattr_292_30_0 shell_data_file_30_0 (file (open)))
++(neverallow vendor_t2s_artd_shell_file_source_30_0 shell_data_file_30_0 (file (open)))
+ (neverallow base_typeattr_182_30_0 base_typeattr_293_30_0 (service_manager (list)))
+@@ -6932,4 +6932,4 @@
+ (neverallow base_typeattr_296_30_0 fusectlfs_30_0 (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
+-(neverallow base_typeattr_297_30_0 profman_exec_30_0 (file (execute execute_no_trans)))
+-(neverallow base_typeattr_182_30_0 base_typeattr_298_30_0 (system (module_load)))
++(neverallow vendor_t2s_artd_profman_source_30_0 profman_exec_30_0 (file (execute execute_no_trans)))
++(neverallow base_typeattr_182_30_0 vendor_t2s_module_load_target_30_0 (system (module_load)))
+ (neverallow base_typeattr_182_30_0 self (capability (setfcap)))
+@@ -7902,3 +7902,3 @@
+ (neverallow hal_configstore_server domain (netlink_crypto_socket (ioctl read write create getattr setattr lock relabelfrom relabelto append map bind connect listen accept getopt setopt shutdown recvfrom sendto name_bind)))
+-(neverallow hal_configstore_server base_typeattr_346_30_0 (unix_stream_socket (ioctl read write create getattr setattr lock relabelfrom relabelto append map bind connect listen accept getopt setopt shutdown recvfrom sendto name_bind connectto)))
++(neverallow hal_configstore_server vendor_t2s_configstore_socket_target_30_0 (unix_stream_socket (ioctl read write create getattr setattr lock relabelfrom relabelto append map bind connect listen accept getopt setopt shutdown recvfrom sendto name_bind connectto)))
+ (neverallow hal_configstore_server base_typeattr_346_30_0 (unix_dgram_socket (ioctl read write create getattr setattr lock relabelfrom relabelto append map bind connect listen accept getopt setopt shutdown recvfrom sendto name_bind)))
+@@ -8028,3 +8028,3 @@
+ (allow hal_evs_server hidl_base_hwservice_30_0 (hwservice_manager (add)))
+-(neverallow base_typeattr_356_30_0 hal_evs_hwservice_30_0 (hwservice_manager (add)))
++(neverallow vendor_t2s_evs_hwservice_source_30_0 hal_evs_hwservice_30_0 (hwservice_manager (add)))
+ (neverallow base_typeattr_357_30_0 hal_evs_hwservice_30_0 (hwservice_manager (find)))
+@@ -12921 +12921,95 @@
+ (typeattributeset vendor_t2s_shell_dev_30_0 ((and (dev_type) ((not (apex_dm_device))))))
++
++; Align legacy assertions with the current platform type exceptions.
++; API30 assertion 6934: match current platform rule 27050.
++(typeattribute vendor_t2s_module_load_target_30_0)
++(expandtypeattribute (vendor_t2s_module_load_target_30_0) true)
++(typeattributeset vendor_t2s_module_load_target_30_0 ((and (base_typeattr_298_30_0) ((not (system_dlkm_file))))))
++; API30 assertion 8029: match current platform rule 36492.
++(typeattribute vendor_t2s_evs_hwservice_source_30_0)
++(expandtypeattribute (vendor_t2s_evs_hwservice_source_30_0) true)
++(typeattributeset vendor_t2s_evs_hwservice_source_30_0 ((and (base_typeattr_356_30_0) ((not (evsmanagerd))))))
++; API30 assertion 6634: match current platform rule 27512.
++(typeattribute vendor_t2s_dexopt_vendor_mount_source_30_0)
++(expandtypeattribute (vendor_t2s_dexopt_vendor_mount_source_30_0) true)
++(typeattributeset vendor_t2s_dexopt_vendor_mount_source_30_0 ((and (base_typeattr_181_30_0) ((not (dexopt_chroot_setup))))))
++; API30 assertion 6627: match current platform rule 27505.
++(typeattribute vendor_t2s_dexopt_system_mount_source_30_0)
++(expandtypeattribute (vendor_t2s_dexopt_system_mount_source_30_0) true)
++(typeattributeset vendor_t2s_dexopt_system_mount_source_30_0 ((and (base_typeattr_181_30_0) ((not (dexopt_chroot_setup))))))
++; API30 assertion 6933: match current platform rule 27045.
++(typeattribute vendor_t2s_artd_profman_source_30_0)
++(expandtypeattribute (vendor_t2s_artd_profman_source_30_0) true)
++(typeattributeset vendor_t2s_artd_profman_source_30_0 ((and (base_typeattr_297_30_0) ((not (artd))))))
++; API30 assertion 7903: match current platform rule 35807.
++(typeattribute vendor_t2s_configstore_socket_target_30_0)
++(expandtypeattribute (vendor_t2s_configstore_socket_target_30_0) true)
++(typeattributeset vendor_t2s_configstore_socket_target_30_0 ((and (base_typeattr_346_30_0) ((not (prng_seeder))))))
++; API30 assertion 6923: match current platform rule 64320.
++(typeattribute vendor_t2s_artd_shell_dir_source_30_0)
++(expandtypeattribute (vendor_t2s_artd_shell_dir_source_30_0) true)
++(typeattributeset vendor_t2s_artd_shell_dir_source_30_0 ((and (base_typeattr_290_30_0) ((not (artd))))))
++; API30 assertion 6921: match current platform rule 27010.
++(typeattribute vendor_t2s_artd_privapp_link_source_30_0)
++(expandtypeattribute (vendor_t2s_artd_privapp_link_source_30_0) true)
++(typeattributeset vendor_t2s_artd_privapp_link_source_30_0 ((and (base_typeattr_288_30_0) ((not (artd))))))
++; API30 assertion 6925: match current platform rule 64315.
++(typeattribute vendor_t2s_artd_shell_file_source_30_0)
++(expandtypeattribute (vendor_t2s_artd_shell_file_source_30_0) true)
++(typeattributeset vendor_t2s_artd_shell_file_source_30_0 ((and (base_typeattr_292_30_0) ((not (artd))))))
++; API30 assertion 5523: match current platform rule 13198.
++(typeattribute vendor_t2s_apex_service_source_30_0)
++(expandtypeattribute (vendor_t2s_apex_service_source_30_0) true)
++(typeattributeset vendor_t2s_apex_service_source_30_0 ((and (base_typeattr_184_30_0) ((not (keystore update_engine))))))
++; API30 assertion 5524: match current platform rule 13203.
++(typeattribute vendor_t2s_apexd_binder_source_30_0)
++(expandtypeattribute (vendor_t2s_apexd_binder_source_30_0) true)
++(typeattributeset vendor_t2s_apexd_binder_source_30_0 ((and (base_typeattr_185_30_0) ((not (keystore update_engine))))))
++; API30 assertion 6675: match current platform rule 26589.
++(typeattribute vendor_t2s_serialno_property_source_30_0)
++(expandtypeattribute (vendor_t2s_serialno_property_source_30_0) true)
++(typeattributeset vendor_t2s_serialno_property_source_30_0 ((and (base_typeattr_232_30_0) ((not (adbd_tradeinmode hal_keymint_system))))))
++; API30 assertion 5734: match current platform rule 14661.
++(typeattribute vendor_t2s_app_block_device_target_30_0)
++(expandtypeattribute (vendor_t2s_app_block_device_target_30_0) true)
++(typeattributeset vendor_t2s_app_block_device_target_30_0 ((and (dev_type) ((not (apex_dm_device))))))
++; API30 assertion 6680: match current platform rule 27157.
++(typeattribute vendor_t2s_misc_block_device_source_30_0)
++(expandtypeattribute (vendor_t2s_misc_block_device_source_30_0) true)
++(typeattributeset vendor_t2s_misc_block_device_source_30_0 ((and (base_typeattr_237_30_0) ((not (kcmdlinectrl misctrl mtectrl))))))
++; API30 assertion 6011: match current platform rule 20240.
++(typeattribute vendor_t2s_boot_reason_property_source_30_0)
++(expandtypeattribute (vendor_t2s_boot_reason_property_source_30_0) true)
++(typeattributeset vendor_t2s_boot_reason_property_source_30_0 ((and (base_typeattr_207_30_0) ((not (aasa_platform_app aasa_service_app ker_app platform_app platform_app_36))))))
++; API30 assertion 6810: match current platform rule 27479.
++(typeattribute vendor_t2s_coredomain_socket_target_30_0)
++(expandtypeattribute (vendor_t2s_coredomain_socket_target_30_0) true)
++(typeattributeset vendor_t2s_coredomain_socket_target_30_0 ((and (base_typeattr_248_30_0) ((not (heapprofd prng_seeder traced traced_perf))))))
++; API30 assertion 5752: match current platform rule 14697.
++(typeattribute vendor_t2s_app_netlink_source_30_0)
++(expandtypeattribute (vendor_t2s_app_netlink_source_30_0) true)
++(typeattributeset vendor_t2s_app_netlink_source_30_0 ((and (appdomain) ((not (network_stack))))))
++; API30 assertion 5739: match current platform rule 15106.
++(typeattribute vendor_t2s_webcam_video_source_30_0)
++(expandtypeattribute (vendor_t2s_webcam_video_source_30_0) true)
++(typeattributeset vendor_t2s_webcam_video_source_30_0 ((and (appdomain) ((not (device_as_webcam))))))
++; API30 assertion 5811: match current platform rule 14824.
++(typeattribute vendor_t2s_apk_private_tmp_file_source_30_0)
++(expandtypeattribute (vendor_t2s_apk_private_tmp_file_source_30_0) true)
++(typeattributeset vendor_t2s_apk_private_tmp_file_source_30_0 ((and (base_typeattr_201_30_0) ((not (aasa_platform_app aasa_service_app ker_app))))))
++; API30 assertion 5812: match current platform rule 14825.
++(typeattribute vendor_t2s_apk_private_tmp_dir_source_30_0)
++(expandtypeattribute (vendor_t2s_apk_private_tmp_dir_source_30_0) true)
++(typeattributeset vendor_t2s_apk_private_tmp_dir_source_30_0 ((and (base_typeattr_201_30_0) ((not (aasa_platform_app aasa_service_app ker_app))))))
++; API30 assertion 6841: match current platform rule 26833.
++(typeattribute vendor_t2s_vendor_userdir_target_30_0)
++(expandtypeattribute (vendor_t2s_vendor_userdir_target_30_0) true)
++(typeattributeset vendor_t2s_vendor_userdir_target_30_0 ((and (vendor_data_file_30_0) ((not (vendor_userdir_file))))))
++; API30 assertion 6558: match current platform rule 26312.
++(typeattribute vendor_t2s_virtualization_device_target_30_0)
++(expandtypeattribute (vendor_t2s_virtualization_device_target_30_0) true)
++(typeattributeset vendor_t2s_virtualization_device_target_30_0 ((and (device_30_0) ((not (vfio_device))))))
++; API30 assertion 5916: match current platform rule 14956.
++(typeattribute vendor_t2s_app_proc_target_30_0)
++(expandtypeattribute (vendor_t2s_app_proc_target_30_0) true)
++(typeattributeset vendor_t2s_app_proc_target_30_0 ((and (proc_30_0) ((not (proc_bootconfig proc_bpf proc_cpu_alignment proc_firmware_config proc_watermark_scale_factor))))))
