@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Subject: [PATCH] Disable native Knox Zero Trust tracing on S948B ZZKU
+
+Keep the original S948B JNI registrations and ELF interfaces. Return -1
+from the ten BpfManager tracing and probe entry points called by
+EndpointMonitorNative. The donor JNI wrappers already use -1 when the
+monitor is unavailable. Leave netd and the shared eBPF objects in place.
+
+The replaced leaf functions' unwind programs describe an unchanged stack
+pointer and return address. The binary delta checks the exact preimage.
+
+---
+diff --git a/libandroid_servers.so b/libandroid_servers.so
+index 9be7c30231e01405d7187674a3044fe441ce5157..36997705082edde3db916f197e68fffbfa1fb221 100644
+GIT binary patch
+delta 473
+zcmaEHJ@du&%!U@m7N!>F7M2#)7Pc1lEgX!((^Zd22u}|<E+H{Jfl-oWyMZtVBj<FN
+z;}Y82V`MlEazf-6ut<tbcTwZ8MB*+%<+7+F%Wh9m=Qzm-QT^bsgaEGr0|P_Oc}9jc
+z$-E2_(-n_Nh))L@y1hdaq)z0Ng#GjlERrnKr)YD`1zE2S=C;S^Z~!qU5OV=BHxTmx
+zF)tAF0Wm)i3jnbo5DNjZ@b(xTkr$JB;#HWhGB7j<9bk^Xwmsm0$c;=?ArmdpiZB$R
+z=>ol?BHPb2hz2lDH&7C0;ecs}NZ2&tkXX}<Lqeui^Z*-*7298Qi^?!gZ}=_7$_{fI
+y(AF1R(+$+Qkt}>Lg<E2~%nZ>fY|}r8aUvwz_skOoVlf~V2V#lsd*(^%oCN@!{FpBQ
+
+delta 590
+zcmaEHJ@du&%!U@m7N!>F7M2#)7Pc1lEgX!((_0(a#F?1xOqY}65Zi7b%)!VxU2zke
+zn9v+X9{C510elRXuUx%%*G1QbdwZk|#}Q6NAd~L^qYsa)!eo|tY;!rdm^Sdp0|kI8
+zA?l{vsd3m7p==&;%Kl+jwgT1C?Q!ZH=NYG)25<;DGcy3)4sp>Hkdqh;7#J9G&NDKs
+zN#<pcU<7gq`eA#MCdjytN7z+Zm$2~2Uzo0_!!9=cKrlPY^eNgLbEg+dafk>qr!WDf
+zkOHYaOos!AIf0l9h`E872Z(urm=B2gfmi^D1%X%yh=sR@>4?0WJUwALkJR?K10ts~
+zdF+*$ul{dlzWBGAd*yZ$EzycFh!8VKh->9^fnHIO?PnT90~n_#{1oAV@NJq<`D>a{
+z`7*7d2iT^Ego#UT|Jp6e&p3U>9x<NnK%-u8O?SA#%{HBlO;~BW!VJ*~Y|{mn0Qqr?
+e#o4BB5D?{QKQT`fh{b?d9Ec^hpO`19a25b31-&o;
+
+--
+2.53.0

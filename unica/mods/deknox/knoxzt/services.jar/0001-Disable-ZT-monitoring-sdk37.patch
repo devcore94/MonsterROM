@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Subject: [PATCH] Disable Knox Zero Trust monitoring on SDK 37
+
+Keep the existing Binder methods and permission checks, but report
+monitoring as unavailable and return an empty process information list.
+The startTracing Binder method delegates to startMonitoring.
+
+---
+diff --git a/smali_classes2/com/android/server/knox/dar/DarManagerService.smali b/smali_classes2/com/android/server/knox/dar/DarManagerService.smali
+index f2c09c479d9c935a4da6b6d6cccd650971c4c676..34253d678a595996db39e45aaf1454b18a429775 100644
+--- a/smali_classes2/com/android/server/knox/dar/DarManagerService.smali
++++ b/smali_classes2/com/android/server/knox/dar/DarManagerService.smali
+@@ -1484,17 +1484,6 @@
+
+     invoke-virtual {p0}, Lcom/android/server/knox/dar/DarManagerService;->checkSystemPermission()V
+
+-    iget-object p0, p0, Lcom/android/server/knox/dar/DarManagerService;->mEndpointMonitorImpl:Lcom/android/server/knox/zt/devicetrust/EndpointMonitorImpl;
+-
+-    if-eqz p0, :cond_0
+-
+-    invoke-virtual {p0, p1, p2}, Lcom/android/server/knox/zt/devicetrust/EndpointMonitorImpl;->getProcessInfoByFields([II)Ljava/util/List;
+-
+-    move-result-object p0
+-
+-    return-object p0
+-
+-    :cond_0
+     sget-object p0, Ljava/util/Collections;->EMPTY_LIST:Ljava/util/List;
+
+     return-object p0
+@@ -3457,17 +3446,6 @@
+
+     invoke-virtual {p0}, Lcom/android/server/knox/dar/DarManagerService;->checkSystemPermission()V
+
+-    iget-object p0, p0, Lcom/android/server/knox/dar/DarManagerService;->mEndpointMonitorImpl:Lcom/android/server/knox/zt/devicetrust/EndpointMonitorImpl;
+-
+-    if-eqz p0, :cond_0
+-
+-    invoke-virtual {p0, p1, p2, p3, p4}, Lcom/android/server/knox/zt/devicetrust/EndpointMonitorImpl;->startMonitoring(IILandroid/os/Bundle;Lcom/samsung/android/knox/zt/devicetrust/IEndpointMonitorListener;)I
+-
+-    move-result p0
+-
+-    return p0
+-
+-    :cond_0
+     const/4 p0, -0x6
+
+     return p0
+--
+2.53.0

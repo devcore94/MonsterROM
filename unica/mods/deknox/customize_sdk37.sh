@@ -26,13 +26,18 @@ LOG "- Disabling /system/system/lib64/aidl_comm_ddar_client.so entry points"
 git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
     "$MODPATH/blobs/aidl_comm_ddar_client.so/0001-Disable-DualDAR-client-sdk37.patch" || return 1
 
-# Disable the DualDAR/SDP daemon entry points. Keep the native libraries: the
-# Android 17 installd/vold/libepm/libandroid_servers binaries link them at load
-# time even after their Java services are disabled.
-for FILE in system/bin/dualdard system/bin/sdp_cryptod \
+# Keep system-server JNI registration intact while making the native Knox
+# Zero Trust tracing entry points report their existing unavailable result.
+LOG "- Disabling Knox Zero Trust tracing in /system/system/lib64/libandroid_servers.so"
+git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
+    "$MODPATH/blobs/libandroid_servers.so/0001-Disable-ZT-tracing-sdk37.patch" || return 1
+
+# Disable the DualDAR/SDP and Knox Zero Trust daemons. Keep the native
+# libraries: installd, vold and system server link them at load time.
+for FILE in system/bin/dualdard system/bin/sdp_cryptod system/bin/ztd \
         system/etc/init/dualdard.rc \
         system/etc/init/kpp.init.rc system/etc/init/kss.init.rc \
-        system/etc/init/sdp_cryptod.rc; do
+        system/etc/init/sdp_cryptod.rc system/etc/init/ztd.rc; do
     DELETE_FROM_WORK_DIR "system" "$FILE" || return 1
 done
 
@@ -122,9 +127,9 @@ for FILE in \
     fi
 done
 
-# Remove the init-time DualDAR paths from package-manager bookkeeping.
+# Remove the init-time DualDAR and Zero Trust paths from bookkeeping.
 if [ -f "$WORK_DIR/system/system/etc/irremovable_list.txt" ]; then
-    sed -i -E '\@/system/(bin/dualdard|etc/init/(dualdard|kpp[.]init|kss[.]init|sdp_cryptod)[.]rc)$@d' \
+    sed -i -E '\@/system/(bin/(dualdard|ztd)|etc/init/(dualdard|kpp[.]init|kss[.]init|sdp_cryptod|ztd)[.]rc)$@d' \
         "$WORK_DIR/system/system/etc/irremovable_list.txt" || return 1
 fi
 
@@ -147,6 +152,10 @@ APPLY_PATCH "system" "system/framework/services.jar" \
     "$MODPATH/ddar/services.jar/0003-Disable-DualDAR-service-entrypoints-sdk37.patch" || return 1
 APPLY_PATCH "system" "system/framework/services.jar" \
     "$MODPATH/ddar/services.jar/0004-Disable-deferred-DualDAR-registration-sdk37.patch" || return 1
+
+# Deny new Zero Trust monitoring sessions without changing the Binder ABI.
+APPLY_PATCH "system" "system/framework/services.jar" \
+    "$MODPATH/knoxzt/services.jar/0001-Disable-ZT-monitoring-sdk37.patch" || return 1
 
 # KnoxCore still exposes the DualDAR started-service provider on SDK 37.
 # Reject its prerequisite check before it starts any internal DualDAR service.
