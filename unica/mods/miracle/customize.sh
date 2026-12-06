@@ -98,6 +98,23 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ]; then
     ADD_TO_WORK_DIR "pa2qxxx" "system" "system/app/SketchBook/SketchBook.apk" 0 0 644 "u:object_r:system_file:s0"
 fi
 
+# Photo Editor can re-edit and refocus compatible portrait files on t2s.
+# Preserve the target's existing portrait lighting and camera declarations.
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] && [ "$TARGET_CODENAME" = "t2s" ]; then
+    MIRACLE_PORTRAIT_KEY="SEC_FLOATING_FEATURE_GALLERY_CONFIG_LIVEFOCUS_EFFECT_DUAL_BOKEH"
+    MIRACLE_PORTRAIT_MODES="$(GET_FLOATING_FEATURE_CONFIG "$WORK_DIR/system/system/etc/floating_feature.xml" "$MIRACLE_PORTRAIT_KEY")" || return 1
+    if [ -n "$MIRACLE_PORTRAIT_MODES" ] && [ -f "$WORK_DIR/system/system/priv-app/PhotoEditor_AIFull/PhotoEditor_AIFull.apk" ]; then
+        for MIRACLE_PORTRAIT_MODE in GENERIC_REFOCUS GENERIC_REEDIT; do
+            case ",$MIRACLE_PORTRAIT_MODES," in
+                *",$MIRACLE_PORTRAIT_MODE,"*) ;;
+                *) MIRACLE_PORTRAIT_MODES+=",$MIRACLE_PORTRAIT_MODE" ;;
+            esac
+        done
+        SET_FLOATING_FEATURE_CONFIG "$MIRACLE_PORTRAIT_KEY" "$MIRACLE_PORTRAIT_MODES" || return 1
+    fi
+    unset MIRACLE_PORTRAIT_KEY MIRACLE_PORTRAIT_MODES MIRACLE_PORTRAIT_MODE
+fi
+
 # Media Context Analyzer
 if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
     # The donor JNI loads the matching SDK 37 analyzer from its APEX.
