@@ -1,0 +1,12 @@
+Subject: [PATCH] Align legacy userdata root assertion
+
+Allow the current casefolding cleanup domain in the API30 userdata root
+assertion, matching the corresponding current platform checks.
+
+--- a/plat_pub_versioned.cil
++++ b/plat_pub_versioned.cil
+@@ -11989,3 +11989,3 @@
+ (typeattribute base_typeattr_450_30_0)
+-(typeattributeset base_typeattr_450_30_0 ((and (domain) ((not (init_30_0 toolbox_30_0 vendor_init_30_0 vold_30_0))))))
++(typeattributeset base_typeattr_450_30_0 ((and (domain) ((not (init_30_0 toolbox_30_0 vendor_init_30_0 vold_30_0 casefolding_remover))))))
+ (typeattribute base_typeattr_449_30_0)
