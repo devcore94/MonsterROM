@@ -1,0 +1,31 @@
+Subject: [PATCH] Align legacy config property readers
+
+Permit the current platform configuration and BPF property reads while
+retaining the old restrictions for other permissions and sources.
+
+--- a/plat_pub_versioned.cil
++++ b/plat_pub_versioned.cil
+@@ -10155,7 +10155,7 @@
+ (neverallow base_typeattr_217_30_0 device_config_input_native_boot_prop_30_0 (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
+-(neverallow base_typeattr_217_30_0 device_config_media_native_prop_30_0 (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow base_typeattr_217_30_0 device_config_media_native_prop_30_0 (file (ioctl write create setattr lock relabelfrom append unlink link rename watch watch_mount watch_sb watch_with_perm watch_reads)))
+ (neverallow base_typeattr_217_30_0 device_config_netd_native_prop_30_0 (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
+ (neverallow base_typeattr_217_30_0 device_config_reset_performed_prop_30_0 (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
+-(neverallow base_typeattr_217_30_0 device_config_runtime_native_boot_prop_30_0 (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
+-(neverallow base_typeattr_217_30_0 device_config_runtime_native_prop_30_0 (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow base_typeattr_217_30_0 device_config_runtime_native_boot_prop_30_0 (file (ioctl write create setattr lock relabelfrom append unlink link rename watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow base_typeattr_217_30_0 device_config_runtime_native_prop_30_0 (file (ioctl write create setattr lock relabelfrom append unlink link rename watch watch_mount watch_sb watch_with_perm watch_reads)))
+ (neverallow base_typeattr_217_30_0 device_config_storage_native_boot_prop_30_0 (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
+@@ -10178,3 +10178,4 @@
+ (neverallow base_typeattr_217_30_0 boottime_prop_30_0 (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
+-(neverallow base_typeattr_217_30_0 bpf_progs_loaded_prop_30_0 (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow base_typeattr_217_30_0 bpf_progs_loaded_prop_30_0 (file (ioctl write create setattr lock relabelfrom append unlink link rename watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow vendor_t2s_bpf_prop_other_sources_30_0 bpf_progs_loaded_prop_30_0 (file (read open)))
+ (neverallow base_typeattr_217_30_0 charger_prop_30_0 (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
+@@ -13191 +13192,6 @@
+ (typeattributeset vendor_t2s_iorap_service_other_sources_30_0 ((and (base_typeattr_460_30_0) ((not (atrace shell system_app traceur_app))))))
++
++; Preserve BPF property read restrictions outside the current BPF domains.
++(typeattribute vendor_t2s_bpf_prop_other_sources_30_0)
++(expandtypeattribute (vendor_t2s_bpf_prop_other_sources_30_0) true)
++(typeattributeset vendor_t2s_bpf_prop_other_sources_30_0 ((and (base_typeattr_217_30_0) ((not (bpfdomain))))))
