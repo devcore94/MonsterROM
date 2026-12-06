@@ -53,8 +53,32 @@ SPECS = {
         },
     ),
     "libdualdar.so": (
-        ("0001-Disable-DualDAR-policy-writes-sdk37.patch",),
-        {"_ZN11DDARManager9setPolicyE": 0},
+        ("0001-Disable-DualDAR-policy-writes-sdk37.patch",
+         "0002-Disable-DualDAR-native-operations-sdk37.patch"),
+        {
+            "_ZN11DDARManager9setPolicyE": 0,
+            "_ZN11DDARManager13dump_file_keyEii": 0,
+            "_ZN11DDARManager15trace_ddar_fileEiPc": -1,
+            "_ZN11DDARManager16startCryptoTasksEi": 0,
+            "_ZN11DDARManager16startCryptoTasksEii": 0,
+            "_ZN11DDARManager17loadVendorLibraryEiRKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE": 0,
+            "_ZN11DDARManager17updateDeviceStateEii": 0,
+            "_ZN11DDARManager21skip_inner_decryptionEiPc": -1,
+            "_ZN11DDARManager23getVendorLibraryVersionERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEPh": 0,
+            "_ZN11DDARManager23prepareUnitTestDirectryERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEP9dd_policy": 0,
+            "_ZN11DDARManager29isVendorLibraryReadyToEncryptEi": 0,
+            "_ZN11DDARManager31skip_inner_and_outer_decryptionEiPc": -1,
+            "_ZN11DDARManager6addKeyEiPvi": 0,
+            "_ZN11DDARManager7dumpKeyEiRKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE": 0,
+            "_ZN6Device15trace_ddar_fileEii": 0,
+            "_ZN6Device17waitCryptoRequestEPiS0_": -1,
+            "_ZN6Device18registerCryptoTaskEv": 0,
+            "_ZN6Device21skip_decryption_innerEii": 0,
+            "_ZN6Device31skip_decryption_inner_and_outerEii": 0,
+            "_ZN6Device7add_keyEiPvi": 0,
+            "_ZN6Device8dump_keyEii": 0,
+            "_ZN6Device8setxattrEmPKcS1_t": -22,
+        },
     ),
     "aidl_comm_ddar_client.so": (
         ("0001-Disable-DualDAR-client-sdk37.patch",),
@@ -359,6 +383,44 @@ def verify_callers(system, patched_root):
     print("S948B storage and Knox JNI failure paths passed")
 
 
+def verify_dualdar_read_and_cleanup_paths(system, patched_root):
+    # These methods are kept for storage state queries and safe cleanup of
+    # already-existing keys and policies. Their original code must not change.
+    keep = (
+        "_ZN11DDARManager8clearKeyEi", "_ZN11DDARManager14clearAllSecretEi",
+        "_ZN11DDARManager15stopCryptoTasksEi", "_ZN11DDARManager19unloadVendorLibraryEi",
+        "_ZN11DDARManager18getDriverLockStateEv", "_ZN11DDARManager21updateDriverLockStateEb",
+        "_ZN11DDARManager11getInstanceEv", "_ZN11DDARManager9getPolicyE",
+        "_ZN6Device9evict_keyEi", "_ZN6Device20unregisterCryptoTaskEv",
+        "_ZN11DDARManager25restore_decryption_policyEiPc", "_ZN6Device25restore_decryption_policyEii",
+    )
+    original = system / "lib64/libdualdar.so"
+    patched = patched_root / "libdualdar.so/libdualdar.so"
+    before, after = original.read_bytes(), patched.read_bytes()
+    with original.open("rb") as stream:
+        elf = ELFFile(stream)
+        symbols = list(elf.get_section_by_name(".dynsym").iter_symbols())
+        for name in keep:
+            found = [sym for sym in symbols if sym.name.startswith(name)
+                     and sym["st_info"]["type"] == "STT_FUNC" and sym["st_shndx"] != "SHN_UNDEF"]
+            require(len(found) == 1, "Missing or ambiguous cleanup method " + name)
+            sym = found[0]
+            offset = file_offset(elf, sym["st_value"])
+            require(before[offset:offset + sym["st_size"]] == after[offset:offset + sym["st_size"]],
+                    name + ": storage cleanup or state code changed")
+
+    # The donor crypto thread must stop when task registration fails or the
+    # request wait returns -1, rather than processing uninitialized outputs.
+    with patched.open("rb") as stream:
+        elf = ELFFile(stream)
+        for start, end, result, count in ((0x81f8, 0x8e3c, 0, 2), (0x8278, 0x8ea4, -1, 1)):
+            cpu = cpu_for_text(elf)
+            cpu.reg_write(UC_ARM64_REG_X0, result & 0xffffffff)
+            cpu.emu_start(start, end, count=count)
+            require(cpu.reg_read(UC_ARM64_REG_PC) == end, "DualDAR thread ignored native failure")
+    print(f"DualDAR: {len(keep)} storage and cleanup paths unchanged; thread failure branches passed")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--system-dir", type=Path, default=REPO / "out/fw/SM-S948B_EUX/system/system")
@@ -388,6 +450,7 @@ def main():
                                cwd=REPO, check=True)
             verify_library(source, patched, expected)
         verify_callers(system, root)
+        verify_dualdar_read_and_cleanup_paths(system, root)
     print("All SDK 37 native DeKnox checks passed; a device boot test is still required.")
 
 
