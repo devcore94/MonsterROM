@@ -1,0 +1,14 @@
+Subject: [PATCH] Restore API30 vendor radio property mappings
+
+Map the legacy vendor property aliases to the current matching types so
+the existing vendor_init permissions remain effective.
+
+--- a/mapping/30.0.cil
++++ b/mapping/30.0.cil
+@@ -856,3 +856,6 @@
+ (typeattributeset wlandutservice_exec_30_0 (wlandutservice_exec))
+ (typeattributeset wsmd_30_0 (wsmd))
+ (typeattributeset wsmd_exec_30_0 (wsmd_exec))
++(typeattributeset vendor_rmnet_prop_30_0 (vendor_rmnet_prop))
++(typeattributeset vendor_wda_prop_30_0 (vendor_wda_prop))
++(typeattributeset vendor_df_prop_30_0 (vendor_df_prop))
