@@ -1,0 +1,4 @@
+id=t2s_radio_cellinfo
+name=t2s HIDL 1.5 cell information
+author=MonsterROM_NEXT
+description=Returns an empty list when the modem reports zero cell records.
