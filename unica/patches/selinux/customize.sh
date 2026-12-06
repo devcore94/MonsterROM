@@ -105,13 +105,15 @@ for e in $ENTRIES; do
 done
 
 for e in $DUPLICATES; do
-    if grep -q "^$e.*" "$WORK_DIR/$(GET_SYSTEM_EXT)/etc/selinux/system_ext_property_contexts"; then
+    PROPERTY_PATTERN="^[[:blank:]]*${e//./[.]}[[:blank:]]"
+    if grep -Eq "$PROPERTY_PATTERN" "$WORK_DIR/$(GET_SYSTEM_EXT)/etc/selinux/system_ext_property_contexts"; then
         # the problematic entry is currently present in system_ext, check if we need to remove it
-        if grep -q "^$e.*" "$WORK_DIR/vendor/etc/selinux/vendor_property_contexts"; then
+        if grep -Eq "$PROPERTY_PATTERN" "$WORK_DIR/vendor/etc/selinux/vendor_property_contexts"; then
             PATCHED=true
             # the problematic entry is found in target vendor
             LOG "- \"$e\" SELinux duplicate entry found. Removing"
-            sed -i "s/^$e/#SEC_DUPLICATE: $e/g" "$WORK_DIR/vendor/etc/selinux/vendor_property_contexts"
+            sed -i -E "/$PROPERTY_PATTERN/s/^/#SEC_DUPLICATE: /" \
+                "$WORK_DIR/vendor/etc/selinux/vendor_property_contexts" || return 1
         fi
     fi
 done
@@ -141,5 +143,5 @@ if ! $PATCHED; then
     LOG "\033[0;33m! Nothing to do\033[0m"
 fi
 
-unset ENTRIES DUPLICATES CIL_NAME PATCHED VENDOR_API_LIST
+unset ENTRIES DUPLICATES CIL_NAME PATCHED VENDOR_API_LIST PROPERTY_PATTERN
 unset -f GET_SYSTEM_EXT APPLY_POLICY_PATCH
