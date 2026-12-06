@@ -1,5 +1,14 @@
-SOURCE_PRODUCT_NAME="$(GET_PROP "system" "ro.product.system.name")"
+# Target identity is already applied to the staged system. Overlay filenames
+# still come from the extracted source product partition.
+SOURCE_FIRMWARE_PATH="$(cut -d "/" -f 1 -s <<< "$SOURCE_FIRMWARE")_$(cut -d "/" -f 2 -s <<< "$SOURCE_FIRMWARE")"
+SOURCE_PRODUCT_NAME="$(GET_PROP "$FW_DIR/$SOURCE_FIRMWARE_PATH/system/system/build.prop" "ro.product.system.name")"
 TARGET_PRODUCT_NAME="$(GET_PROP "vendor" "ro.product.vendor.name")"
+unset SOURCE_FIRMWARE_PATH
+
+if [ -z "$SOURCE_PRODUCT_NAME" ] || [ -z "$TARGET_PRODUCT_NAME" ]; then
+    ABORT "Cannot identify source and target product overlays"
+    return 1
+fi
 
 if [[ "$SOURCE_PRODUCT_NAME" == "$TARGET_PRODUCT_NAME" ]]; then
     LOG "\033[0;33m! Nothing to do\033[0m"
