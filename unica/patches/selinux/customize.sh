@@ -148,7 +148,7 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] && [ "$CIL_NAME" = "30.0" ] && [ "$
         IORAP_PRESENT=false
         for IORAP_PARTITION in system/system "$(GET_SYSTEM_EXT)" vendor odm; do
             for IORAP_BINARY in iorapd iorap.prefetcherd iorap.inode2filename; do
-                if [ -e "$WORK_DIR/$IORAP_PARTITION/bin/$IORAP_BINARY" ]; then
+                if [ -e "$WORK_DIR/$IORAP_PARTITION/bin/$IORAP_BINARY" ] || [ -L "$WORK_DIR/$IORAP_PARTITION/bin/$IORAP_BINARY" ]; then
                     IORAP_PRESENT=true
                 fi
             done
