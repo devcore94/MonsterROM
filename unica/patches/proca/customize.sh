@@ -32,7 +32,9 @@ fi
 PATCHED=false
 
 PROCA_CONFIG_ADDR="$(READ_BYTES_AT "$TMP_DIR/out/kernel" "40" "4")"
-if [[ "$PROCA_CONFIG_ADDR" != "00000000" ]] && [[ "$PROCA_CONFIG_ADDR" != "ecefecef" ]]; then
+if [[ "$PROCA_CONFIG_ADDR" != "00000000" ]] && \
+        [[ "$PROCA_CONFIG_ADDR" != "ecefecef" ]] && \
+        [[ "$PROCA_CONFIG_ADDR" != "efecefec" ]]; then
     LOG "- Patching PROCA offset in kernel image header"
     EVAL "printf \"\\xef\\xec\\xef\\xec\" | dd of=\"$TMP_DIR/out/kernel\" bs=1 seek=40 count=4 conv=notrunc"
     PATCHED=true
