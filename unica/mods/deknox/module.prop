@@ -1,4 +1,4 @@
 id=deknox
 name=Nuke Knox
 author=salvogiangri
-description=Removes optional Knox apps. Pre-SDK 37 builds also patch DualDAR and HDM.
+description=Debloats Knox and rejects new DualDAR provisioning on t2s SDK 37 builds.

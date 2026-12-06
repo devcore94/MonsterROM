@@ -30,6 +30,10 @@ for PACKAGE in com.samsung.android.coldwalletservice com.samsung.android.hdmapp 
         "$WORK_DIR/system/system/etc/broadcast_allowlist.xml" || return 1
 done
 
+# Reject new DualDAR profiles before provisioning can write user state.
+APPLY_PATCH "system" "system/framework/services.jar" \
+    "$MODPATH/ddar/services.jar/0002-Reject-new-DualDAR-provisioning-sdk37.patch" || return 1
+
 SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_FRAMEWORK_SUPPORT_BLOCKCHAIN_SERVICE" --delete || return 1
 APPLY_PATCH "system" "system/framework/framework.jar" \
     "$MODPATH/blockchain/framework.jar/0001-Remove-the-BlockchainBasicKit-feature-flag.patch" || return 1
