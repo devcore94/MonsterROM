@@ -1,3 +1,8 @@
+# t2s uses its authenticated, pre-boot-completion Exynos USB configuration.
+if [ "$TARGET_CODENAME" = "t2s" ]; then
+    return 0
+fi
+
 # Only enable on debug builds
 if ! $DEBUG; then
     LOG "\033[0;33m! Non-debug build detected. Skipping\033[0m"

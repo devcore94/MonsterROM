@@ -1,4 +1,4 @@
 id=t2s_adb
 name=Authenticated ADB
 author=MonsterROM_NEXT
-description=Enables authenticated USB ADB on t2s user builds for first-boot diagnostics.
+description=Enables authenticated USB ADB on t2s for first-boot diagnostics.

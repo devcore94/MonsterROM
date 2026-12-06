@@ -1,9 +1,4 @@
-# Keep authenticated USB ADB available on release builds for first-boot diagnosis.
-# Debug builds use the shared UN1CA ADB module.
-if $DEBUG; then
-    return 0
-fi
-
+# Use the target USB gadget for authenticated first-boot diagnostics.
 LOG "- Enabling authenticated USB ADB before boot completion on t2s"
 
 # Only the vendor's adb-only USB mode binds before sys.boot_completed.
