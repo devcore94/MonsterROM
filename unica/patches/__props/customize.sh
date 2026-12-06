@@ -1,14 +1,26 @@
-# Property identifying the UN1CA version
-SET_PROP "system" "ro.unica.version" "$ROM_VERSION"
-EVAL "echo \"ro.unica.version u:object_r:build_prop:s0 exact string\" >> \"$WORK_DIR/system/system/etc/selinux/plat_property_contexts\""
+# Keep one exact build_prop context for each ROM identity property.
+SET_UNICA_BUILD_PROP()
+{
+    local KEY="$1"
+    local VALUE="$2"
+    local CONTEXTS="$WORK_DIR/system/system/etc/selinux/plat_property_contexts"
+    local EXPECTED="u:object_r:build_prop:s0 exact string"
+    local EXISTING
 
-# Property identifying the UN1CA build time
-SET_PROP "system" "ro.unica.timestamp" "$ROM_BUILD_TIMESTAMP"
-EVAL "echo \"ro.unica.timestamp u:object_r:build_prop:s0 exact string\" >> \"$WORK_DIR/system/system/etc/selinux/plat_property_contexts\""
+    EXISTING="$(awk -v key="$KEY" '$1 == key && $3 == "exact" { print $2, $3, $4 }' "$CONTEXTS")" || return 1
+    if [ -z "$EXISTING" ]; then
+        printf '%s %s\n' "$KEY" "$EXPECTED" >> "$CONTEXTS" || return 1
+    elif [ "$EXISTING" != "$EXPECTED" ]; then
+        ABORT "Conflicting SELinux property context for $KEY"
+        return 1
+    fi
 
-# Property identifying the device codename UN1CA is being built for
-SET_PROP "system" "ro.unica.device" "$TARGET_CODENAME"
-EVAL "echo \"ro.unica.device u:object_r:build_prop:s0 exact string\" >> \"$WORK_DIR/system/system/etc/selinux/plat_property_contexts\""
+    SET_PROP "system" "$KEY" "$VALUE"
+}
+
+SET_UNICA_BUILD_PROP "ro.unica.version" "$ROM_VERSION" || return 1
+SET_UNICA_BUILD_PROP "ro.unica.timestamp" "$ROM_BUILD_TIMESTAMP" || return 1
+SET_UNICA_BUILD_PROP "ro.unica.device" "$TARGET_CODENAME" || return 1
 
 # Property identifying the UN1CA build as a whole
 # This bundles the properties which aren't already part of Android OS
@@ -46,7 +58,7 @@ else
     FINGERPRINT+="test-keys"
 fi
 
-SET_PROP "system" "ro.unica.fingerprint" "$FINGERPRINT"
-EVAL "echo \"ro.unica.fingerprint u:object_r:build_prop:s0 exact string\" >> \"$WORK_DIR/system/system/etc/selinux/plat_property_contexts\""
+SET_UNICA_BUILD_PROP "ro.unica.fingerprint" "$FINGERPRINT" || return 1
 
 unset FINGERPRINT
+unset -f SET_UNICA_BUILD_PROP
