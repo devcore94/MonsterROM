@@ -188,9 +188,15 @@ system/app/DsmsAPK
 system/etc/permissions/privapp-permissions-com.samsung.android.dqagent.xml
 system/etc/permissions/privapp-permissions-com.sec.android.diagmonagent.xml
 system/etc/permissions/privapp-permissions-com.sec.android.soagent.xml
+system/etc/sysconfig/preinstalled-packages-com.samsung.android.dqagent.xml
+system/etc/sysconfig/preinstalled-packages-com.sec.android.diagmonagent.xml
+system/etc/sysconfig/preinstalled-packages-com.sec.android.soagent.xml
 system/priv-app/DeviceQualityAgent36
+system/priv-app/DeviceQualityAgent38
 system/priv-app/DiagMonAgent95
+system/priv-app/DiagMonAgent97
 system/priv-app/SOAgent76
+system/priv-app/SOAgent77
 "
 
 SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_CONTEXTSERVICE_ENABLE_SURVEY_MODE" --delete
