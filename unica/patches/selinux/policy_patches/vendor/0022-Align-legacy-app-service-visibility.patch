@@ -1,0 +1,10 @@
+Subject: [PATCH] Align legacy app service visibility
+
+Match the current platform exceptions while retaining the other API30
+assertions and all effective permissions.
+
+--- a/plat_pub_versioned.cil
++++ b/plat_pub_versioned.cil
+@@ -12427 +12427 @@
+-(typeattributeset base_typeattr_242_30_0 ((and (service_manager_type) ((not (app_api_service ephemeral_app_api_service audioserver_service_30_0 cameraserver_service_30_0 drmserver_service_30_0 credstore_service_30_0 keystore_service_30_0 mediaserver_service_30_0 mediametrics_service_30_0 mediaextractor_service_30_0 mediadrmserver_service_30_0 nfc_service_30_0 radio_service_30_0 virtual_touchpad_service_30_0 vr_hwc_service_30_0 vr_manager_service_30_0 hal_light_service_30_0))))))
++(typeattributeset base_typeattr_242_30_0 ((and (service_manager_type) ((not (app_api_service ephemeral_app_api_service audioserver_service_30_0 cameraserver_service_30_0 drmserver_service_30_0 credstore_service_30_0 keystore_service_30_0 mediaserver_service_30_0 mediametrics_service_30_0 mediaextractor_service_30_0 mediadrmserver_service_30_0 nfc_service_30_0 radio_service_30_0 virtual_touchpad_service_30_0 vr_hwc_service_30_0 vr_manager_service_30_0 hal_light_service_30_0 hal_service_type apc_service audioserver_service cameraserver_service drmserver_service credstore_service keystore_maintenance_service keystore_service legacykeystore_service mediaserver_service mediametrics_service mediaextractor_service mediadrmserver_service nfc_service radio_service secure_element_service virtual_touchpad_service vr_manager_service binder_stats_consumer_service))))))
