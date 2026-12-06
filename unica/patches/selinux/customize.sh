@@ -169,6 +169,28 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] && [ "$CIL_NAME" = "30.0" ] && [ "$
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0014-Align-legacy-capability-assertions.patch" || return 1
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0015-Align-init-sysfs-assertion.patch" || return 1
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0016-Scope-iorap-service-check.patch" || return 1
+
+    # This vendor build has no healthd process; leave its grant untouched
+    # for any other firmware or if a healthd executable is present.
+    if [ "$TARGET_CODENAME" = "t2s" ] && [[ "$SOURCE_FIRMWARE" == SM-S948B/EUX/* ]] &&
+            [[ "$TARGET_FIRMWARE" == SM-G996B/AUT/* ]] &&
+            grep -Fqx "ro.build.version.incremental=S948BXXU6ZZKU" "$FW_DIR/SM-S948B_EUX/system/system/build.prop" &&
+            grep -Fqx "ro.vendor.build.version.incremental=G996BXXSJHZC2" "$FW_DIR/SM-G996B_AUT/vendor/build.prop"; then
+        HEALTHD_PRESENT=false
+        for HEALTHD_PARTITION in system/system "$(GET_SYSTEM_EXT)" product vendor odm; do
+            for HEALTHD_BINARY in bin/healthd bin/hw/healthd; do
+                if [ -e "$WORK_DIR/$HEALTHD_PARTITION/$HEALTHD_BINARY" ] || [ -L "$WORK_DIR/$HEALTHD_PARTITION/$HEALTHD_BINARY" ]; then
+                    HEALTHD_PRESENT=true
+                fi
+            done
+        done
+        if ! $HEALTHD_PRESENT; then
+            APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0017-Remove-unreachable-vold-healthd-call.patch" || return 1
+        else
+            LOG "- healthd executable found; retaining legacy vold permission"
+        fi
+        unset HEALTHD_PRESENT HEALTHD_PARTITION HEALTHD_BINARY
+    fi
     PATCHED=true
 
     unset SYSTEM_SELINUX_DIR SYSTEM_EXT_SELINUX_DIR SELINUX_DIR SELINUX_FILE

@@ -1,0 +1,13 @@
+Subject: [PATCH] Drop unreachable vold to healthd binder call
+
+The pinned S948B and t2s policy has no transition into healthd. Remove
+only the obsolete vold binder call to that unreachable domain; retain
+binder transfer, file-descriptor use, and other storage permissions.
+
+--- a/plat_pub_versioned.cil
++++ b/plat_pub_versioned.cil
+@@ -11666,3 +11666,3 @@
+ (allow vold_30_0 permission_service_30_0 (service_manager (find)))
+-(allow vold_30_0 healthd_30_0 (binder (call transfer)))
++(allow vold_30_0 healthd_30_0 (binder (transfer)))
+ (allow healthd_30_0 vold_30_0 (binder (transfer)))
