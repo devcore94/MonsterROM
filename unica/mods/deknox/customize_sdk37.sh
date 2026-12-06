@@ -1,5 +1,30 @@
+# Mirror the original UN1CA DeKnox property change on the Android 17 branch.
+# The 64-bit donor still links its native storage stack to several Knox
+# libraries, so the property/Java gates are changed without deleting those
+# blobs.
+SET_PROP_IF_DIFF "vendor" "ro.security.fips.ux" "Disabled" || return 1
+
+# Disable the DualDAR/SDP daemon entry points. Keep the native libraries: the
+# Android 17 installd/vold/libepm/libandroid_servers binaries link them at load
+# time even after their Java services are disabled.
+for FILE in system/bin/dualdard system/bin/sdp_cryptod \
+        system/etc/init/dualdard.rc \
+        system/etc/init/kpp.init.rc system/etc/init/kss.init.rc \
+        system/etc/init/sdp_cryptod.rc; do
+    DELETE_FROM_WORK_DIR "system" "$FILE" || return 1
+done
+
 # Keep the donor Android 17 storage stack intact. Its installd and vold are
 # coupled to the target device's credential-storage and DualDAR providers.
+# Do not replay the original 64/32-bit ADD_TO_WORK_DIR blob swaps here: the
+# S948B source has no ARM32 system/lib cohort, and its 64-bit binaries are
+# linked against this donor's exact Knox/payment/blockchain dependency set.
+# In the original UN1CA branch those swaps were libandroid_servers.so,
+# libmdf.so, libsqlite.so, and 64-bit libepm.so (plus qssi apexd/gsid and
+# service.incremental). SDK 37 already copies these same S948B blobs as the
+# source system; re-copying a 64/32 donor or deleting their linked libraries
+# would create unresolved NEEDED entries in installd, vold, and libepm.
+# DeKnox therefore removes Java/init entry points while preserving those blobs.
 for APP in app/BlockchainBasicKit priv-app/HdmApk priv-app/KnoxFrameBufferProvider \
         priv-app/KnoxGuard priv-app/KnoxMposAgent priv-app/KnoxNeuralNetworkRuntime \
         priv-app/KnoxPushManager priv-app/KnoxSandbox priv-app/KnoxZtFramework \
@@ -10,11 +35,14 @@ done
 # Drop package metadata for the removed apps, including the uploader's power
 # and data usage exemptions. Keep the framework's local Knox Analytics service.
 for PACKAGE in com.samsung.android.coldwalletservice com.samsung.android.hdmapp \
-        com.samsung.android.kgclient com.samsung.android.knox.analytics.uploader \
+        com.samsung.android.kgclient com.samsung.android.knox.analytics.testapp \
+        com.samsung.android.knox.analytics.uploader \
         com.samsung.android.knox.kfbp \
         com.samsung.android.knox.mpos com.samsung.android.knox.knnr \
         com.samsung.android.knox.pushmanager com.samsung.android.knox.sandbox com.samsung.android.knox.zt.framework; do
-    for FILE in "etc/permissions/privapp-permissions-$PACKAGE.xml" "etc/sysconfig/preinstalled-packages-$PACKAGE.xml"; do
+    for FILE in "etc/permissions/privapp-permissions-$PACKAGE.xml" \
+            "etc/permissions/signature-permissions-$PACKAGE.xml" \
+            "etc/sysconfig/preinstalled-packages-$PACKAGE.xml"; do
         if [ -f "$WORK_DIR/system/system/$FILE" ]; then
             DELETE_FROM_WORK_DIR "system" "system/$FILE" || return 1
         fi
@@ -50,15 +78,54 @@ for PACKAGE in com.samsung.android.coldwalletservice com.samsung.android.hdmapp 
     done
 done
 
+# Remove shared permission grants for the disabled KnoxGuard and DualDAR
+# providers. Keep the surrounding XML files for the remaining Knox services.
+for FILE in \
+        "etc/permissions/privapp-permissions-com.android.settings.xml" \
+        "etc/permissions/privapp-permissions-com.samsung.android.sia.xml" \
+        "etc/permissions/signature-permissions-com.samsung.android.sia.xml" \
+        "etc/permissions/signature-permissions-com.sec.enterprise.knox.cloudmdm.smdms.xml" \
+        "etc/permissions/signature-permissions-downloadable.xml"; do
+    if [ -f "$WORK_DIR/system/system/$FILE" ]; then
+        sed -i -E '/<permission name="com[.]samsung[.]android[.]knoxguard[.]STATUS"[[:space:]]*\/?[[:space:]]*>/d; /<permission name="com[.]samsung[.]android[.]knox[.]permission[.]KNOX_DUAL_DAR(_INTERNAL)?"[[:space:]]*\/?[[:space:]]*>/d' \
+            "$WORK_DIR/system/system/$FILE" || return 1
+    fi
+done
+
+# Remove the init-time DualDAR paths from package-manager bookkeeping.
+if [ -f "$WORK_DIR/system/system/etc/irremovable_list.txt" ]; then
+    sed -i -E '\@/system/(bin/dualdard|etc/init/(dualdard|kpp[.]init|kss[.]init|sdp_cryptod)[.]rc)$@d' \
+        "$WORK_DIR/system/system/etc/irremovable_list.txt" || return 1
+fi
+
 # Reject new DualDAR profiles before provisioning can write user state.
+# The legacy UN1CA SDP patch is intentionally not replayed: SDK 37 has no
+# SQLiteSdpHelper/SUPPORT_KNOX_SDP_SQLITE surface, its SdpManagerImpl is
+# already an ABI-only stub, and DarManagerService's SDP queries already
+# return false. Only the remaining SDP-or-DualDAR gate is patched below.
 APPLY_PATCH "system" "system/framework/services.jar" \
     "$MODPATH/ddar/services.jar/0002-Reject-new-DualDAR-provisioning-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/framework/framework.jar" \
+    "$MODPATH/ddar/framework.jar/0003-Disable-DualDAR-feature-flags-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/framework/framework.jar" \
+    "$MODPATH/ddar/framework.jar/0003-Neutralize-MDF-feature-gates-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/framework/services.jar" \
+    "$MODPATH/ddar/services.jar/0003-Disable-DualDAR-service-entrypoints-sdk37.patch" || return 1
+
+# KnoxCore still exposes the DualDAR started-service provider on SDK 37.
+# Reject its prerequisite check before it starts any internal DualDAR service.
+APPLY_PATCH "system" "system/priv-app/KnoxCore/KnoxCore.apk" \
+    "$MODPATH/ddar/KnoxCore.apk/0002-Disable-DualDAR-startup-sdk37.patch" || return 1
 
 # One UI 9.5 starts the Android 17 KnoxGuard30 service from SystemServer.
-# Abort that service's constructor so SystemServer's existing catch block can
-# continue boot, then remove the client and its package-manager metadata above.
+# Remove that startup block so no KnoxGuard service is registered, then remove
+# the client and its package-manager metadata above.
 APPLY_PATCH "system" "system/framework/services.jar" \
     "$MODPATH/knoxguard30/services.jar/0001-Disable-KnoxGuard30-sdk37.patch" || return 1
+
+# Also neutralize the legacy KnoxGuard service class shipped in services.jar.
+APPLY_PATCH "system" "system/framework/services.jar" \
+    "$MODPATH/knoxguard/services.jar/0002-Disable-KnoxGuard-service-entrypoint-sdk37.patch" || return 1
 
 SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_FRAMEWORK_SUPPORT_BLOCKCHAIN_SERVICE" --delete || return 1
 APPLY_PATCH "system" "system/framework/framework.jar" \
@@ -66,4 +133,67 @@ APPLY_PATCH "system" "system/framework/framework.jar" \
 APPLY_PATCH "system" "system/framework/services.jar" \
     "$MODPATH/blockchain/services.jar/0002-Nuke-BlockchainTZService-sdk37.patch" || return 1
 
+# Keep AppOpsService's Matrix AI controller ABI, but make its data path inert.
+APPLY_PATCH "system" "system/framework/framework.jar" \
+    "$MODPATH/kmxai/framework.jar/0002-Nuke-Knox-Matrix-AI-Privacy-sdk37.patch" || return 1
+
 unset APP PACKAGE PACKAGE_PATTERN FILE
+
+# Disable the remaining HDM/MPOS service entry points. Their native blobs stay
+# in place because libandroid_servers and the MPOS client libraries reference
+# them on this 64-bit donor.
+APPLY_PATCH "system" "system/framework/services.jar" \
+    "$MODPATH/hdm/services.jar/0002-Disable-HDM-service-entrypoint-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/framework/services.jar" \
+    "$MODPATH/mpos/services.jar/0002-Disable-MPOS-service-entrypoint-sdk37.patch" || return 1
+
+# Keep the public DualDAR and HDM client APIs ABI-compatible, but make their
+# provider/version entrypoints agree with the disabled platform services.
+APPLY_PATCH "system" "system/app/Traceur/Traceur.apk" \
+    "$MODPATH/ddar/Traceur.apk/0002-Disable-DualDAR-client-entrypoints-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/framework/knoxsdk.jar" \
+    "$MODPATH/ddar/knoxsdk.jar/0002-Disable-DualDAR-client-entrypoints-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/priv-app/DeviceDiagnostics/DeviceDiagnostics.apk" \
+    "$MODPATH/ddar/DeviceDiagnostics.apk/0002-Disable-DualDAR-client-entrypoints-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/priv-app/ManagedProvisioning/ManagedProvisioning.apk" \
+    "$MODPATH/ddar/ManagedProvisioning.apk/0002-Disable-DualDAR-client-entrypoints-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+    "$MODPATH/ddar/SecSettings.apk/0002-Disable-DualDAR-client-entrypoints-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk" \
+    "$MODPATH/ddar/SecSettingsIntelligence.apk/0002-Disable-DualDAR-client-entrypoints-sdk37.patch" || return 1
+APPLY_PATCH "system_ext" "priv-app/StorageManager/StorageManager.apk" \
+    "$MODPATH/ddar/StorageManager.apk/0002-Disable-DualDAR-client-entrypoints-sdk37.patch" || return 1
+
+APPLY_PATCH "system" "system/app/Traceur/Traceur.apk" \
+    "$MODPATH/hdm/Traceur.apk/0002-Disable-HDM-client-version-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/framework/knoxsdk.jar" \
+    "$MODPATH/hdm/knoxsdk.jar/0002-Disable-HDM-client-version-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/priv-app/DeviceDiagnostics/DeviceDiagnostics.apk" \
+    "$MODPATH/hdm/DeviceDiagnostics.apk/0002-Disable-HDM-client-version-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/priv-app/ManagedProvisioning/ManagedProvisioning.apk" \
+    "$MODPATH/hdm/ManagedProvisioning.apk/0002-Disable-HDM-client-version-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+    "$MODPATH/hdm/SecSettings.apk/0002-Disable-HDM-client-version-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk" \
+    "$MODPATH/hdm/SecSettingsIntelligence.apk/0002-Disable-HDM-client-version-sdk37.patch" || return 1
+APPLY_PATCH "system_ext" "priv-app/StorageManager/StorageManager.apk" \
+    "$MODPATH/hdm/StorageManager.apk/0002-Disable-HDM-client-version-sdk37.patch" || return 1
+
+# The attestation clients are still shipped in the donor framework/APKs, but
+# report BLDP/MPOS as unsupported after their services are removed.
+for SPEC in \
+        "system|system/app/Traceur/Traceur.apk|smali/com/samsung/android/knox/integrity/EnhancedAttestationPolicy.smali" \
+        "system|system/framework/knoxsdk.jar|smali/com/samsung/android/knox/integrity/EnhancedAttestationPolicy.smali" \
+        "system|system/priv-app/DeviceDiagnostics/DeviceDiagnostics.apk|smali/com/samsung/android/knox/integrity/EnhancedAttestationPolicy.smali" \
+        "system|system/priv-app/ManagedProvisioning/ManagedProvisioning.apk|smali/com/samsung/android/knox/integrity/EnhancedAttestationPolicy.smali" \
+        "system|system/priv-app/SecSettings/SecSettings.apk|smali_classes3/com/samsung/android/knox/integrity/EnhancedAttestationPolicy.smali" \
+        "system|system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk|smali_classes2/com/samsung/android/knox/integrity/EnhancedAttestationPolicy.smali" \
+        "system_ext|priv-app/StorageManager/StorageManager.apk|smali/com/samsung/android/knox/integrity/EnhancedAttestationPolicy.smali" \
+        "system_ext|priv-app/SystemUI/SystemUI.apk|smali_classes5/com/samsung/android/knox/integrity/EnhancedAttestationPolicy.smali"; do
+    IFS='|' read -r PARTITION FILE SMALI <<< "$SPEC"
+    SMALI_PATCH "$PARTITION" "$FILE" "$SMALI" "return" \
+        'isBldpEventSupported()Z' 'false' || return 1
+    SMALI_PATCH "$PARTITION" "$FILE" "$SMALI" "return" \
+        'isMposSupported()Z' 'false' || return 1
+done
+unset SPEC PARTITION FILE SMALI

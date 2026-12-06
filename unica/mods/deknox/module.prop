@@ -1,4 +1,4 @@
 id=deknox
 name=Nuke Knox
 author=salvogiangri
-description=Debloats Knox, removes KnoxGuard30, and rejects new DualDAR provisioning on t2s SDK 37 builds.
+description=Debloats Knox services, disables KnoxGuard, DualDAR, HDM, MPOS, Matrix AI privacy, and blockchain entry points on t2s SDK 37 builds.

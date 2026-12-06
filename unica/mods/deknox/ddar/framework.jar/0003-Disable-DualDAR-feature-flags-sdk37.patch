@@ -1,0 +1,222 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Date: Sun, 6 Dec 2026 10:30:00 +0000
+Subject: [PATCH] Disable Android 17 DualDAR feature gates
+
+Use the S948B Android 17 dex layout and return unsupported defaults from
+the public DualDAR profile/crypto helpers.
+
+---
+--- a/smali_classes5/com/samsung/android/rune/CoreRune.smali
++++ b/smali_classes5/com/samsung/android/rune/CoreRune.smali
+@@ -1506,9 +1506,9 @@
+ 
+ .field public static final blacklist KNOX_SUPPORT_DAR:Z = true
+ 
+-.field public static final blacklist KNOX_SUPPORT_DAR_DUAL:Z = true
++.field public static final blacklist KNOX_SUPPORT_DAR_DUAL:Z = false
+ 
+-.field public static final blacklist KNOX_SUPPORT_DAR_DUAL_DO:Z = true
++.field public static final blacklist KNOX_SUPPORT_DAR_DUAL_DO:Z = false
+ 
+ .field public static final blacklist KNOX_SUPPORT_DUAL_APP:Z = true
+ 
+--- a/smali_classes7/com/samsung/android/knox/SemPersonaManager.smali
++++ b/smali_classes7/com/samsung/android/knox/SemPersonaManager.smali
+@@ -339,7 +339,7 @@
+ 
+ .field public static final greylist SEC_PRODUCT_FEATURE_KNOX_SUPPORT_CONTAINER:Z = true
+ 
+-.field private static final greylist SEC_PRODUCT_FEATURE_KNOX_SUPPORT_DUAL_DAR:Z = true
++.field private static final greylist SEC_PRODUCT_FEATURE_KNOX_SUPPORT_DUAL_DAR:Z = false
+ 
+ .field public static final greylist SEC_PRODUCT_FEATURE_KNOX_SUPPORT_MDM:Z = true
+ 
+@@ -3260,61 +3260,19 @@
+ .end method
+ 
+ .method public static greylist isDualDARCustomCrypto(I)Z
+-    .locals 2
+-
+-    .line 937
+-    invoke-static {p0}, Lcom/samsung/android/knox/SemPersonaManager;->getUserInfo(I)Landroid/content/pm/UserInfo;
+-
+-    move-result-object p0
+-
+-    const/4 v0, 0x0
+-
+-    if-eqz p0, :cond_0
+-
+-    .line 939
+-    iget p0, p0, Landroid/content/pm/UserInfo;->flags:I
+-
+-    const/high16 v1, 0x4000000
+-
+-    and-int/2addr p0, v1
+-
+-    if-ne p0, v1, :cond_0
++    .locals 0
+ 
+-    const/4 p0, 0x1
++    const/4 p0, 0x0
+ 
+     return p0
+-
+-    :cond_0
+-    return v0
+ .end method
+ 
+ .method public static greylist isDualDARNativeCrypto(I)Z
+-    .locals 2
+-
+-    .line 926
+-    invoke-static {p0}, Lcom/samsung/android/knox/SemPersonaManager;->getUserInfo(I)Landroid/content/pm/UserInfo;
+-
+-    move-result-object p0
+-
+-    const/4 v0, 0x0
+-
+-    if-eqz p0, :cond_0
+-
+-    .line 928
+-    iget p0, p0, Landroid/content/pm/UserInfo;->flags:I
+-
+-    const/high16 v1, 0x2000000
+-
+-    and-int/2addr p0, v1
+-
+-    if-ne p0, v1, :cond_0
++    .locals 0
+ 
+-    const/4 p0, 0x1
++    const/4 p0, 0x0
+ 
+     return p0
+-
+-    :cond_0
+-    return v0
+ .end method
+ 
+ .method public static greylist isExternalStorageEnabled(I)Z
+@@ -5708,41 +5666,8 @@
+ .end method
+ 
+ .method public greylist getDualDARProfile()Landroid/os/Bundle;
+-    .locals 2
+-
+-    .line 963
+-    sget-object v0, Lcom/samsung/android/knox/SemPersonaManager;->TAG:Ljava/lang/String;
+-
+-    const-string/jumbo v1, "getDualDARProfile"
+-
+-    invoke-static {v0, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    .line 964
+-    iget-object p0, p0, Lcom/samsung/android/knox/SemPersonaManager;->mService:Lcom/samsung/android/knox/ISemPersonaManager;
+-
+-    if-eqz p0, :cond_0
+-
+-    .line 966
+-    :try_start_0
+-    invoke-interface {p0}, Lcom/samsung/android/knox/ISemPersonaManager;->getDualDARProfile()Landroid/os/Bundle;
+-
+-    move-result-object p0
+-    :try_end_0
+-    .catch Landroid/os/RemoteException; {:try_start_0 .. :try_end_0} :catch_0
+-
+-    return-object p0
+-
+-    :catch_0
+-    move-exception p0
+-
+-    .line 968
+-    sget-object v0, Lcom/samsung/android/knox/SemPersonaManager;->TAG:Ljava/lang/String;
+-
+-    const-string/jumbo v1, "Failed talking with enterprise policy service"
+-
+-    invoke-static {v0, v1, p0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++    .locals 0
+ 
+-    :cond_0
+     const/4 p0, 0x0
+ 
+     return-object p0
+@@ -7652,52 +7577,9 @@
+ .end method
+ 
+ .method public greylist setDualDARProfile(Landroid/os/Bundle;)I
+-    .locals 3
+-
+-    .line 948
+-    sget-object v0, Lcom/samsung/android/knox/SemPersonaManager;->TAG:Ljava/lang/String;
+-
+-    new-instance v1, Ljava/lang/StringBuilder;
+-
+-    const-string/jumbo v2, "setDualDARProfile() "
+-
+-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-static {v0, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    .line 949
+-    iget-object p0, p0, Lcom/samsung/android/knox/SemPersonaManager;->mService:Lcom/samsung/android/knox/ISemPersonaManager;
+-
+-    if-eqz p0, :cond_0
+-
+-    .line 951
+-    :try_start_0
+-    invoke-interface {p0, p1}, Lcom/samsung/android/knox/ISemPersonaManager;->setDualDARProfile(Landroid/os/Bundle;)I
+-
+-    move-result p0
+-    :try_end_0
+-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+-
+-    return p0
+-
+-    :catch_0
+-    move-exception p0
+-
+-    .line 953
+-    sget-object p1, Lcom/samsung/android/knox/SemPersonaManager;->TAG:Ljava/lang/String;
+-
+-    const-string/jumbo v0, "setDualDARProfile Remote exception"
+-
+-    invoke-static {p1, v0, p0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++    .locals 0
+ 
+-    :cond_0
+-    const/4 p0, -0x1
++    const/4 p0, -0x1
+ 
+     return p0
+ .end method
+--- a/smali_classes7/com/samsung/android/knox/dar/DarRune.smali
++++ b/smali_classes7/com/samsung/android/knox/dar/DarRune.smali
+@@ -6,17 +6,17 @@
+ # static fields
+ .field public static final blacklist KNOX_SUPPORT_DAR:Z = true
+ 
+-.field public static final blacklist KNOX_SUPPORT_DAR_DUAL:Z = true
++.field public static final blacklist KNOX_SUPPORT_DAR_DUAL:Z = false
+ 
+-.field public static final blacklist KNOX_SUPPORT_DAR_DUAL_DO:Z = true
++.field public static final blacklist KNOX_SUPPORT_DAR_DUAL_DO:Z = false
+ 
+ .field public static final blacklist KNOX_SUPPORT_DAR_SDP_LOG:Z = true
+ 
+-.field public static final blacklist KNOX_SUPPORT_DAR_SDP_OR_DUAL:Z = true
++.field public static final blacklist KNOX_SUPPORT_DAR_SDP_OR_DUAL:Z = false
+ 
+ .field public static final blacklist KNOX_SUPPORT_DAR_SECURE_FOLDER:Z = true
+ 
+-.field public static final blacklist KNOX_SUPPORT_DAR_VIRTUAL_USER:Z = true
++.field public static final blacklist KNOX_SUPPORT_DAR_VIRTUAL_USER:Z = false
+ 
+ .field public static final blacklist KNOX_SUPPORT_DAR_WEAVER:Z = true
+ 

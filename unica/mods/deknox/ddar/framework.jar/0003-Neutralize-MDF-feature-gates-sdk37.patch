@@ -1,0 +1,151 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Subject: [PATCH] Neutralize MDF feature gates on SDK 37
+
+The SDK 37 donor keeps libmdf linked by the storage stack. Replace only the
+Java feature/status entrypoints with ABI-compatible neutral methods; leave the
+hostname and certificate utility methods intact.
+
+---
+ smali_classes6/com/samsung/android/security/mdf/MdfUtils.smali | 100 +++++++++++++++++++++++++++++++-------------------------
+ 1 file changed, 59 insertions(+), 41 deletions(-)
+
+diff --git a/smali_classes6/com/samsung/android/security/mdf/MdfUtils.smali b/smali_classes6/com/samsung/android/security/mdf/MdfUtils.smali
+--- a/smali_classes6/com/samsung/android/security/mdf/MdfUtils.smali
++++ b/smali_classes6/com/samsung/android/security/mdf/MdfUtils.smali
+@@ -1406,21 +1406,45 @@
+ .end method
+ 
+-.method public static native blacklist isMdfApplied()Z
+-.end method
++.method public static blacklist isMdfApplied()Z
++    .locals 1
++
++    const/4 v0, 0x0
++    return v0
++.end method
+ 
+-.method public static native blacklist isMdfDisabled()Z
+-.end method
++.method public static blacklist isMdfDisabled()Z
++    .locals 1
++
++    const/4 v0, 0x0
++    return v0
++.end method
+ 
+-.method public static native blacklist isMdfEnabled()Z
+-.end method
++.method public static blacklist isMdfEnabled()Z
++    .locals 1
++
++    const/4 v0, 0x0
++    return v0
++.end method
+ 
+-.method public static native blacklist isMdfEnforced()Z
+-.end method
++.method public static blacklist isMdfEnforced()Z
++    .locals 1
++
++    const/4 v0, 0x0
++    return v0
++.end method
+ 
+-.method public static native blacklist isMdfReady()Z
+-.end method
++.method public static blacklist isMdfReady()Z
++    .locals 1
++
++    const/4 v0, 0x0
++    return v0
++.end method
+ 
+-.method public static native blacklist isMdfSupported()Z
+-.end method
++.method public static blacklist isMdfSupported()Z
++    .locals 1
++
++    const/4 v0, 0x0
++    return v0
++.end method
+ 
+ .method public static blacklist logMdf(Ljava/lang/String;Ljava/lang/String;ZILjava/lang/String;)V
+@@ -1620,27 +1620,59 @@
+ .end method
+ 
+-.method public static native blacklist updateMdfStatus()I
+-.end method
++.method public static blacklist updateMdfStatus()I
++    .locals 1
++
++    const/4 v0, -0x1
++    return v0
++.end method
+ 
+-.method public static native blacklist updateMdfVersion()Ljava/lang/String;
+-.end method
++.method public static blacklist updateMdfVersion()Ljava/lang/String;
++    .locals 1
++
++    const/4 v0, 0x0
++    return-object v0
++.end method
+ 
+ 
+ # virtual methods
+-.method public native blacklist FIPS_Openssl_SelfTest()I
+-.end method
++.method public blacklist FIPS_Openssl_SelfTest()I
++    .locals 1
++
++    const/4 v0, -0x1
++    return v0
++.end method
+ 
+-.method public native blacklist getCCModeFlag()I
+-.end method
++.method public blacklist getCCModeFlag()I
++    .locals 1
++
++    const/4 v0, -0x1
++    return v0
++.end method
+ 
+-.method public native blacklist getSBFlag()I
+-.end method
++.method public blacklist getSBFlag()I
++    .locals 1
++
++    const/4 v0, -0x1
++    return v0
++.end method
+ 
+-.method public native blacklist setCCModeFlag(I)I
+-.end method
++.method public blacklist setCCModeFlag(I)I
++    .locals 1
++
++    const/4 v0, -0x1
++    return v0
++.end method
+ 
+-.method public native blacklist setSBFlagOff()I
+-.end method
++.method public blacklist setSBFlagOff()I
++    .locals 1
++
++    const/4 v0, -0x1
++    return v0
++.end method
+ 
+-.method public native blacklist setSBFlagOn()I
+-.end method
++.method public blacklist setSBFlagOn()I
++    .locals 1
++
++    const/4 v0, -0x1
++    return v0
++.end method
+-- 
+2.51.1

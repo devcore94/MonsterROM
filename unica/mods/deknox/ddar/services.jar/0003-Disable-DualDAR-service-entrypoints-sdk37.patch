@@ -1,0 +1,70 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Date: Sun, 6 Dec 2026 10:30:00 +0000
+Subject: [PATCH] Disable Android 17 DualDAR service entry points
+
+Do not publish the enterprise DualDAR services and report the device-owner
+DualDAR capability as unsupported.
+
+---
+--- a/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl.smali
++++ b/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl.smali
+@@ -6663,32 +6663,6 @@
+ 
+     if-nez v1, :cond_2
+ 
+-    iget-object v1, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mInjector:Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$Injector;
+-
+-    new-instance v2, Lcom/android/server/knox/dar/ddar/proxy/DualDARComnService;
+-
+-    iget-object v7, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mContext:Landroid/content/Context;
+-
+-    invoke-direct {v2, v7}, Lcom/android/server/knox/dar/ddar/proxy/DualDARComnService;-><init>(Landroid/content/Context;)V
+-
+-    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    invoke-static {v2, v0}, Lcom/android/server/enterprise/EnterpriseService;->addSystemService(Lcom/android/server/enterprise/EnterpriseServiceCallback;Ljava/lang/String;)V
+-
+-    iget-object v0, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mInjector:Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$Injector;
+-
+-    const-string v1, "DualDARPolicy"
+-
+-    new-instance v2, Lcom/android/server/enterprise/dualdar/DualDARPolicy;
+-
+-    iget-object v7, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mContext:Landroid/content/Context;
+-
+-    invoke-direct {v2, v7}, Lcom/android/server/enterprise/dualdar/DualDARPolicy;-><init>(Landroid/content/Context;)V
+-
+-    invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    invoke-static {v2, v1}, Lcom/android/server/enterprise/EnterpriseService;->addSystemService(Lcom/android/server/enterprise/EnterpriseServiceCallback;Ljava/lang/String;)V
+-
+     goto :goto_1
+ 
+     :catchall_0
+--- a/smali_classes2/com/android/server/knox/dar/DarManagerService.smali
++++ b/smali_classes2/com/android/server/knox/dar/DarManagerService.smali
+@@ -2008,20 +2008,11 @@
+ .end method
+ 
+ .method public final isDualDarDoSupported()Z
+-    .locals 0
++    .locals 1
+ 
+-    iget-object p0, p0, Lcom/android/server/knox/dar/DarManagerService;->mDualDarDoManagerImpl:Lcom/android/server/knox/dar/ddar/core/DualDarDoManagerImpl;
++    const/4 v0, 0x0
+ 
+-    if-eqz p0, :cond_0
+-
+-    const/4 p0, 0x1
+-
+-    return p0
+-
+-    :cond_0
+-    const/4 p0, 0x0
+-
+-    return p0
++    return v0
+ .end method
+ 
+ .method public final isEmTokenAllowed()Z

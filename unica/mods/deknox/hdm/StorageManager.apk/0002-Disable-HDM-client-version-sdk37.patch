@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Subject: [PATCH] Disable HDM client version entrypoint on SDK 37
+
+The service is removed from the donor system server. Return a neutral version
+while retaining the public wrapper and its existing ABI.
+
+---
+ smali/com/samsung/android/knox/hdm/HdmManager.smali | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/smali/com/samsung/android/knox/hdm/HdmManager.smali b/smali/com/samsung/android/knox/hdm/HdmManager.smali
+--- a/smali/com/samsung/android/knox/hdm/HdmManager.smali
++++ b/smali/com/samsung/android/knox/hdm/HdmManager.smali
+@@ -62,7 +62,8 @@
+ .method public static getHdmVersion()Ljava/lang/String;
+     .locals 4
+ 
+     .line 205
+-    sget-object v0, Lcom/samsung/android/knox/hdm/HdmManager;->TAG:Ljava/lang/String;
++    const/4 v0, 0x0
++    goto :cond_1
+ 
+     const-string v1, "getHdmVersion() on HdmManager.java"
+-- 
+2.51.1
