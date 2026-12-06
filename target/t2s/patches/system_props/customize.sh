@@ -44,6 +44,13 @@ fi
 SET_PROP "system" "ro.product.device" "$TARGET_DEVICE" || return 1
 SET_PROP "system" "ro.build.product" "$TARGET_BUILD_PRODUCT" || return 1
 
+# Galaxy Store filters these One UI packages by the framework-visible model.
+# Present the S948B donor model to framework apps while keeping the t2s vendor,
+# ODM, board, and product-device identities intact for native compatibility.
+if [[ "$SOURCE_FIRMWARE" == SM-S948B/* ]]; then
+    SET_PROP "system" "ro.product.model" "SM-S948B" || return 1
+fi
+
 unset TARGET_FIRMWARE_PATH TARGET_SYSTEM_BUILD_PROP TARGET_SYSTEM_EXT_BUILD_PROP TARGET_PRODUCT_BUILD_PROP TARGET_VENDOR_BUILD_PROP
 unset TARGET_BUILD_PROP PARTITION PROP PROP_NAME PROP_VALUE TARGET_DEVICE TARGET_BUILD_PRODUCT
 
