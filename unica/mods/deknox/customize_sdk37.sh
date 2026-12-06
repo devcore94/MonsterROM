@@ -78,6 +78,14 @@ for PACKAGE in com.samsung.android.coldwalletservice com.samsung.android.hdmapp 
     done
 done
 
+# These inventories list the removed analytics uploader by APK and dex paths.
+for FILE in "etc/apks_count_list.txt" "etc/irremovable_list.txt"; do
+    if [ -f "$WORK_DIR/system/system/$FILE" ]; then
+        sed -i '\@^[[:space:]]*/system/priv-app/knoxanalyticsagent/@d' \
+            "$WORK_DIR/system/system/$FILE" || return 1
+    fi
+done
+
 # Remove shared permission grants for the disabled KnoxGuard and DualDAR
 # providers. Keep the surrounding XML files for the remaining Knox services.
 for FILE in \
