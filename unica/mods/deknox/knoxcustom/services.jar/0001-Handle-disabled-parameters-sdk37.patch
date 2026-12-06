@@ -1,0 +1,125 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Subject: [PATCH] Handle disabled Knox parameter writes on SDK 37
+
+Return the existing failure result before reading disabled Knox
+parameter data, avoiding a null dereference in the original write method.
+
+---
+diff --git a/smali/com/samsung/android/knox/custom/PrivateKnoxCustom.smali b/smali/com/samsung/android/knox/custom/PrivateKnoxCustom.smali
+index 0a8864b6998e4820ab4b3f786f5ecc8ab457c99b..b051c72138d5b1251dc90d5836062e25432cd3ee 100644
+--- a/smali/com/samsung/android/knox/custom/PrivateKnoxCustom.smali
++++ b/smali/com/samsung/android/knox/custom/PrivateKnoxCustom.smali
+@@ -279,107 +279,9 @@
+ .end method
+
+ .method public final writeBooleanDataValue(IZ)Z
+-    .locals 10
+-
+-    const/16 v0, 0x20
+-
+-    new-array v0, v0, [B
+-
+-    new-instance v1, Ljava/security/SecureRandom;
+-
+-    invoke-direct {v1}, Ljava/security/SecureRandom;-><init>()V
+-
+-    invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
+-
+-    move-result-wide v2
+-
+-    invoke-virtual {v1, v0}, Ljava/security/SecureRandom;->nextBytes([B)V
+-
+-    invoke-direct {p0}, Lcom/samsung/android/knox/custom/PrivateKnoxCustom;->readParamData()[B
+-
+-    move-result-object v1
+-
+-    const/16 v4, 0x1f
+-
+-    aget-byte v5, v1, v4
+-
+-    const/16 v6, 0x9
+-
+-    const/16 v7, 0x1e
+-
+-    const/16 v8, 0x8
+-
+-    const/4 v9, 0x6
+-
+-    if-ne v5, v9, :cond_0
+-
+-    aget-byte v5, v1, v8
+-
+-    aput-byte v5, v0, v8
+-
+-    aget-byte v5, v1, v6
+-
+-    aput-byte v5, v0, v6
+-
+-    aget-byte v1, v1, v7
+-
+-    aput-byte v1, v0, v7
+-
+-    goto :goto_0
+-
+-    :cond_0
+-    const/16 v1, 0x17
+-
+-    aput-byte v1, v0, v8
+-
+-    const/4 v1, 0x0
+-
+-    aput-byte v1, v0, v6
+-
+-    aput-byte v1, v0, v7
+-
+-    :goto_0
+-    if-eqz p2, :cond_1
+-
+-    aput-byte v8, v0, p1
+-
+-    goto :goto_1
+-
+-    :cond_1
+-    const/4 p2, 0x7
+-
+-    aput-byte p2, v0, p1
+-
+-    :goto_1
+-    aput-byte v9, v0, v4
+-
+-    if-ne p1, v8, :cond_2
+-
+-    aget-byte p2, v0, v7
+-
+-    or-int/lit8 p2, p2, 0x1
+-
+-    int-to-byte p2, p2
+-
+-    aput-byte p2, v0, v7
+-
+-    :cond_2
+-    if-ne p1, v6, :cond_3
+-
+-    aget-byte p1, v0, v7
+-
+-    or-int/lit8 p1, p1, 0x2
+-
+-    int-to-byte p1, p1
+-
+-    aput-byte p1, v0, v7
+-
+-    :cond_3
+-    invoke-direct {p0, v0}, Lcom/samsung/android/knox/custom/PrivateKnoxCustom;->writeParamData([B)Z
+-
+-    move-result p0
++    .locals 1
+
+-    invoke-static {v2, v3}, Landroid/os/Binder;->restoreCallingIdentity(J)V
++    const/4 v0, 0x0
+
+-    return p0
++    return v0
+ .end method
+--
+2.53.0

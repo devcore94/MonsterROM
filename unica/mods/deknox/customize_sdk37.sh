@@ -37,6 +37,11 @@ LOG "- Disabling legacy HDM JNI in /system/system/lib64/libandroid_servers.so"
 git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
     "$MODPATH/blobs/libandroid_servers.so/0002-Disable-HDM-native-sdk37.patch" || return 1
 
+# Reject Knox policy parameter access without changing the shared secBlock ABI.
+LOG "- Disabling Knox policy parameter JNI in /system/system/lib64/libandroid_servers.so"
+git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
+    "$MODPATH/blobs/libandroid_servers.so/0003-Disable-Knox-parameter-native-sdk37.patch" || return 1
+
 # Disable the DualDAR/SDP and Knox Zero Trust daemons. Keep the native
 # libraries: installd, vold and system server link them at load time.
 for FILE in system/bin/dualdard system/bin/sdp_cryptod system/bin/ztd \
@@ -161,6 +166,10 @@ APPLY_PATCH "system" "system/framework/services.jar" \
 # Deny new Zero Trust monitoring sessions without changing the Binder ABI.
 APPLY_PATCH "system" "system/framework/services.jar" \
     "$MODPATH/knoxzt/services.jar/0001-Disable-ZT-monitoring-sdk37.patch" || return 1
+
+# Return failure from Knox Custom writes before accessing disabled parameters.
+APPLY_PATCH "system" "system/framework/services.jar" \
+    "$MODPATH/knoxcustom/services.jar/0001-Handle-disabled-parameters-sdk37.patch" || return 1
 
 # KnoxCore still exposes the DualDAR started-service provider on SDK 37.
 # Reject its prerequisite check before it starts any internal DualDAR service.
