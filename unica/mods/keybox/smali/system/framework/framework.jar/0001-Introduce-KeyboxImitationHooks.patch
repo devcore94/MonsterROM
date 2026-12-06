@@ -4,45 +4,6 @@ Date: Mon, 6 Oct 2025 15:12:32 +0200
 Subject: [PATCH] Introduce KeyboxImitationHooks
 
 ---
- .../android/security/KeyStore2.smali          |    8 +-
- .../IKeystoreSecurityLevel$Stub$Proxy.smali   |   52 +-
- .../IKeystoreService$Stub$Proxy.smali         |  108 +-
- .../provider/asymmetric/EC$Mappings.smali     |   14 +-
- .../io/mesalabs/unica/IKeyboxProvider.smali   |   20 +
- ...roviderManager$DefaultKeyboxProvider.smali |  709 ++++
- .../unica/KeyProviderManager-IA.smali         |    3 +
- .../mesalabs/unica/KeyProviderManager.smali   |  112 +
- .../unica/KeyboxChainGenerator$Digest.smali   |  141 +
- ...eyboxChainGenerator$KeyGenParameters.smali |  642 +++
- .../mesalabs/unica/KeyboxChainGenerator.smali | 1594 ++++++++
- .../io/mesalabs/unica/KeyboxDbHelper.smali    | 1119 ++++++
- .../unica/KeyboxImitationHooks$1.smali        |   80 +
- .../mesalabs/unica/KeyboxImitationHooks.smali | 3506 +++++++++++++++++
- .../KeyboxOperationUtils$BaseOperation.smali  |  185 +
- ...eyboxOperationUtils$DecryptOperation.smali |  352 ++
- ...OperationUtils$KeyAgreementOperation.smali |  189 +
- .../KeyboxOperationUtils$SignOperation.smali  |  271 ++
- .../mesalabs/unica/KeyboxOperationUtils.smali |  158 +
- ...eyboxUtils$$ExternalSyntheticLambda0.smali |   30 +
- .../io/mesalabs/unica/KeyboxUtils.smali       | 2372 +++++++++++
- 21 files changed, 11637 insertions(+), 28 deletions(-)
- create mode 100644 smali_classes6/io/mesalabs/unica/IKeyboxProvider.smali
- create mode 100644 smali_classes6/io/mesalabs/unica/KeyProviderManager$DefaultKeyboxProvider.smali
- create mode 100644 smali_classes6/io/mesalabs/unica/KeyProviderManager-IA.smali
- create mode 100644 smali_classes6/io/mesalabs/unica/KeyProviderManager.smali
- create mode 100644 smali_classes6/io/mesalabs/unica/KeyboxChainGenerator$Digest.smali
- create mode 100644 smali_classes6/io/mesalabs/unica/KeyboxChainGenerator$KeyGenParameters.smali
- create mode 100644 smali_classes6/io/mesalabs/unica/KeyboxChainGenerator.smali
- create mode 100644 smali_classes6/io/mesalabs/unica/KeyboxDbHelper.smali
- create mode 100644 smali_classes6/io/mesalabs/unica/KeyboxImitationHooks$1.smali
- create mode 100644 smali_classes6/io/mesalabs/unica/KeyboxImitationHooks.smali
- create mode 100644 smali_classes6/io/mesalabs/unica/KeyboxOperationUtils$BaseOperation.smali
- create mode 100644 smali_classes6/io/mesalabs/unica/KeyboxOperationUtils$DecryptOperation.smali
- create mode 100644 smali_classes6/io/mesalabs/unica/KeyboxOperationUtils$KeyAgreementOperation.smali
- create mode 100644 smali_classes6/io/mesalabs/unica/KeyboxOperationUtils$SignOperation.smali
- create mode 100644 smali_classes6/io/mesalabs/unica/KeyboxOperationUtils.smali
- create mode 100644 smali_classes6/io/mesalabs/unica/KeyboxUtils$$ExternalSyntheticLambda0.smali
- create mode 100644 smali_classes6/io/mesalabs/unica/KeyboxUtils.smali
 
 diff --git a/smali_classes9/android/security/KeyStore2.smali b/smali_classes9/android/security/KeyStore2.smali
 index 80753521..217b4e3c 100644
@@ -212,10 +173,26 @@ index 3f9a0c3e..09d89d0b 100644
      new-instance p0, Landroid/os/RemoteException;
  
 diff --git a/smali_classes9/android/system/keystore2/IKeystoreService$Stub$Proxy.smali b/smali_classes9/android/system/keystore2/IKeystoreService$Stub$Proxy.smali
-index 2bf02c02..0526df77 100644
 --- a/smali_classes9/android/system/keystore2/IKeystoreService$Stub$Proxy.smali
 +++ b/smali_classes9/android/system/keystore2/IKeystoreService$Stub$Proxy.smali
-@@ -62,6 +62,15 @@
+@@ -46,40 +46,49 @@
+ .end method
+ 
+ 
+ # virtual methods
+ .method public whitelist asBinder()Landroid/os/IBinder;
+     .locals 0
+ 
+     iget-object p0, p0, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->mRemote:Landroid/os/IBinder;
+ 
+     return-object p0
+ .end method
+ 
+ .method public blacklist deleteKey(Landroid/system/keystore2/KeyDescriptor;)V
+     .locals 3
+     .annotation system Ldalvik/annotation/Throws;
+         value = {
+             Landroid/os/RemoteException;
          }
      .end annotation
  
@@ -223,33 +200,49 @@ index 2bf02c02..0526df77 100644
 +
 +    move-result v0
 +
-+    if-eqz v0, :cond_0
++    if-eqz v0, :cond_keybox_continue
 +
 +    return-void
 +
-+    :cond_0
++    :cond_keybox_continue
      invoke-virtual {p0}, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->asBinder()Landroid/os/IBinder;
  
      move-result-object v0
-@@ -91,7 +100,7 @@
  
-     move-result p0
+     invoke-static {v0}, Landroid/os/Parcel;->obtain(Landroid/os/IBinder;)Landroid/os/Parcel;
  
--    if-eqz p0, :cond_0
-+    if-eqz p0, :cond_1
+     move-result-object v0
  
-     invoke-virtual {v1}, Landroid/os/Parcel;->readException()V
-     :try_end_0
-@@ -103,7 +112,7 @@
+     invoke-static {}, Landroid/os/Parcel;->obtain()Landroid/os/Parcel;
  
-     return-void
+     move-result-object v1
  
--    :cond_0
-+    :cond_1
-     :try_start_1
-     new-instance p0, Landroid/os/RemoteException;
+     :try_start_0
+     sget-object v2, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->DESCRIPTOR:Ljava/lang/String;
  
-@@ -307,6 +316,15 @@
+     invoke-virtual {v0, v2}, Landroid/os/Parcel;->writeInterfaceToken(Ljava/lang/String;)V
+ 
+     const/4 v2, 0x0
+ 
+     invoke-virtual {v0, p1, v2}, Landroid/os/Parcel;->writeTypedObject(Landroid/os/Parcelable;I)V
+@@ -291,40 +300,49 @@
+ 
+     invoke-virtual {v0}, Landroid/os/Parcel;->recycle()V
+ 
+     throw p0
+ 
+     :cond_0
+     :goto_0
+     iget p0, p0, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->mCachedVersion:I
+ 
+     return p0
+ .end method
+ 
+ .method public blacklist getKeyEntry(Landroid/system/keystore2/KeyDescriptor;)Landroid/system/keystore2/KeyEntryResponse;
+     .locals 3
+     .annotation system Ldalvik/annotation/Throws;
+         value = {
+             Landroid/os/RemoteException;
          }
      .end annotation
  
@@ -257,33 +250,49 @@ index 2bf02c02..0526df77 100644
 +
 +    move-result-object v0
 +
-+    if-eqz v0, :cond_0
++    if-eqz v0, :cond_keybox_continue
 +
 +    return-object v0
 +
-+    :cond_0
++    :cond_keybox_continue
      invoke-virtual {p0}, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->asBinder()Landroid/os/IBinder;
  
      move-result-object v0
-@@ -336,7 +354,7 @@
  
-     move-result p0
+     invoke-static {v0}, Landroid/os/Parcel;->obtain(Landroid/os/IBinder;)Landroid/os/Parcel;
  
--    if-eqz p0, :cond_0
-+    if-eqz p0, :cond_1
+     move-result-object v0
  
-     invoke-virtual {v1}, Landroid/os/Parcel;->readException()V
+     invoke-static {}, Landroid/os/Parcel;->obtain()Landroid/os/Parcel;
  
-@@ -356,7 +374,7 @@
+     move-result-object v1
  
-     return-object p0
+     :try_start_0
+     sget-object v2, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->DESCRIPTOR:Ljava/lang/String;
  
--    :cond_0
-+    :cond_1
-     :try_start_1
-     new-instance p0, Landroid/os/RemoteException;
+     invoke-virtual {v0, v2}, Landroid/os/Parcel;->writeInterfaceToken(Ljava/lang/String;)V
  
-@@ -386,6 +404,19 @@
+     const/4 v2, 0x0
+ 
+     invoke-virtual {v0, p1, v2}, Landroid/os/Parcel;->writeTypedObject(Landroid/os/Parcelable;I)V
+@@ -370,40 +388,53 @@
+     .catchall {:try_start_1 .. :try_end_1} :catchall_0
+ 
+     :catchall_0
+     move-exception p0
+ 
+     invoke-virtual {v1}, Landroid/os/Parcel;->recycle()V
+ 
+     invoke-virtual {v0}, Landroid/os/Parcel;->recycle()V
+ 
+     throw p0
+ .end method
+ 
+ .method public blacklist getNumberOfEntries(IJ)I
+     .locals 3
+     .annotation system Ldalvik/annotation/Throws;
+         value = {
+             Landroid/os/RemoteException;
          }
      .end annotation
  
@@ -291,7 +300,7 @@ index 2bf02c02..0526df77 100644
 +
 +    move-result-object v0
 +
-+    if-eqz v0, :cond_0
++    if-eqz v0, :cond_keybox_continue
 +
 +    invoke-virtual {v0}, Ljava/lang/Integer;->intValue()I
 +
@@ -299,29 +308,45 @@ index 2bf02c02..0526df77 100644
 +
 +    return p0
 +
-+    :cond_0
++    :cond_keybox_continue
      invoke-virtual {p0}, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->asBinder()Landroid/os/IBinder;
  
      move-result-object v0
-@@ -417,7 +448,7 @@
  
-     move-result p0
+     invoke-static {v0}, Landroid/os/Parcel;->obtain(Landroid/os/IBinder;)Landroid/os/Parcel;
  
--    if-eqz p0, :cond_0
-+    if-eqz p0, :cond_1
+     move-result-object v0
  
-     invoke-virtual {v1}, Landroid/os/Parcel;->readException()V
+     invoke-static {}, Landroid/os/Parcel;->obtain()Landroid/os/Parcel;
  
-@@ -433,7 +464,7 @@
+     move-result-object v1
  
-     return p0
+     :try_start_0
+     sget-object v2, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->DESCRIPTOR:Ljava/lang/String;
  
--    :cond_0
-+    :cond_1
-     :try_start_1
-     new-instance p0, Landroid/os/RemoteException;
+     invoke-virtual {v0, v2}, Landroid/os/Parcel;->writeInterfaceToken(Ljava/lang/String;)V
  
-@@ -617,6 +648,15 @@
+     invoke-virtual {v0, p1}, Landroid/os/Parcel;->writeInt(I)V
+ 
+     invoke-virtual {v0, p2, p3}, Landroid/os/Parcel;->writeLong(J)V
+@@ -601,40 +632,49 @@
+     .catchall {:try_start_1 .. :try_end_1} :catchall_0
+ 
+     :catchall_0
+     move-exception p0
+ 
+     invoke-virtual {v1}, Landroid/os/Parcel;->recycle()V
+ 
+     invoke-virtual {v0}, Landroid/os/Parcel;->recycle()V
+ 
+     throw p0
+ .end method
+ 
+ .method public blacklist grant(Landroid/system/keystore2/KeyDescriptor;II)Landroid/system/keystore2/KeyDescriptor;
+     .locals 3
+     .annotation system Ldalvik/annotation/Throws;
+         value = {
+             Landroid/os/RemoteException;
          }
      .end annotation
  
@@ -329,67 +354,99 @@ index 2bf02c02..0526df77 100644
 +
 +    move-result-object v0
 +
-+    if-eqz v0, :cond_0
++    if-eqz v0, :cond_keybox_continue
 +
 +    return-object v0
 +
-+    :cond_0
++    :cond_keybox_continue
      invoke-virtual {p0}, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->asBinder()Landroid/os/IBinder;
  
      move-result-object v0
-@@ -650,7 +690,7 @@
  
-     move-result p0
+     invoke-static {v0}, Landroid/os/Parcel;->obtain(Landroid/os/IBinder;)Landroid/os/Parcel;
  
--    if-eqz p0, :cond_0
-+    if-eqz p0, :cond_1
+     move-result-object v0
  
-     invoke-virtual {v1}, Landroid/os/Parcel;->readException()V
+     invoke-static {}, Landroid/os/Parcel;->obtain()Landroid/os/Parcel;
  
-@@ -670,7 +710,7 @@
+     move-result-object v1
  
-     return-object p0
+     :try_start_0
+     sget-object v2, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->DESCRIPTOR:Ljava/lang/String;
  
--    :cond_0
-+    :cond_1
-     :try_start_1
-     new-instance p0, Landroid/os/RemoteException;
+     invoke-virtual {v0, v2}, Landroid/os/Parcel;->writeInterfaceToken(Ljava/lang/String;)V
  
-@@ -700,6 +740,15 @@
+     const/4 v2, 0x0
+ 
+     invoke-virtual {v0, p1, v2}, Landroid/os/Parcel;->writeTypedObject(Landroid/os/Parcelable;I)V
+@@ -687,40 +727,49 @@
+     move-exception p0
+ 
+     invoke-virtual {v1}, Landroid/os/Parcel;->recycle()V
+ 
+     invoke-virtual {v0}, Landroid/os/Parcel;->recycle()V
+ 
+     throw p0
+ .end method
+ 
+ .method public blacklist listEntries(IJ)[Landroid/system/keystore2/KeyDescriptor;
+     .locals 3
+     .annotation system Ldalvik/annotation/Throws;
+         value = {
+             Landroid/os/RemoteException;
          }
+     .end annotation
+ 
+     .annotation runtime Ljava/lang/Deprecated;
      .end annotation
  
 +    invoke-static {p1}, Lio/mesalabs/unica/KeyboxImitationHooks;->onListEntries(I)[Landroid/system/keystore2/KeyDescriptor;
 +
 +    move-result-object v0
 +
-+    if-eqz v0, :cond_0
++    if-eqz v0, :cond_keybox_continue
 +
 +    return-object v0
 +
-+    :cond_0
++    :cond_keybox_continue
      invoke-virtual {p0}, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->asBinder()Landroid/os/IBinder;
  
      move-result-object v0
-@@ -731,7 +780,7 @@
  
-     move-result p0
+     invoke-static {v0}, Landroid/os/Parcel;->obtain(Landroid/os/IBinder;)Landroid/os/Parcel;
  
--    if-eqz p0, :cond_0
-+    if-eqz p0, :cond_1
+     move-result-object v0
  
-     invoke-virtual {v1}, Landroid/os/Parcel;->readException()V
+     invoke-static {}, Landroid/os/Parcel;->obtain()Landroid/os/Parcel;
  
-@@ -751,7 +800,7 @@
+     move-result-object v1
  
-     return-object p0
+     :try_start_0
+     sget-object v2, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->DESCRIPTOR:Ljava/lang/String;
  
--    :cond_0
-+    :cond_1
-     :try_start_1
-     new-instance p0, Landroid/os/RemoteException;
+     invoke-virtual {v0, v2}, Landroid/os/Parcel;->writeInterfaceToken(Ljava/lang/String;)V
  
-@@ -781,6 +830,15 @@
+     invoke-virtual {v0, p1}, Landroid/os/Parcel;->writeInt(I)V
+ 
+     invoke-virtual {v0, p2, p3}, Landroid/os/Parcel;->writeLong(J)V
+@@ -768,40 +817,49 @@
+     .catchall {:try_start_1 .. :try_end_1} :catchall_0
+ 
+     :catchall_0
+     move-exception p0
+ 
+     invoke-virtual {v1}, Landroid/os/Parcel;->recycle()V
+ 
+     invoke-virtual {v0}, Landroid/os/Parcel;->recycle()V
+ 
+     throw p0
+ .end method
+ 
+ .method public blacklist listEntriesBatched(IJLjava/lang/String;)[Landroid/system/keystore2/KeyDescriptor;
+     .locals 3
+     .annotation system Ldalvik/annotation/Throws;
+         value = {
+             Landroid/os/RemoteException;
          }
      .end annotation
  
@@ -397,33 +454,49 @@ index 2bf02c02..0526df77 100644
 +
 +    move-result-object v0
 +
-+    if-eqz v0, :cond_0
++    if-eqz v0, :cond_keybox_continue
 +
 +    return-object v0
 +
-+    :cond_0
++    :cond_keybox_continue
      invoke-virtual {p0}, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->asBinder()Landroid/os/IBinder;
  
      move-result-object v0
-@@ -814,7 +872,7 @@
  
-     move-result p0
+     invoke-static {v0}, Landroid/os/Parcel;->obtain(Landroid/os/IBinder;)Landroid/os/Parcel;
  
--    if-eqz p0, :cond_0
-+    if-eqz p0, :cond_1
+     move-result-object v0
  
-     invoke-virtual {v1}, Landroid/os/Parcel;->readException()V
+     invoke-static {}, Landroid/os/Parcel;->obtain()Landroid/os/Parcel;
  
-@@ -834,7 +892,7 @@
+     move-result-object v1
  
-     return-object p0
+     :try_start_0
+     sget-object v2, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->DESCRIPTOR:Ljava/lang/String;
  
--    :cond_0
-+    :cond_1
-     :try_start_1
-     new-instance p0, Landroid/os/RemoteException;
+     invoke-virtual {v0, v2}, Landroid/os/Parcel;->writeInterfaceToken(Ljava/lang/String;)V
  
-@@ -864,6 +922,15 @@
+     invoke-virtual {v0, p1}, Landroid/os/Parcel;->writeInt(I)V
+ 
+     invoke-virtual {v0, p2, p3}, Landroid/os/Parcel;->writeLong(J)V
+@@ -851,40 +909,49 @@
+     .catchall {:try_start_1 .. :try_end_1} :catchall_0
+ 
+     :catchall_0
+     move-exception p0
+ 
+     invoke-virtual {v1}, Landroid/os/Parcel;->recycle()V
+ 
+     invoke-virtual {v0}, Landroid/os/Parcel;->recycle()V
+ 
+     throw p0
+ .end method
+ 
+ .method public blacklist ungrant(Landroid/system/keystore2/KeyDescriptor;I)V
+     .locals 3
+     .annotation system Ldalvik/annotation/Throws;
+         value = {
+             Landroid/os/RemoteException;
          }
      .end annotation
  
@@ -431,33 +504,49 @@ index 2bf02c02..0526df77 100644
 +
 +    move-result v0
 +
-+    if-eqz v0, :cond_0
++    if-eqz v0, :cond_keybox_continue
 +
 +    return-void
 +
-+    :cond_0
++    :cond_keybox_continue
      invoke-virtual {p0}, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->asBinder()Landroid/os/IBinder;
  
      move-result-object v0
-@@ -895,7 +962,7 @@
  
-     move-result p0
+     invoke-static {v0}, Landroid/os/Parcel;->obtain(Landroid/os/IBinder;)Landroid/os/Parcel;
  
--    if-eqz p0, :cond_0
-+    if-eqz p0, :cond_1
+     move-result-object v0
  
-     invoke-virtual {v1}, Landroid/os/Parcel;->readException()V
-     :try_end_0
-@@ -907,7 +974,7 @@
+     invoke-static {}, Landroid/os/Parcel;->obtain()Landroid/os/Parcel;
  
-     return-void
+     move-result-object v1
  
--    :cond_0
-+    :cond_1
-     :try_start_1
-     new-instance p0, Landroid/os/RemoteException;
+     :try_start_0
+     sget-object v2, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->DESCRIPTOR:Ljava/lang/String;
  
-@@ -937,6 +1004,15 @@
+     invoke-virtual {v0, v2}, Landroid/os/Parcel;->writeInterfaceToken(Ljava/lang/String;)V
+ 
+     const/4 v2, 0x0
+ 
+     invoke-virtual {v0, p1, v2}, Landroid/os/Parcel;->writeTypedObject(Landroid/os/Parcelable;I)V
+@@ -924,40 +991,49 @@
+     .catchall {:try_start_1 .. :try_end_1} :catchall_0
+ 
+     :catchall_0
+     move-exception p0
+ 
+     invoke-virtual {v1}, Landroid/os/Parcel;->recycle()V
+ 
+     invoke-virtual {v0}, Landroid/os/Parcel;->recycle()V
+ 
+     throw p0
+ .end method
+ 
+ .method public blacklist updateSubcomponent(Landroid/system/keystore2/KeyDescriptor;[B[B)V
+     .locals 3
+     .annotation system Ldalvik/annotation/Throws;
+         value = {
+             Landroid/os/RemoteException;
          }
      .end annotation
  
@@ -465,32 +554,31 @@ index 2bf02c02..0526df77 100644
 +
 +    move-result v0
 +
-+    if-eqz v0, :cond_keybox_update_continue
++    if-eqz v0, :cond_keybox_continue
 +
 +    return-void
 +
-+    :cond_keybox_update_continue
++    :cond_keybox_continue
      invoke-virtual {p0}, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->asBinder()Landroid/os/IBinder;
  
      move-result-object v0
-@@ -970,7 +1046,7 @@
  
-     move-result p0
+     invoke-static {v0}, Landroid/os/Parcel;->obtain(Landroid/os/IBinder;)Landroid/os/Parcel;
  
--    if-eqz p0, :cond_0
-+    if-eqz p0, :cond_1
+     move-result-object v0
  
-     invoke-virtual {v1}, Landroid/os/Parcel;->readException()V
-     :try_end_0
-@@ -982,7 +1058,7 @@
+     invoke-static {}, Landroid/os/Parcel;->obtain()Landroid/os/Parcel;
  
-     return-void
+     move-result-object v1
  
--    :cond_0
-+    :cond_1
-     :try_start_1
-     new-instance p0, Landroid/os/RemoteException;
+     :try_start_0
+     sget-object v2, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->DESCRIPTOR:Ljava/lang/String;
  
+     invoke-virtual {v0, v2}, Landroid/os/Parcel;->writeInterfaceToken(Ljava/lang/String;)V
+ 
+     const/4 v2, 0x0
+ 
+     invoke-virtual {v0, p1, v2}, Landroid/os/Parcel;->writeTypedObject(Landroid/os/Parcelable;I)V
 diff --git a/smali_classes6/com/android/internal/org/bouncycastle/jcajce/provider/asymmetric/EC$Mappings.smali b/smali_classes6/com/android/internal/org/bouncycastle/jcajce/provider/asymmetric/EC$Mappings.smali
 index 7da5e848..581668b7 100644
 --- a/smali_classes6/com/android/internal/org/bouncycastle/jcajce/provider/asymmetric/EC$Mappings.smali
