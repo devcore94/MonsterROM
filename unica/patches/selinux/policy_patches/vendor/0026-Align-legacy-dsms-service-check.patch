@@ -1,0 +1,26 @@
+Subject: [PATCH] Align legacy DSMS service check
+
+Allow the current DSMS HAL server to register only its own service.
+Keep the API30 core/vendor restriction for all other services and
+preserve the existing vendor_service attribute.
+
+--- a/plat_pub_versioned.cil
++++ b/plat_pub_versioned.cil
+@@ -6713 +6713,3 @@
+-(neverallow coredomain vendor_service (service_manager (add)))
++; The current DSMS policy already restricts registration to its HAL server.
++(neverallow coredomain vendor_t2s_non_dsms_service_30_0 (service_manager (add)))
++(neverallow vendor_t2s_non_dsms_core_30_0 vendor_t2s_dsms_service_30_0 (service_manager (add)))
+@@ -13223,0 +13226,12 @@
++
++; Preserve the old core/vendor boundary outside the current DSMS server.
++(typeattribute vendor_t2s_non_dsms_service_30_0)
++(expandtypeattribute (vendor_t2s_non_dsms_service_30_0) true)
++(typeattributeset vendor_t2s_non_dsms_service_30_0 ((and (vendor_service) ((not (hal_dsms_service))))))
++(typeattribute vendor_t2s_non_dsms_core_30_0)
++(expandtypeattribute (vendor_t2s_non_dsms_core_30_0) true)
++(typeattributeset vendor_t2s_non_dsms_core_30_0 ((and (coredomain) ((not (hal_dsms_server))))))
++(typeattribute vendor_t2s_dsms_service_30_0)
++(expandtypeattribute (vendor_t2s_dsms_service_30_0) true)
++(typeattributeset vendor_t2s_dsms_service_30_0 ((and (vendor_service) (hal_dsms_service))))
++(expandtypeattribute (vendor_service) false)
