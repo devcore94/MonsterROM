@@ -76,6 +76,51 @@ def check_contexts(system, system_ext, product, vendor, odm):
         raise RuntimeError("The t2s vendor radio data label is missing or ambiguous")
 
 
+def check_seapp_contexts(system, system_ext, product, vendor, odm):
+    # Android rejects duplicate input selectors within the platform group or
+    # within the vendor group, even when their output domains differ.
+    selectors = (
+        "issystemserver", "isephemeralapp", "isisolatedcomputeapp",
+        "issdksandboxaudit", "issdksandboxnext", "user", "seinfo", "name",
+        "isprivapp", "mintargetsdkversion", "fromrunas",
+    )
+    boolean = {"issystemserver", "isephemeralapp", "isisolatedcomputeapp",
+               "issdksandboxaudit", "issdksandboxnext", "isprivapp", "fromrunas"}
+    defaults = {"issystemserver": "false", "isisolatedcomputeapp": "false",
+                "issdksandboxaudit": "false", "issdksandboxnext": "false",
+                "mintargetsdkversion": "0", "fromrunas": "false"}
+    seen = {}
+    groups = (("platform", system), ("platform", system_ext), ("platform", product),
+              ("vendor", vendor), ("vendor", odm))
+    count = 0
+    for group, directory in groups:
+        for path in sorted(directory.glob("*seapp_contexts")):
+            for number, line in enumerate(path.read_text().splitlines(), 1):
+                line = line.partition("#")[0].strip()
+                if not line or line.startswith("neverallow"):
+                    continue
+                fields = {}
+                for item in line.split():
+                    if "=" not in item:
+                        raise RuntimeError(f"Malformed seapp context at {path}:{number}")
+                    key, value = item.split("=", 1)
+                    fields[key.lower()] = value
+                values = []
+                for key in selectors:
+                    value = fields.get(key, defaults.get(key))
+                    if value is not None and key in boolean:
+                        value = value.lower()
+                    if key == "mintargetsdkversion":
+                        value = str(int(value))
+                    values.append(value)
+                selector = (group, *values)
+                if selector in seen:
+                    raise RuntimeError(f"Duplicate seapp selectors: {seen[selector]} and {path}:{number}")
+                seen[selector] = f"{path}:{number}"
+                count += 1
+    print(f"Seapp contexts: {count} selectors checked")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work-dir", type=Path, required=True)
@@ -92,7 +137,10 @@ def main():
     vendor = work / "vendor/etc/selinux"
     odm = work / "odm/etc/selinux"
 
-    version = required(vendor / "plat_sepolicy_vers.txt").read_text().strip().splitlines()[0]
+    versions = required(vendor / "plat_sepolicy_vers.txt").read_text().strip().splitlines()
+    if not versions:
+        raise RuntimeError("Empty t2s vendor policy version")
+    version = versions[0]
     if version != "30.0":
         raise RuntimeError(f"Expected t2s API 30 mapping, found {version!r}")
     inputs = [
@@ -119,6 +167,7 @@ def main():
     optional(inputs, system / f"plat_sepolicy_genfs_{genfs_version}.cil")
 
     check_contexts(system, system_ext, product, vendor, odm)
+    check_seapp_contexts(system, system_ext, product, vendor, odm)
     with tempfile.TemporaryDirectory(prefix="t2s-sepolicy-") as temp:
         command = [args.secilc, "-m", "-M", "true", "-G", "-c", "30"]
         if not args.strict_neverallows:
@@ -141,5 +190,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, RuntimeError) as error:
+    except (OSError, RuntimeError, ValueError) as error:
         raise SystemExit(str(error)) from error
