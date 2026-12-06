@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Subject: [PATCH] Disable native blockchain communication contexts on S948B
+
+Return null from the supported blockchain context factories. The linked
+keystore client already treats a null context as failure. The fourth overload
+already returns null in the original donor and remains unchanged. Preserve
+the client ABI and update the changed leaf functions' unwind records.
+
+---
+diff --git a/libtlc_blockchain_comm.so b/libtlc_blockchain_comm.so
+index 2c23cd9ab3b1335e5a0f7f3246627c474bc499f8..c3ae272652807dd0a78fd6aa638195511f6cc362 100644
+GIT binary patch
+delta 90
+zcmdlniFwB)<_((slRxsCPfp;M1k%Qn*YHbj{>aa7FiAjXl7j+IybANx2h8$X2bklp
+VZPsyEz=$ex!*K(e$Q0)#tpMeNA=m%_
+
+delta 223
+zcmdlniFwB)<_((sCN8=zd<79avH_Esrm#$9o5nGnYX;9uzF7kEgyxEHF&*HMFNok{
+zxP0a6wd*%--nw@esGfUrEWeB)NMizqMyR$8Jn{($ZBSjS_@y;Kx*P&{WDQ`}&EuNO
+z!^Jd(N8TX-Vhu#`=8OEo29q2Vc<hy#ul_&Gc=2yF)5^^{4ht9|BF!KX#+93IIBtN7
+MFhfPAI4@}h09#;E-~a#s
+
+--
+2.53.0

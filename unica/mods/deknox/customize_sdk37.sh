@@ -61,6 +61,14 @@ LOG "- Disabling blockchain context creation in /system/system/lib64/libtlc_bloc
 git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
     "$MODPATH/blobs/libtlc_blockchain_keystore.so/0001-Disable-blockchain-client-sdk37.patch" || return 1
 
+# Preserve the blockchain client ABIs while reporting the native service and
+# communication context factories as unavailable.
+LOG "- Disabling blockchain transport in /system/system/lib64"
+git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
+    "$MODPATH/blobs/blockchain_aidl_comm_client.so/0001-Disable-blockchain-AIDL-sdk37.patch" || return 1
+git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
+    "$MODPATH/blobs/libtlc_blockchain_comm.so/0001-Disable-blockchain-contexts-sdk37.patch" || return 1
+
 # Disable the DualDAR/SDP and Knox Zero Trust daemons. Keep the native
 # libraries: installd, vold and system server link them at load time.
 for FILE in system/bin/dualdard system/bin/sdp_cryptod system/bin/ztd \

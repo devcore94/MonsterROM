@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Subject: [PATCH] Disable native blockchain AIDL lookup on S948B
+
+Return an empty shared pointer from the blockchain AIDL lookup, matching
+its existing unavailable-service path. Preserve the shared credential and eSE
+libraries, the client ABI, and correct unwind information.
+
+---
+diff --git a/blockchain_aidl_comm_client.so b/blockchain_aidl_comm_client.so
+index 14465e45a7b96d5112ac52bf24f1c4379ddc0875..d72f0e6566fa979bf223e382b7ee041794444993 100644
+GIT binary patch
+delta 36
+ucmV+<0Nek_odw991+bx4lMw<Zv&dK2G7MiN1JxgW0I9$OU)Hm%iX6lpY!8zF
+
+delta 71
+zcmX>xm-WP4)(s28)m(I4_!K;NWECc}%wwC&!NugmBd_4X%@qTrJop$c-@6M`!M*u-
+a_)Q}odu8UUf2;Sc{LIbpbMu-mnIixiwiy2a
+
+--
+2.53.0
