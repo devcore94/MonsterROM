@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Subject: [PATCH] Reject S948B native DualDAR policy writes
+
+Keep the S948B EnterprisePartitionManager ELF and Binder-facing ABI.
+Return false from setDualDarPolicy, setDualDarPolicyDir,
+setDualDarPolicyDirRecursively and setDualDarPolicyInternal before they write
+a DualDAR filesystem policy. The S948B vold and installd callers treat false
+as failure, not successful encryption. Policy queries, lock-state queries,
+ordinary storage operations and all native dependencies stay intact.
+
+Update the replaced leaf functions' FDE programs to match their unchanged SP
+and return address. The binary preimage is SHA-256
+617ee6a3542340577249df25c6f1b78fd19307d372792aa0872a3ab31e1de671.
+
+---
+diff --git a/libepm.so b/libepm.so
+index a645366c8691f6171f773a68922bcdbadfc7b9b0..cc4d6cbd4e85910e239566368ea50ec4953ae268 100644
+GIT binary patch
+delta 124
+zcmbO*lW)RIzJ@J~z8;fBn8c?CbTYGWX|ORcNJKL*m@rNjWKx<w#e-3BvM7@{UjPFG
+zLjzE5Lky6?GI`@{x9tL+j7P$F;#HWhK46yDI=~!%ZTo}yj7ylO|Cqwavwgy1Mh!+V
+XbNZ1bj2pnL_J*a5+Z&cL2|Nb?Td^nM
+
+delta 204
+zcmbO*lW)RIzJ@J~z8)$rx-NVP9+R1-u*~CNp25t=aQVtT7hMJ&1_lNVHU<WXXa)w8
+z>5Tr2qTDi!AjzxOfYQ?^dN7KBwJNwkv@)%L>0}51YHa{&-4Fw0Om}o;)Zkp8%*9;6
+z%(sAfdSNW12$Ku<b^%YuBVj!D%FI{)H#1)Rr_Atk`-Az6OPIkz|M+Epd<$n>xqZT7
+nMh(X4FT9v|rXN|txM6z3Bu19$HLDmE+h;Ci+&*(D)AwfpKUYCH
+
+--
+2.53.0

@@ -8,6 +8,12 @@ LOG "- Applying native MDF patch to /system/system/lib64/libmdf.so"
 git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
     "$MODPATH/blobs/libmdf.so/0001-Neutralize-MDF-sdk37.patch" || return 1
 
+# Keep the S948B storage ABI and policy queries while rejecting new DualDAR
+# policy writes. The binary patch checks the exact S948B ZZKU preimage.
+LOG "- Disabling native DualDAR policy writes in /system/system/lib64/libepm.so"
+git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
+    "$MODPATH/blobs/libepm.so/0001-Disable-DualDAR-policy-writes-sdk37.patch" || return 1
+
 # Disable the DualDAR/SDP daemon entry points. Keep the native libraries: the
 # Android 17 installd/vold/libepm/libandroid_servers binaries link them at load
 # time even after their Java services are disabled.
@@ -28,8 +34,8 @@ done
 # service.incremental). SDK 37 already copies these same S948B blobs as the
 # source system; re-copying a 64/32 donor or deleting their linked libraries
 # would create unresolved NEEDED entries in installd, vold, and libepm. The
-# MDF patch above retains its S948B exports and dependencies; the other linked
-# storage libraries remain in place.
+# native patches above retain their S948B exports and dependencies; the other
+# linked storage libraries remain in place.
 for APP in app/BlockchainBasicKit priv-app/HdmApk priv-app/KnoxFrameBufferProvider \
         priv-app/KnoxGuard priv-app/KnoxMposAgent priv-app/KnoxNeuralNetworkRuntime \
         priv-app/KnoxPushManager priv-app/KnoxSandbox priv-app/KnoxZtFramework \
