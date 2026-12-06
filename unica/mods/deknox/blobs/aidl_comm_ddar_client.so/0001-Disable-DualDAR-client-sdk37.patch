@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Subject: [PATCH] Disable S948B DualDAR trusted-app communication
+
+Retain the S948B DualDAR client ELF and its JNI-linked symbols.
+get_tlc_ctx, delete_tlc_ctx and processcommand_tlc return error 1 without
+calling the DualDAR HAL. Error 1 matches the client's unavailable-HAL command
+path. The JNI constructor checks get_tlc_ctx for a nonzero failure, takes
+its existing cleanup path and does not publish an initialized context.
+
+Leave all arguments and output storage untouched, as the unavailable-HAL
+path does. In particular, get_tlc_ctx receives the TA technology string via
+an in/out pointer; setting that pointer to null would crash its JNI caller.
+Update the three leaf functions' FDE programs to describe their unchanged SP
+and return address. The binary preimage is SHA-256
+aef33f0b002a87fc9ab0c6813afd93c22a35e9ac5aaf135011981f4d7f7502fb.
+
+---
+diff --git a/aidl_comm_ddar_client.so b/aidl_comm_ddar_client.so
+index c0a41068334e382339293ffb81822f99c60b708b..793a68378f697d85252855d8b420465728fafacf 100644
+GIT binary patch
+delta 88
+zcmcaHjrqnj<_%Y+Co9U@PZp601=7Zo=g3Hc_?y4TyintbS7E-Yz|atMfI0r!<`>Qe
+SY^WkCUK^NEMIQK8)B*sW79gYm
+
+delta 250
+zcmcaHjrqnj<_%Y+ZC!L-_&zYk@W>`iW}3n>m2DcwbgmgZGx=r-%ods>GEZ!-1Q+uZ
+zW*&K<8a{^0SFT>We&gn?+js8W1#0A;EF=?d2r^*<V+fC|1F{M8_~r_5F-I`*$OGkI
+zI-$B|$w2I#z=Yr43#>fyKs7Mk2zxhwl6j@ZW3SA7_5We!i+`&*S8jgcY`_K;VFHS<
+YuiUKSwSgHT;>-dR;a<7<fp0}E024N0b^rhX
+
+--
+2.53.0

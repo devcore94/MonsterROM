@@ -20,6 +20,12 @@ LOG "- Disabling native DualDAR policy writes in /system/system/lib64/libdualdar
 git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
     "$MODPATH/blobs/libdualdar.so/0001-Disable-DualDAR-policy-writes-sdk37.patch" || return 1
 
+# Keep the JNI-linked client ABI while reporting DualDAR trusted-app
+# communication as unavailable.
+LOG "- Disabling /system/system/lib64/aidl_comm_ddar_client.so entry points"
+git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
+    "$MODPATH/blobs/aidl_comm_ddar_client.so/0001-Disable-DualDAR-client-sdk37.patch" || return 1
+
 # Disable the DualDAR/SDP daemon entry points. Keep the native libraries: the
 # Android 17 installd/vold/libepm/libandroid_servers binaries link them at load
 # time even after their Java services are disabled.
