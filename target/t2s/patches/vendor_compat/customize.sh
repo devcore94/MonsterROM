@@ -2,6 +2,20 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -ne 37 ]; then
     return 0
 fi
 
+LOG "- Disabling encryption"
+# Keep the t2s vendor's late /data mount, but stop requesting file encryption.
+TARGET_DATA_FSTAB="$WORK_DIR/vendor/etc/fstab.exynos2100"
+LINE="$(sed -n '/^\/dev\/block\/by-name\/userdata/=' "$TARGET_DATA_FSTAB")"
+if [[ ! "$LINE" =~ ^[0-9]+$ ]] ||
+        ! sed -n "${LINE}p" "$TARGET_DATA_FSTAB" | \
+            grep -Fq ',fileencryption=aes-256-xts:aes-256-cts:v2'; then
+    ABORT "Expected one encrypted t2s userdata fstab entry"
+    return 1
+fi
+sed -i "${LINE}s/,fileencryption=aes-256-xts:aes-256-cts:v2//g" \
+    "$TARGET_DATA_FSTAB" || return 1
+unset LINE TARGET_DATA_FSTAB
+
 VENDOR_SELINUX_DIR="$WORK_DIR/vendor/etc/selinux"
 if [ "$(head -n 1 "$VENDOR_SELINUX_DIR/plat_sepolicy_vers.txt")" != "30.0" ]; then
     ABORT "Expected API 30 vendor SELinux policy for t2s"
