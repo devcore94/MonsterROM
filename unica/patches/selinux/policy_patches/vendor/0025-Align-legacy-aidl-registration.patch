@@ -1,0 +1,32 @@
+Subject: [PATCH] Align legacy AIDL HAL registration checks
+
+Retain API30 restrictions outside current AIDL HAL servers and the
+original VR HWC service pair. Current per-service checks still apply.
+
+--- a/plat_pub_versioned.cil
++++ b/plat_pub_versioned.cil
+@@ -6714 +6714,5 @@
+-(neverallow base_typeattr_239_30_0 base_typeattr_240_30_0 (service_manager (add)))
++; API30 predates vendor AIDL HAL registration. Keep the legacy check
++; for non-HAL services and non-HAL servers, with the original VR pair.
++(neverallow base_typeattr_239_30_0 vendor_t2s_nonhal_nonvr_service_30_0 (service_manager (add)))
++(neverallow vendor_t2s_nonhalserver_30_0 vendor_t2s_hal_service_30_0 (service_manager (add)))
++(neverallow vendor_t2s_nonvr_source_30_0 vendor_t2s_vr_service_30_0 (service_manager (add)))
+@@ -13202,0 +13207,17 @@
++
++; Scoped exceptions for the current AIDL HAL and original VR service pairs.
++(typeattribute vendor_t2s_nonhal_nonvr_service_30_0)
++(expandtypeattribute (vendor_t2s_nonhal_nonvr_service_30_0) true)
++(typeattributeset vendor_t2s_nonhal_nonvr_service_30_0 ((and (base_typeattr_240_30_0) ((not (hal_service_type vr_hwc_service_30_0))))))
++(typeattribute vendor_t2s_nonhalserver_30_0)
++(expandtypeattribute (vendor_t2s_nonhalserver_30_0) true)
++(typeattributeset vendor_t2s_nonhalserver_30_0 ((and (base_typeattr_239_30_0) ((not (halserverdomain))))))
++(typeattribute vendor_t2s_hal_service_30_0)
++(expandtypeattribute (vendor_t2s_hal_service_30_0) true)
++(typeattributeset vendor_t2s_hal_service_30_0 ((and (base_typeattr_240_30_0) (hal_service_type))))
++(typeattribute vendor_t2s_nonvr_source_30_0)
++(expandtypeattribute (vendor_t2s_nonvr_source_30_0) true)
++(typeattributeset vendor_t2s_nonvr_source_30_0 ((and (base_typeattr_239_30_0) ((not (vr_hwc_30_0))))))
++(typeattribute vendor_t2s_vr_service_30_0)
++(expandtypeattribute (vendor_t2s_vr_service_30_0) true)
++(typeattributeset vendor_t2s_vr_service_30_0 ((and (base_typeattr_240_30_0) (vr_hwc_service_30_0))))
