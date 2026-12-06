@@ -1,0 +1,4 @@
+id=t2s_ksud
+name=t2s KernelSU Next userspace
+author=MonsterROM_NEXT, KernelSU-Next
+description=Stages the matching 33355 userspace daemon for the t2s kernel.
