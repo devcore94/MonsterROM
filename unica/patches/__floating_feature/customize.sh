@@ -175,6 +175,45 @@ APPLY_TARGET_FEATURE()
                 continue
             fi
 
+            # SDK 37 adds framework, search and AI declarations that the older
+            # target XML cannot describe. Only inherit target hardware values.
+            if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+                case "$FEATURE" in
+                    SEC_FLOATING_FEATURE_BATTERY_*|\
+                    SEC_FLOATING_FEATURE_BIXBY_*|\
+                    SEC_FLOATING_FEATURE_CAMERA_*|\
+                    SEC_FLOATING_FEATURE_LCD_*|\
+                    SEC_FLOATING_FEATURE_AUDIO_CONFIG_EFFECTS_VIDEOCALL|\
+                    SEC_FLOATING_FEATURE_AUDIO_CONFIG_SOUNDALIVE_VERSION|\
+                    SEC_FLOATING_FEATURE_COMMON_CONFIG_DYN_RESOLUTION_CONTROL|\
+                    SEC_FLOATING_FEATURE_COMMON_CONFIG_GESTUREWAKEUP_*|\
+                    SEC_FLOATING_FEATURE_COMMON_CONFIG_SPEN_*|\
+                    SEC_FLOATING_FEATURE_FRAMEWORK_CONFIG_FRAME_SPLIT_COUNT|\
+                    SEC_FLOATING_FEATURE_FRAMEWORK_CONFIG_NFC_LED_COVER_LEVEL|\
+                    SEC_FLOATING_FEATURE_FRAMEWORK_CONFIG_SPEN_*|\
+                    SEC_FLOATING_FEATURE_FRAMEWORK_SUPPORT_PROVIDE_TSP_RAWDATA|\
+                    SEC_FLOATING_FEATURE_FRAMEWORK_SUPPORT_TSP_STATE_MANAGER|\
+                    SEC_FLOATING_FEATURE_GALLERY_CONFIG_ZOOM_TYPE|\
+                    SEC_FLOATING_FEATURE_GRAPHICS_CONFIG_GAME_DEFAULT_FRAMERATE|\
+                    SEC_FLOATING_FEATURE_GRAPHICS_SUPPORT_TOUCH_FAST_RESPONSE|\
+                    SEC_FLOATING_FEATURE_IMS_SUPPORT_UPDATABLE_IMS_SERVICE|\
+                    SEC_FLOATING_FEATURE_LOCKSCREEN_CONFIG_PUNCHHOLE_VI|\
+                    SEC_FLOATING_FEATURE_MMFW_SUPPORT_HW_HDR|\
+                    SEC_FLOATING_FEATURE_SECURITY_SUPPORT_STRONGBOX*|\
+                    SEC_FLOATING_FEATURE_SETTINGS_CONFIG_BRAND_NAME|\
+                    SEC_FLOATING_FEATURE_SETTINGS_CONFIG_ELECTRIC_RATED_VALUE|\
+                    SEC_FLOATING_FEATURE_SETTINGS_CONFIG_FCC_ID|\
+                    SEC_FLOATING_FEATURE_SETTINGS_ENABLE_EU_BATTERY_REGULATORY|\
+                    SEC_FLOATING_FEATURE_SYSTEM_CONFIG_SIOP_POLICY_FILENAME|\
+                    SEC_FLOATING_FEATURE_SYSTEM_SUPPORT_ENHANCED_*|\
+                    SEC_FLOATING_FEATURE_SYSTEM_SUPPORT_LOW_HEAT_MODE)
+                        ;;
+                    *)
+                        continue
+                        ;;
+                esac
+            fi
+
             if [ "$FILE" = "$SOURCE_FILE" ]; then
                 SOURCE_VALUE="$VALUE"
                 TARGET_VALUE="$(GET_FLOATING_FEATURE_CONFIG "$TARGET_FILE" "$FEATURE")" || return 1
