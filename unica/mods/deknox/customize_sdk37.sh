@@ -118,6 +118,8 @@ APPLY_PATCH "system" "system/framework/framework.jar" \
     "$MODPATH/ddar/framework.jar/0003-Neutralize-MDF-feature-gates-sdk37.patch" || return 1
 APPLY_PATCH "system" "system/framework/services.jar" \
     "$MODPATH/ddar/services.jar/0003-Disable-DualDAR-service-entrypoints-sdk37.patch" || return 1
+APPLY_PATCH "system" "system/framework/services.jar" \
+    "$MODPATH/ddar/services.jar/0004-Disable-deferred-DualDAR-registration-sdk37.patch" || return 1
 
 # KnoxCore still exposes the DualDAR started-service provider on SDK 37.
 # Reject its prerequisite check before it starts any internal DualDAR service.

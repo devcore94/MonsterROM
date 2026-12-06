@@ -1,0 +1,149 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Subject: [PATCH] Disable deferred DualDAR registration on SDK 37
+
+Prevent the deferred start entry point from creating DualDAR services.
+Keep the handler completion signal for any existing queued callback.
+
+---
+diff --git a/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$$ExternalSyntheticLambda1.smali b/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$$ExternalSyntheticLambda1.smali
+index 7b57963..dcadf39 100644
+--- a/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$$ExternalSyntheticLambda1.smali
++++ b/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$$ExternalSyntheticLambda1.smali
+@@ -127,46 +127,4 @@
+
+     :pswitch_2
+-    sget-object v0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->EXCLUDED_ADMINS:Ljava/util/List;
+-
+-    new-instance v0, Lcom/android/server/knox/dar/ddar/proxy/DualDARComnService;
+-
+-    iget-object v1, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mContext:Landroid/content/Context;
+-
+-    invoke-direct {v0, v1}, Lcom/android/server/knox/dar/ddar/proxy/DualDARComnService;-><init>(Landroid/content/Context;)V
+-
+-    iget-object v1, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mInjector:Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$Injector;
+-
+-    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    const-string/jumbo v1, "knox_adapter_service"
+-
+-    invoke-static {v0, v1}, Lcom/android/server/enterprise/EnterpriseService;->addSystemService(Lcom/android/server/enterprise/EnterpriseServiceCallback;Ljava/lang/String;)V
+-
+-    iget-object v2, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mInjector:Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$Injector;
+-
+-    invoke-virtual {v2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    invoke-static {v0, v1}, Lcom/android/server/enterprise/EnterpriseService;->invokeSystemReadyIfNeeded(Lcom/android/server/enterprise/EnterpriseServiceCallback;Ljava/lang/String;)V
+-
+-    new-instance v0, Lcom/android/server/enterprise/dualdar/DualDARPolicy;
+-
+-    iget-object v1, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mContext:Landroid/content/Context;
+-
+-    invoke-direct {v0, v1}, Lcom/android/server/enterprise/dualdar/DualDARPolicy;-><init>(Landroid/content/Context;)V
+-
+-    iget-object v1, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mInjector:Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$Injector;
+-
+-    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    const-string v1, "DualDARPolicy"
+-
+-    invoke-static {v0, v1}, Lcom/android/server/enterprise/EnterpriseService;->addSystemService(Lcom/android/server/enterprise/EnterpriseServiceCallback;Ljava/lang/String;)V
+-
+-    iget-object p0, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mInjector:Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$Injector;
+-
+-    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    invoke-static {v0, v1}, Lcom/android/server/enterprise/EnterpriseService;->invokeSystemReadyIfNeeded(Lcom/android/server/enterprise/EnterpriseServiceCallback;Ljava/lang/String;)V
+-
+     sget-object p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mServiceAdditionCondition:Landroid/os/ConditionVariable;
+
+diff --git a/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl.smali b/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl.smali
+index e2d1c5c..9b46e45 100644
+--- a/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl.smali
++++ b/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl.smali
+@@ -18932,84 +18932,5 @@
+
+ .method public final startDualDARServices()V
+-    .locals 3
+-
+-    invoke-static {}, Landroid/os/Binder;->getCallingUid()I
+-
+-    move-result v0
+-
+-    invoke-static {v0}, Landroid/os/UserHandle;->getAppId(I)I
+-
+-    move-result v0
+-
+-    const/16 v1, 0x1482
+-
+-    if-ne v0, v1, :cond_2
+-
+-    const-string/jumbo v0, "Start DualDAR Services"
+-
+-    const-string v1, "EnterpriseDeviceManagerService"
+-
+-    invoke-static {v1, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    iget-boolean v0, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mDeferredServicesCreated:Z
+-
+-    if-nez v0, :cond_1
+-
+-    iget-object v0, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mInternalHandler:Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$InternalHandler;
+-
+-    if-eqz v0, :cond_0
+-
+-    const-string v0, "Add DualDAR services and request to be ready"
+-
+-    invoke-static {v1, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    iget-object v0, p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mInternalHandler:Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$InternalHandler;
+-
+-    new-instance v1, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$$ExternalSyntheticLambda1;
+-
+-    const/4 v2, 0x0
+-
+-    invoke-direct {v1, v2}, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$$ExternalSyntheticLambda1;-><init>(B)V
+-
+-    iput-object p0, v1, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$$ExternalSyntheticLambda1;->f$0:Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;
+-
+-    invoke-static {}, Ljava/lang/invoke/VarHandle;->storeStoreFence()V
+-
+-    invoke-virtual {v0, v1}, Landroid/os/Handler;->postAtFrontOfQueue(Ljava/lang/Runnable;)Z
+-
+-    sget-object p0, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mServiceAdditionCondition:Landroid/os/ConditionVariable;
+-
+-    invoke-virtual {p0}, Landroid/os/ConditionVariable;->block()V
+-
+-    :cond_0
+-    return-void
+-
+-    :cond_1
+-    const-string p0, "Deferred services have already created. set initial state DualDAR"
+-
+-    invoke-static {v1, p0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    :try_start_0
+-    invoke-static {}, Lcom/samsung/android/knox/dar/ddar/fsm/StateMachine;->setInitialState()V
+-    :try_end_0
+-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+-
+-    return-void
+-
+-    :catch_0
+-    move-exception p0
+-
+-    const-string v0, "DualDAR stateMachine initiate failed!"
+-
+-    invoke-static {v1, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    invoke-virtual {p0}, Ljava/lang/Exception;->printStackTrace()V
+-
+-    return-void
+-
+-    :cond_2
+-    const-string/jumbo p0, "Only KnoxCore app can start DualDAR services"
+-
+-    invoke-static {p0}, Lcom/android/server/wm/Task$$ExternalSyntheticBUOutline0;->m(Ljava/lang/String;)V
++    .locals 0
+
+     return-void
