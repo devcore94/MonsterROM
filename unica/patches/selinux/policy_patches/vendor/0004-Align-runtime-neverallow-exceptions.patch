@@ -1,0 +1,28 @@
+Subject: [PATCH] Align legacy runtime assertions with current policy
+
+Match the current platform exceptions for prng_seeder, trade-in adbd,
+and shell access to apex_dm_device. Keep current neverallows unchanged.
+
+--- a/plat_pub_versioned.cil
++++ b/plat_pub_versioned.cil
+@@ -10807,3 +10807,3 @@
+ (neverallow shell_30_0 fuse_device_30_0 (chr_file (ioctl read write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+-(neverallow shell_30_0 dev_type (blk_file (ioctl read write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow shell_30_0 vendor_t2s_shell_dev_30_0 (blk_file (ioctl read write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+ (neverallow shell_30_0 input_device_30_0 (chr_file (write create setattr relabelfrom append unlink link rename)))
+@@ -11842,3 +11842,3 @@
+ (typeattribute base_typeattr_532_30_0)
+-(typeattributeset base_typeattr_532_30_0 ((and (domain) ((not (init_30_0 logd_30_0 su_30_0 vendor_init_30_0))))))
++(typeattributeset base_typeattr_532_30_0 ((and (domain) ((not (init_30_0 logd_30_0 prng_seeder su_30_0 vendor_init_30_0))))))
+ (typeattribute base_typeattr_531_30_0)
+@@ -11904,3 +11904,3 @@
+ (typeattribute base_typeattr_501_30_0)
+-(typeattributeset base_typeattr_501_30_0 ((not (adbd_30_0 init_30_0))))
++(typeattributeset base_typeattr_501_30_0 ((not (adbd_30_0 adbd_tradeinmode init_30_0))))
+ (typeattribute base_typeattr_500_30_0)
+@@ -12917 +12917,5 @@
+ (typeattributeset vendor_t2s_vold_metadata_dir_30_0 ((and (domain) ((not (init_30_0 vold_30_0 apexd))))))
++
++(typeattribute vendor_t2s_shell_dev_30_0)
++(expandtypeattribute (vendor_t2s_shell_dev_30_0) true)
++(typeattributeset vendor_t2s_shell_dev_30_0 ((and (dev_type) ((not (apex_dm_device))))))

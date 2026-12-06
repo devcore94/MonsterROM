@@ -137,6 +137,7 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] && [ "$CIL_NAME" = "30.0" ] && [ "$
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0001-Retain-current-filesystem-and-property-ownership.patch" || return 1
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0002-Align-legacy-storage-assertions.patch" || return 1
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0003-Allow-observed-boot-accesses.patch" || return 1
+    APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0004-Align-runtime-neverallow-exceptions.patch" || return 1
     PATCHED=true
 
     unset SYSTEM_SELINUX_DIR SYSTEM_EXT_SELINUX_DIR SELINUX_DIR SELINUX_FILE
