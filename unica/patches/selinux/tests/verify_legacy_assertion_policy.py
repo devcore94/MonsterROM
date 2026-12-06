@@ -67,6 +67,18 @@ def compile_policy(secilc, paths, output):
         raise RuntimeError(f"Boot-mode policy compilation failed:\n{result.stderr}")
 
 
+
+def apply_patch(patch, directory, reverse=False, check=False):
+    command = ["git", "apply", "--unidiff-zero", "--unsafe-paths",
+               f"--directory={directory}"]
+    if reverse:
+        command.append("--reverse")
+    if check:
+        command.append("--check")
+    command.append(str(patch))
+    return subprocess.run(command, capture_output=True, text=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work-dir", type=Path, required=True)
@@ -79,16 +91,37 @@ def main():
 
     with tempfile.TemporaryDirectory(prefix="t2s-assertion-compare-") as temp:
         temp = Path(temp)
-        previous = temp / "plat_pub_versioned.cil"
-        shutil.copyfile(current, previous)
-        command = ["git", "apply", "--reverse", "--unidiff-zero", "--unsafe-paths",
-                   f"--directory={temp}", str(args.patch.resolve())]
-        result = subprocess.run(command, capture_output=True, text=True)
+        after_dir = temp / "after"
+        after_dir.mkdir()
+        vendor = work / "vendor/etc/selinux"
+        for name in ("plat_pub_versioned.cil", "vendor_sepolicy.cil"):
+            shutil.copyfile(vendor / name, after_dir / name)
+
+        patch = args.patch.resolve()
+        siblings = sorted((MODULE / "policy_patches/vendor").glob("[0-9][0-9][0-9][0-9]-*.patch"))
+        siblings = [item.resolve() for item in siblings]
+        if patch in siblings:
+            # Reconstruct the state immediately after this patch before
+            # comparing it. Later patches may modify nearby context, and
+            # the guarded IORap patch changes both vendor policy files.
+            for later in reversed(siblings[siblings.index(patch) + 1:]):
+                if apply_patch(later, after_dir, reverse=True, check=True).returncode == 0:
+                    result = apply_patch(later, after_dir, reverse=True)
+                    if result.returncode:
+                        raise RuntimeError(f"Cannot reverse later patch {later.name}:\n{result.stderr}")
+                elif apply_patch(later, after_dir, check=True).returncode != 0:
+                    raise RuntimeError(f"Cannot determine whether later patch {later.name} is applied")
+
+        before_dir = temp / "before"
+        shutil.copytree(after_dir, before_dir)
+        result = apply_patch(patch, before_dir, reverse=True)
         if result.returncode:
             raise RuntimeError(f"Cannot reconstruct pre-patch policy:\n{result.stderr}")
         before, after = temp / "before.policy", temp / "after.policy"
-        compile_policy(args.secilc, inputs(work, previous), before)
-        compile_policy(args.secilc, inputs(work, current), after)
+        compile_policy(args.secilc, inputs(work, before_dir / "plat_pub_versioned.cil",
+                                           before_dir / "vendor_sepolicy.cil"), before)
+        compile_policy(args.secilc, inputs(work, after_dir / "plat_pub_versioned.cil",
+                                           after_dir / "vendor_sepolicy.cil"), after)
         before_hash = hashlib.sha256(before.read_bytes()).hexdigest()
         after_hash = hashlib.sha256(after.read_bytes()).hexdigest()
         if before_hash != after_hash:
