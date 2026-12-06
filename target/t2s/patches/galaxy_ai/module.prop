@@ -1,4 +1,4 @@
 id=t2s_galaxy_ai
-name=t2s Galaxy AI feature levels
+name=t2s Galaxy AI
 author=MonsterROM_NEXT
-description=Selects the Galaxy AI and Now Nudge levels for the SDK 37 port.
+description=Selects the SDK 37 feature levels and restores missing Galaxy AI components from the S948B donor.
