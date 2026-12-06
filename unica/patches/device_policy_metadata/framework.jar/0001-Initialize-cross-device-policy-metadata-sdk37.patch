@@ -1,0 +1,21 @@
+From: UN1CA
+Subject: [PATCH] Initialize SDK 37 cross-device policy metadata
+
+The beta framework has CrossDevicePolicies but omits it from preloaded-classes.
+Initialize its supplier before Device Policy Manager looks up the policy.
+
+---
+diff --git a/smali/android/app/admin/metadata/GeneratedPolicyMetadata.smali b/smali/android/app/admin/metadata/GeneratedPolicyMetadata.smali
+--- a/smali/android/app/admin/metadata/GeneratedPolicyMetadata.smali
++++ b/smali/android/app/admin/metadata/GeneratedPolicyMetadata.smali
+@@ -77,6 +77,10 @@
+ 
+ .method private static blacklist ensureInitialized()V
+     .locals 6
++
++    new-instance v0, Landroid/app/admin/metadata/CrossDevicePolicies;
++
++    invoke-direct {v0}, Landroid/app/admin/metadata/CrossDevicePolicies;-><init>()V
+ 
+     sget-object v0, Landroid/app/admin/metadata/GeneratedPolicyMetadata;->sPolicySuppliers:Ljava/util/List;
+ 

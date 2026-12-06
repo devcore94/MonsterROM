@@ -1,0 +1,4 @@
+id=device_policy_metadata
+name=Device policy metadata
+author=UN1CA
+description=Initializes One UI 9.5 cross-device policy metadata before system services start.
