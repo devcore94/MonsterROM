@@ -1,0 +1,36 @@
+Subject: [PATCH] Scope legacy IORap data cleanup assertions
+
+Allow only the current init cleanup operations on the legacy IORap data
+type, retaining the old restrictions for other sources and permissions.
+
+--- a/plat_pub_versioned.cil
++++ b/plat_pub_versioned.cil
+@@ -9413,8 +9413,13 @@
+ (allow system_server_30_0 iorapd_data_file_30_0 (file (getattr)))
+-(neverallow base_typeattr_456_30_0 iorapd_data_file_30_0 (dir (write lock relabelfrom append map unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent rmdir)))
++(neverallow base_typeattr_456_30_0 iorapd_data_file_30_0 (dir (lock append map unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads reparent)))
++(neverallow vendor_t2s_iorap_cleanup_456_other_sources_30_0 iorapd_data_file_30_0 (dir (write relabelfrom add_name remove_name rmdir)))
+ (neverallow base_typeattr_457_30_0 iorapd_data_file_30_0 (dir (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent search rmdir)))
+-(neverallow base_typeattr_458_30_0 iorapd_data_file_30_0 (file (ioctl read write create setattr lock relabelfrom append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+-(neverallow base_typeattr_458_30_0 iorapd_data_file_30_0 (lnk_file (ioctl read write create setattr lock relabelfrom append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+-(neverallow base_typeattr_458_30_0 iorapd_data_file_30_0 (sock_file (ioctl read write create setattr lock relabelfrom append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+-(neverallow base_typeattr_458_30_0 iorapd_data_file_30_0 (fifo_file (ioctl read write create setattr lock relabelfrom append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow base_typeattr_458_30_0 iorapd_data_file_30_0 (file (ioctl lock append link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow vendor_t2s_iorap_cleanup_458_other_sources_30_0 iorapd_data_file_30_0 (file (read write create setattr relabelfrom map unlink open)))
++(neverallow base_typeattr_458_30_0 iorapd_data_file_30_0 (lnk_file (ioctl read write lock append map link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow vendor_t2s_iorap_cleanup_458_other_sources_30_0 iorapd_data_file_30_0 (lnk_file (create setattr relabelfrom unlink)))
++(neverallow base_typeattr_458_30_0 iorapd_data_file_30_0 (sock_file (ioctl write lock append map link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow vendor_t2s_iorap_cleanup_458_other_sources_30_0 iorapd_data_file_30_0 (sock_file (read create setattr relabelfrom unlink open)))
++(neverallow base_typeattr_458_30_0 iorapd_data_file_30_0 (fifo_file (ioctl write lock append map link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow vendor_t2s_iorap_cleanup_458_other_sources_30_0 iorapd_data_file_30_0 (fifo_file (read create setattr relabelfrom unlink open)))
+ (neverallow base_typeattr_459_30_0 iorapd_data_file_30_0 (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+@@ -13157 +13162,9 @@
+ (typeattributeset vendor_t2s_apk_tmp_except_isolated_platform_privileged_30_0 ((and (base_typeattr_203_30_0) ((not (isolated_app_all platform_app_all priv_app_all))))))
++
++; Permit only init cleanup operations on old IORap data.
++(typeattribute vendor_t2s_iorap_cleanup_458_other_sources_30_0)
++(expandtypeattribute (vendor_t2s_iorap_cleanup_458_other_sources_30_0) true)
++(typeattributeset vendor_t2s_iorap_cleanup_458_other_sources_30_0 ((and (base_typeattr_458_30_0) ((not (init))))))
++(typeattribute vendor_t2s_iorap_cleanup_456_other_sources_30_0)
++(expandtypeattribute (vendor_t2s_iorap_cleanup_456_other_sources_30_0) true)
++(typeattributeset vendor_t2s_iorap_cleanup_456_other_sources_30_0 ((and (base_typeattr_456_30_0) ((not (init))))))
