@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Subject: [PATCH] Disable blockchain trusted-app context creation on S948B
+
+Keep the S948B blockchain keystore client ELF and exported ABI while
+returning null from get_keystore_ctx. The S948B JNI client treats a null
+context as failure and its cleanup function accepts null. This does not alter
+Android credential storage or the shared eSE/SPI libraries. Update the changed
+leaf's unwind instructions.
+
+---
+diff --git a/libtlc_blockchain_keystore.so b/libtlc_blockchain_keystore.so
+index 1483c551f7c8f0d9ee52627c1456e01e62a144b5..36d5381bbe1157b757cd823ce53bfb1edf3ac350 100644
+GIT binary patch
+delta 36
+scmdlnk$J~N<_%ZHCvTCo-Yg&yqRkVp!hH1sv%J;;=J;!y3!FV#0SEsL=l}o!
+
+delta 91
+zcmV-h0Hpu8kpsAq1F+Q>Iz%l*4xj;C3>{#T0+a-m29^ky3YZL;4w?{~5}XvC7M&Oa
+x`~wUhpaEPC0Mpdf*4NnC+S}aT-9#<34;WP|3_l|S)&GM6(fxY_sk3lHNQDf2B$faG
+
+--
+2.53.0

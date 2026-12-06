@@ -49,6 +49,11 @@ LOG "- Disabling MPOS context creation in /system/system/lib64/libhidl_comm_mpos
 git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
     "$MODPATH/blobs/libhidl_comm_mpos_tui_client.so/0001-Disable-MPOS-client-sdk37.patch" || return 1
 
+# Retain the blockchain keystore client ABI while rejecting its TA context.
+LOG "- Disabling blockchain context creation in /system/system/lib64/libtlc_blockchain_keystore.so"
+git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
+    "$MODPATH/blobs/libtlc_blockchain_keystore.so/0001-Disable-blockchain-client-sdk37.patch" || return 1
+
 # Disable the DualDAR/SDP and Knox Zero Trust daemons. Keep the native
 # libraries: installd, vold and system server link them at load time.
 for FILE in system/bin/dualdard system/bin/sdp_cryptod system/bin/ztd \
