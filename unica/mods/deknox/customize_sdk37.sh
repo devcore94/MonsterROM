@@ -44,6 +44,11 @@ LOG "- Disabling Knox policy parameter JNI in /system/system/lib64/libandroid_se
 git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
     "$MODPATH/blobs/libandroid_servers.so/0003-Disable-Knox-parameter-native-sdk37.patch" || return 1
 
+# Disable blockchain-only JNI calls while keeping shared credential libraries.
+LOG "- Disabling blockchain JNI in /system/system/lib64/libandroid_servers.so"
+git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
+    "$MODPATH/blobs/libandroid_servers.so/0004-Disable-blockchain-native-sdk37.patch" || return 1
+
 # Retain the MPOS client ABI, but do not create a trusted-app context.
 LOG "- Disabling MPOS context creation in /system/system/lib64/libhidl_comm_mpos_tui_client.so"
 git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
