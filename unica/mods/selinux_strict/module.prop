@@ -1,0 +1,4 @@
+id=selinux_strict
+name=t2s strict SELinux assertions
+author=MonsterROM_NEXT
+description=Aligns S948B/SM-G996B neverallow checks with existing boot permissions.

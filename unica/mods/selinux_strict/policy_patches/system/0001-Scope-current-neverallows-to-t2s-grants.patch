@@ -1,0 +1,2174 @@
+Subject: [PATCH] Scope Android 17 neverallows to existing t2s vendor grants
+
+Only exclude concrete source/target/permission combinations already granted
+by the assembled S948B and SM-G996B policies. The new attributes
+are expanded for assertion checks and add no runtime allow rules.
+
+--- a/plat_sepolicy.cil
++++ b/plat_sepolicy.cil
+@@ -8468,7 +8468,7 @@
+
+ ;;* lmx 61 system/sepolicy/public/property.te
+
+-(neverallow base_typeattr_241 bootanim_system_prop (property_service (set)))
++(neverallow unica_t2s_strict_sys_0024 bootanim_system_prop (property_service (set)))
+ ;;* lme
+
+ ;;* lmx 62 system/sepolicy/public/property.te
+@@ -8488,7 +8488,7 @@
+
+ ;;* lmx 65 system/sepolicy/public/property.te
+
+-(neverallow base_typeattr_241 build_bootimage_prop (property_service (set)))
++(neverallow unica_t2s_strict_sys_0024 build_bootimage_prop (property_service (set)))
+ ;;* lme
+
+ ;;* lmx 66 system/sepolicy/public/property.te
+@@ -8693,7 +8693,7 @@
+
+ ;;* lmx 106 system/sepolicy/public/property.te
+
+-(neverallow base_typeattr_241 vts_status_prop (property_service (set)))
++(neverallow unica_t2s_strict_sys_0024 vts_status_prop (property_service (set)))
+ ;;* lme
+
+ ;;* lmx 108 system/sepolicy/public/property.te
+@@ -10388,7 +10388,7 @@
+
+ ;;* lmx 195 system/sepolicy/public/property.te
+
+-(neverallow base_typeattr_242 vold_config_prop (property_service (set)))
++(neverallow unica_t2s_strict_sys_0211 vold_config_prop (property_service (set)))
+ ;;* lme
+
+ ;;* lmx 196 system/sepolicy/public/property.te
+@@ -10713,7 +10713,8 @@
+
+ ;;* lmx 357 system/sepolicy/public/property.te
+
+-(neverallow base_typeattr_243 vendor_default_prop (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow base_typeattr_243 vendor_default_prop (file (ioctl write create setattr lock relabelfrom append unlink link rename watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow unica_t2s_strict_sys_0021 vendor_default_prop (file (read open)))
+ ;;* lme
+
+ ;;* lmx 1 system/sepolicy/private/attributes
+@@ -10829,22 +10830,26 @@
+
+ ;;* lmx 58 system/sepolicy/private/aconfigd.te
+
+-(neverallow base_typeattr_249 aconfig_storage_metadata_file (dir (write create setattr relabelfrom link rename add_name remove_name reparent rmdir)))
++(neverallow unica_t2s_strict_sys_0210 aconfig_storage_metadata_file (dir (write create setattr relabelfrom add_name remove_name rmdir)))
++(neverallow base_typeattr_249 aconfig_storage_metadata_file (dir (link rename reparent)))
+ ;;* lme
+
+ ;;* lmx 64 system/sepolicy/private/aconfigd.te
+
+-(neverallow base_typeattr_249 aconfig_storage_metadata_file (file (write create setattr relabelfrom append unlink link rename)))
++(neverallow unica_t2s_strict_sys_0210 aconfig_storage_metadata_file (file (write create setattr relabelfrom unlink)))
++(neverallow base_typeattr_249 aconfig_storage_metadata_file (file (append link rename)))
+ ;;* lme
+
+ ;;* lmx 74 system/sepolicy/private/aconfigd.te
+
+-(neverallow base_typeattr_249 aconfig_storage_flags_metadata_file (dir (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent search rmdir)))
++(neverallow unica_t2s_strict_sys_0210 aconfig_storage_flags_metadata_file (dir (ioctl read write create getattr setattr relabelfrom relabelto open add_name remove_name search rmdir)))
++(neverallow base_typeattr_249 aconfig_storage_flags_metadata_file (dir (lock append map unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads reparent)))
+ ;;* lme
+
+ ;;* lmx 80 system/sepolicy/private/aconfigd.te
+
+-(neverallow base_typeattr_249 aconfig_storage_flags_metadata_file (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow base_typeattr_249 aconfig_storage_flags_metadata_file (file (ioctl lock append link rename watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow unica_t2s_strict_sys_0210 aconfig_storage_flags_metadata_file (file (read write create setattr relabelfrom unlink open)))
+ ;;* lme
+
+ ;;* lmx 5 system/sepolicy/private/aconfigd_mainline.te
+@@ -13180,7 +13185,8 @@
+
+ ;;* lmx 247 system/sepolicy/private/apexd.te
+
+-(neverallow base_typeattr_262 apex_info_file (file (write create setattr relabelfrom append unlink link rename)))
++(neverallow unica_t2s_strict_sys_0209 apex_info_file (file (write create setattr relabelfrom unlink)))
++(neverallow base_typeattr_262 apex_info_file (file (append link rename)))
+ ;;* lme
+
+ ;;* lmx 252 system/sepolicy/private/apexd.te
+@@ -13215,7 +13221,8 @@
+
+ ;;* lmx 265 system/sepolicy/private/apexd.te
+
+-(neverallow base_typeattr_269 apex_dm_device (blk_file (write create setattr relabelfrom append unlink link rename)))
++(neverallow base_typeattr_269 apex_dm_device (blk_file (write create append unlink link rename)))
++(neverallow unica_t2s_strict_sys_0208 apex_dm_device (blk_file (setattr relabelfrom)))
+ ;;* lme
+
+ ;;* lmx 277 system/sepolicy/private/apexd.te
+@@ -14800,7 +14807,8 @@
+ ;;* lmx 703 system/sepolicy/private/app.te
+
+ (neverallow base_typeattr_293 apk_data_file (file (write create setattr relabelfrom relabelto append unlink link rename)))
+-(neverallow base_typeattr_293 apk_data_file (dir (write create setattr relabelfrom relabelto append unlink link rename)))
++(neverallow unica_t2s_strict_sys_0207 apk_data_file (dir (write)))
++(neverallow base_typeattr_293 apk_data_file (dir (create setattr relabelfrom relabelto append unlink link rename)))
+ (neverallow base_typeattr_293 apk_data_file (lnk_file (write create setattr relabelfrom relabelto append unlink link rename)))
+ (neverallow base_typeattr_293 apk_data_file (chr_file (write create setattr relabelfrom relabelto append unlink link rename)))
+ (neverallow base_typeattr_293 apk_data_file (blk_file (write create setattr relabelfrom relabelto append unlink link rename)))
+@@ -15083,13 +15091,14 @@
+
+ ;;* lmx 831 system/sepolicy/private/app.te
+
+-(neverallow isolated_app_all base_typeattr_297 (file (execute execute_no_trans)))
++(neverallow unica_t2s_strict_sys_0046 base_typeattr_297 (file (execute execute_no_trans)))
++(neverallow isolated_compute_app unica_t2s_strict_sys_0206 (file (execute execute_no_trans)))
+ (neverallow bluetooth base_typeattr_297 (file (execute execute_no_trans)))
+ (neverallow nfc base_typeattr_297 (file (execute execute_no_trans)))
+ (neverallow radio base_typeattr_297 (file (execute execute_no_trans)))
+ (neverallow shared_relro base_typeattr_297 (file (execute execute_no_trans)))
+ (neverallow system_app base_typeattr_297 (file (execute execute_no_trans)))
+-(neverallow sdk_sandbox_all base_typeattr_297 (file (execute execute_no_trans)))
++(neverallow unica_t2s_strict_sys_0010 unica_t2s_strict_sys_0206 (file (execute execute_no_trans)))
+ ;;* lme
+
+ ;;* lmx 840 system/sepolicy/private/app.te
+@@ -15108,12 +15117,10 @@
+
+ ;;* lmx 859 system/sepolicy/private/app.te
+
+-(neverallow base_typeattr_299 apk_data_file (dir (watch watch_reads)))
+ ;;* lme
+
+ ;;* lmx 867 system/sepolicy/private/app.te
+
+-(neverallow base_typeattr_299 apk_data_file (file (watch watch_reads)))
+ ;;* lme
+
+ ;;* lmx 871 system/sepolicy/private/app.te
+@@ -16450,8 +16457,11 @@
+
+ ;;* lmx 193 system/sepolicy/private/app_neverallows.te
+
+-(neverallow base_typeattr_303 base_typeattr_307 (file (create unlink)))
+-(neverallow base_typeattr_303 base_typeattr_307 (dir (create unlink)))
++(neverallow unica_t2s_strict_sys_0203 unica_t2s_strict_sys_0204 (file (create unlink)))
++(neverallow unica_t2s_strict_sys_0201 unica_t2s_strict_sys_0205 (file (create unlink)))
++(neverallow unica_t2s_strict_sys_0200 base_typeattr_307 (dir (create)))
++(neverallow unica_t2s_strict_sys_0201 unica_t2s_strict_sys_0202 (dir (create)))
++(neverallow base_typeattr_303 base_typeattr_307 (dir (unlink)))
+ (neverallow base_typeattr_303 base_typeattr_307 (lnk_file (create unlink)))
+ (neverallow base_typeattr_303 base_typeattr_307 (chr_file (create unlink)))
+ (neverallow base_typeattr_303 base_typeattr_307 (blk_file (create unlink)))
+@@ -17013,17 +17023,16 @@
+
+ ;;* lmx 313 system/sepolicy/private/app_neverallows.te
+
+-(neverallow base_typeattr_310 userdebug_or_eng_prop (file (read)))
+ ;;* lme
+
+ ;;* lmx 327 system/sepolicy/private/app_neverallows.te
+
+-(neverallow base_typeattr_311 mdnsd_socket (sock_file (write)))
++(neverallow unica_t2s_strict_sys_0199 mdnsd_socket (sock_file (write)))
+ ;;* lme
+
+ ;;* lmx 335 system/sepolicy/private/app_neverallows.te
+
+-(neverallow base_typeattr_311 mdnsd (unix_stream_socket (connectto)))
++(neverallow unica_t2s_strict_sys_0199 mdnsd (unix_stream_socket (connectto)))
+ ;;* lme
+
+ ;;* lmx 341 system/sepolicy/private/app_neverallows.te
+@@ -18245,7 +18254,6 @@
+
+ ;;* lmx 219 system/sepolicy/private/artd.te
+
+-(neverallow artd_subprocess_type self (process (setpgid)))
+ ;;* lme
+
+ ;;* lmx 220 system/sepolicy/private/artd.te
+@@ -20342,17 +20350,23 @@
+
+ ;;* lmx 14 system/sepolicy/private/bpfdomain.te
+
+-(neverallow base_typeattr_338 bpffs_type (dir (ioctl read write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent search rmdir)))
++(neverallow base_typeattr_338 bpffs_type (dir (ioctl write create lock relabelfrom relabelto append map unlink link rename execute quotaon audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent rmdir)))
++(neverallow unica_t2s_strict_sys_0194 bpffs_type (dir (read setattr open)))
++(neverallow unica_t2s_strict_sys_0197 bpffs_type (dir (search)))
++(neverallow system_app unica_t2s_strict_sys_0198 (dir (search)))
+ ;;* lme
+
+ ;;* lmx 15 system/sepolicy/private/bpfdomain.te
+
+-(neverallow base_typeattr_338 bpffs_type (lnk_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow base_typeattr_338 bpffs_type (lnk_file (ioctl read write create getattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow unica_t2s_strict_sys_0196 bpffs_type (lnk_file (setattr)))
+ ;;* lme
+
+ ;;* lmx 16 system/sepolicy/private/bpfdomain.te
+
+-(neverallow base_typeattr_338 bpffs_type (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow base_typeattr_338 bpffs_type (file (ioctl write create getattr lock relabelfrom relabelto append unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0194 bpffs_type (file (read setattr open)))
++(neverallow unica_t2s_strict_sys_0195 bpffs_type (file (map)))
+ ;;* lme
+
+ ;;* lmx 18 system/sepolicy/private/bpfdomain.te
+@@ -20498,7 +20512,8 @@
+
+ ;;* lmx 53 system/sepolicy/private/bpfloader.te
+
+-(neverallow base_typeattr_340 bpffs_type (dir (read write create setattr open add_name remove_name)))
++(neverallow unica_t2s_strict_sys_0181 bpffs_type (dir (read setattr open)))
++(neverallow base_typeattr_340 bpffs_type (dir (write create add_name remove_name)))
+ ;;* lme
+
+ ;;* lmx 55 system/sepolicy/private/bpfloader.te
+@@ -20508,73 +20523,90 @@
+
+ ;;* lmx 56 system/sepolicy/private/bpfloader.te
+
+-(neverallow base_typeattr_340 bpffs_type (file (create setattr map rename)))
++(neverallow base_typeattr_340 bpffs_type (file (create rename)))
++(neverallow unica_t2s_strict_sys_0181 bpffs_type (file (setattr)))
++(neverallow unica_t2s_strict_sys_0183 bpffs_type (file (map)))
+ ;;* lme
+
+ ;;* lmx 57 system/sepolicy/private/bpfloader.te
+
+-(neverallow base_typeattr_340 base_typeattr_341 (file (open)))
++(neverallow unica_t2s_strict_sys_0181 base_typeattr_341 (file (open)))
+ ;;* lme
+
+ ;;* lmx 58 system/sepolicy/private/bpfloader.te
+
+-(neverallow base_typeattr_342 bpffs_type (file (open)))
++(neverallow unica_t2s_strict_sys_0193 bpffs_type (file (open)))
+ ;;* lme
+
+ ;;* lmx 59 system/sepolicy/private/bpfloader.te
+
+-(neverallow base_typeattr_343 fs_bpf (file (read getattr)))
++(neverallow unica_t2s_strict_sys_0192 fs_bpf (file (read)))
++(neverallow base_typeattr_343 fs_bpf (file (getattr)))
+ ;;* lme
+
+ ;;* lmx 60 system/sepolicy/private/bpfloader.te
+
+-(neverallow base_typeattr_344 fs_bpf_cputimeinstate (file (read write getattr)))
++(neverallow unica_t2s_strict_sys_0190 fs_bpf_cputimeinstate (file (read)))
++(neverallow base_typeattr_344 fs_bpf_cputimeinstate (file (write)))
++(neverallow unica_t2s_strict_sys_0191 fs_bpf_cputimeinstate (file (getattr)))
+ ;;* lme
+
+ ;;* lmx 61 system/sepolicy/private/bpfloader.te
+
+-(neverallow base_typeattr_345 fs_bpf_wattson (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow base_typeattr_345 fs_bpf_wattson (file (ioctl write create lock relabelfrom append unlink link rename watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow unica_t2s_strict_sys_0189 fs_bpf_wattson (file (read setattr open)))
+ ;;* lme
+
+ ;;* lmx 62 system/sepolicy/private/bpfloader.te
+
+-(neverallow base_typeattr_346 fs_bpf_kernelwakelockduration (file (read write getattr)))
+-(neverallow base_typeattr_346 fs_bpf_wakeupsources (file (read write getattr)))
++(neverallow unica_t2s_strict_sys_0187 fs_bpf_kernelwakelockduration (file (read)))
++(neverallow base_typeattr_346 fs_bpf_kernelwakelockduration (file (write)))
++(neverallow unica_t2s_strict_sys_0188 fs_bpf_kernelwakelockduration (file (getattr)))
++(neverallow unica_t2s_strict_sys_0187 fs_bpf_wakeupsources (file (read)))
++(neverallow base_typeattr_346 fs_bpf_wakeupsources (file (write)))
++(neverallow unica_t2s_strict_sys_0188 fs_bpf_wakeupsources (file (getattr)))
+ ;;* lme
+
+ ;;* lmx 64 system/sepolicy/private/bpfloader.te
+
+-(neverallow base_typeattr_340 fs_bpf_loader (file (read getattr)))
++(neverallow unica_t2s_strict_sys_0181 fs_bpf_loader (file (read)))
++(neverallow unica_t2s_strict_sys_0182 fs_bpf_loader (file (getattr)))
+ ;;* lme
+
+ ;;* lmx 65 system/sepolicy/private/bpfloader.te
+
+-(neverallow base_typeattr_347 fs_bpf_net_private (file (read getattr)))
++(neverallow unica_t2s_strict_sys_0029 fs_bpf_net_private (file (read)))
++(neverallow unica_t2s_strict_sys_0030 fs_bpf_net_private (file (getattr)))
+ ;;* lme
+
+ ;;* lmx 66 system/sepolicy/private/bpfloader.te
+
+-(neverallow base_typeattr_348 fs_bpf_net_shared (file (read getattr)))
++(neverallow unica_t2s_strict_sys_0038 fs_bpf_net_shared (file (read)))
++(neverallow unica_t2s_strict_sys_0039 fs_bpf_net_shared (file (getattr)))
+ ;;* lme
+
+ ;;* lmx 67 system/sepolicy/private/bpfloader.te
+
+-(neverallow base_typeattr_349 fs_bpf_netd_readonly (file (read getattr)))
++(neverallow unica_t2s_strict_sys_0035 fs_bpf_netd_readonly (file (read)))
++(neverallow unica_t2s_strict_sys_0036 fs_bpf_netd_readonly (file (getattr)))
+ ;;* lme
+
+ ;;* lmx 68 system/sepolicy/private/bpfloader.te
+
+-(neverallow base_typeattr_350 fs_bpf_netd_shared (file (read getattr)))
++(neverallow unica_t2s_strict_sys_0032 fs_bpf_netd_shared (file (read)))
++(neverallow unica_t2s_strict_sys_0033 fs_bpf_netd_shared (file (getattr)))
+ ;;* lme
+
+ ;;* lmx 69 system/sepolicy/private/bpfloader.te
+
+-(neverallow base_typeattr_347 fs_bpf_tethering (file (read getattr)))
++(neverallow unica_t2s_strict_sys_0029 fs_bpf_tethering (file (read)))
++(neverallow unica_t2s_strict_sys_0030 fs_bpf_tethering (file (getattr)))
+ ;;* lme
+
+ ;;* lmx 70 system/sepolicy/private/bpfloader.te
+
+-(neverallow base_typeattr_351 fs_bpf_uprobestats (file (read getattr)))
++(neverallow unica_t2s_strict_sys_0185 fs_bpf_uprobestats (file (read)))
++(neverallow unica_t2s_strict_sys_0186 fs_bpf_uprobestats (file (getattr)))
+ ;;* lme
+
+ ;;* lmx 71 system/sepolicy/private/bpfloader.te
+@@ -20584,7 +20616,8 @@
+
+ ;;* lmx 73 system/sepolicy/private/bpfloader.te
+
+-(neverallow base_typeattr_340 bpffs_type (lnk_file (ioctl write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow base_typeattr_340 bpffs_type (lnk_file (ioctl write create getattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow unica_t2s_strict_sys_0184 bpffs_type (lnk_file (setattr)))
+ ;;* lme
+
+ ;;* lmx 74 system/sepolicy/private/bpfloader.te
+@@ -20609,7 +20642,10 @@
+
+ ;;* lmx 81 system/sepolicy/private/bpfloader.te
+
+-(neverallow base_typeattr_340 fs_bpf_loader (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow base_typeattr_340 fs_bpf_loader (file (ioctl write create lock relabelfrom relabelto append unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0181 fs_bpf_loader (file (read setattr open)))
++(neverallow unica_t2s_strict_sys_0182 fs_bpf_loader (file (getattr)))
++(neverallow unica_t2s_strict_sys_0183 fs_bpf_loader (file (map)))
+ ;;* lme
+
+ ;;* lmx 83 system/sepolicy/private/bpfloader.te
+@@ -20624,7 +20660,9 @@
+
+ ;;* lmx 86 system/sepolicy/private/bpfloader.te
+
+-(neverallow base_typeattr_355 fs_bpf_vendor (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow base_typeattr_355 fs_bpf_vendor (file (ioctl write create lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0179 fs_bpf_vendor (file (read setattr open)))
++(neverallow unica_t2s_strict_sys_0180 fs_bpf_vendor (file (getattr)))
+ ;;* lme
+
+ ;;* lmx 88 system/sepolicy/private/bpfloader.te
+@@ -20641,7 +20679,7 @@
+
+ ;;* lmx 93 system/sepolicy/private/bpfloader.te
+
+-(neverallow base_typeattr_340 proc_bpf (file (write)))
++(neverallow unica_t2s_strict_sys_0178 proc_bpf (file (write)))
+ ;;* lme
+
+ ;;* lmx 3 system/sepolicy/private/bufferhubd.te
+@@ -21555,13 +21593,13 @@
+
+ ;;* lmx 64 system/sepolicy/private/charger_type.te
+
+-(neverallow base_typeattr_362 charger_status_prop (property_service (set)))
++(neverallow unica_t2s_strict_sys_0177 charger_status_prop (property_service (set)))
+ ;;* lme
+
+ ;;* lmx 76 system/sepolicy/private/charger_type.te
+
+ (neverallow base_typeattr_363 charger_config_prop (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
+-(neverallow base_typeattr_363 charger_status_prop (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow base_typeattr_363 charger_status_prop (file (ioctl write create setattr lock relabelfrom append unlink link rename watch watch_mount watch_sb watch_with_perm watch_reads)))
+ ;;* lme
+
+ ;;* lmx 8 system/sepolicy/private/clatd.te
+@@ -22448,7 +22486,8 @@
+
+ ;;* lmx 147 system/sepolicy/private/coredomain.te
+
+-(neverallow base_typeattr_372 sysfs (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow unica_t2s_strict_sys_0176 sysfs (file (ioctl read lock open watch watch_reads)))
++(neverallow base_typeattr_372 sysfs (file (write create setattr relabelfrom append unlink link rename watch_mount watch_sb watch_with_perm)))
+ ;;* lme
+
+ ;;* lmx 147 system/sepolicy/private/coredomain.te
+@@ -22459,7 +22498,10 @@
+
+ ;;* lmx 147 system/sepolicy/private/coredomain.te
+
+-(neverallow coredomain debugfs (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow unica_t2s_strict_sys_0173 debugfs (file (ioctl lock watch watch_reads)))
++(neverallow unica_t2s_strict_sys_0174 debugfs (file (read open)))
++(neverallow unica_t2s_strict_sys_0175 debugfs (file (write setattr relabelfrom)))
++(neverallow coredomain debugfs (file (create append unlink link rename watch_mount watch_sb watch_with_perm)))
+ ;;* lme
+
+ ;;* lmx 147 system/sepolicy/private/coredomain.te
+@@ -22474,7 +22516,8 @@
+
+ ;;* lmx 147 system/sepolicy/private/coredomain.te
+
+-(neverallow base_typeattr_376 pstorefs (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow unica_t2s_strict_sys_0172 pstorefs (file (ioctl read lock open watch watch_reads)))
++(neverallow base_typeattr_376 pstorefs (file (write create setattr relabelfrom append unlink link rename watch_mount watch_sb watch_with_perm)))
+ ;;* lme
+
+ ;;* lmx 147 system/sepolicy/private/coredomain.te
+@@ -22506,7 +22549,7 @@
+
+ ;;* lmx 270 system/sepolicy/private/coredomain.te
+
+-(neverallow coredomain tee_device (chr_file (ioctl read write append open)))
++(neverallow unica_t2s_strict_sys_0171 tee_device (chr_file (ioctl read write append open)))
+ ;;* lme
+
+ ;;* lmx 12 system/sepolicy/private/cppreopts.te
+@@ -22674,12 +22717,16 @@
+
+ ;;* lmx 30 system/sepolicy/private/cpustatsd.te
+
+-(neverallow base_typeattr_382 fs_bpf_cpustats_events (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow base_typeattr_382 fs_bpf_cpustats_events (file (ioctl write create lock relabelfrom relabelto append unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0169 fs_bpf_cpustats_events (file (read setattr map open)))
++(neverallow unica_t2s_strict_sys_0170 fs_bpf_cpustats_events (file (getattr)))
+ ;;* lme
+
+ ;;* lmx 31 system/sepolicy/private/cpustatsd.te
+
+-(neverallow base_typeattr_382 fs_bpf_cpustats_x86_perf (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow base_typeattr_382 fs_bpf_cpustats_x86_perf (file (ioctl write create lock relabelfrom relabelto append unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0169 fs_bpf_cpustats_x86_perf (file (read setattr map open)))
++(neverallow unica_t2s_strict_sys_0170 fs_bpf_cpustats_x86_perf (file (getattr)))
+ ;;* lme
+
+ (dontaudit crash_dump dev_type (chr_file (read write)))
+@@ -22878,7 +22925,7 @@
+ (neverallow crash_dump logd (process (sigkill sigstop signal ptrace)))
+ (neverallow crash_dump ueventd (process (sigkill sigstop signal ptrace)))
+ (neverallow crash_dump vendor_init (process (sigkill sigstop signal ptrace)))
+-(neverallow crash_dump vold (process (sigkill sigstop signal ptrace)))
++(neverallow crash_dump vold (process (sigkill sigstop signal)))
+ ;;* lme
+
+ ;;* lmx 149 system/sepolicy/private/crash_dump.te
+@@ -23042,7 +23089,8 @@
+
+ ;;* lmx 9 system/sepolicy/private/crosvm.te
+
+-(neverallow base_typeattr_386 kvm_device (chr_file (ioctl read write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow base_typeattr_386 kvm_device (chr_file (ioctl read write create lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0168 kvm_device (chr_file (setattr)))
+ ;;* lme
+
+ ;;* lmx 10 system/sepolicy/private/crosvm.te
+@@ -23062,7 +23110,8 @@
+
+ ;;* lmx 16 system/sepolicy/private/crosvm.te
+
+-(neverallow base_typeattr_389 vm_manager_device_type (chr_file (ioctl read write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow base_typeattr_389 vm_manager_device_type (chr_file (ioctl read write create lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0167 vm_manager_device_type (chr_file (setattr)))
+ ;;* lme
+
+ (typetransition crosvm_domain tmpfs file crosvm_domain_tmpfs)
+@@ -23401,7 +23450,9 @@
+
+ ;;* lmx 230 system/sepolicy/private/crosvm.te
+
+-(neverallow crosvm_domain base_typeattr_390 (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow crosvm_domain base_typeattr_390 (file (ioctl write create setattr lock relabelfrom relabelto append unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0164 base_typeattr_390 (file (read getattr map open)))
++(neverallow unica_t2s_strict_sys_0165 unica_t2s_strict_sys_0166 (file (read getattr map open)))
+ ;;* lme
+
+ ;;* lmx 256 system/sepolicy/private/crosvm.te
+@@ -23539,7 +23590,8 @@
+
+ ;;* lmx 69 system/sepolicy/private/crosvm_vu_fs.te
+
+-(neverallow crosvm_vu_fs base_typeattr_393 (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow crosvm_vu_fs base_typeattr_393 (file (ioctl write create setattr lock relabelfrom relabelto append unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow crosvm_vu_fs unica_t2s_strict_sys_0163 (file (read getattr map open)))
+ ;;* lme
+
+ ;;* lmx 87 system/sepolicy/private/crosvm_vu_fs.te
+@@ -26220,7 +26272,8 @@
+
+ ;;* lmx 703 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_419 hw_random_device (chr_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0162 hw_random_device (chr_file (ioctl read getattr setattr lock map open watch watch_reads)))
++(neverallow base_typeattr_419 hw_random_device (chr_file (write create relabelfrom relabelto append unlink link rename execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm execute_no_trans entrypoint)))
+ ;;* lme
+
+ ;;* lmx 709 system/sepolicy/private/domain.te
+@@ -26272,7 +26325,8 @@
+
+ ;;* lmx 748 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_361 binderfs_logs (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow unica_t2s_strict_sys_0108 binderfs_logs (file (ioctl read lock open watch watch_reads)))
++(neverallow base_typeattr_361 binderfs_logs (file (write create setattr relabelfrom append unlink link rename watch_mount watch_sb watch_with_perm)))
+ (neverallow base_typeattr_361 binderfs_logs_proc (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
+ ;;* lme
+
+@@ -26298,7 +26352,8 @@
+
+ ;;* lmx 765 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_425 block_device (blk_file (read write open)))
++(neverallow unica_t2s_strict_sys_0161 block_device (blk_file (read open)))
++(neverallow base_typeattr_425 block_device (blk_file (write)))
+ ;;* lme
+
+ ;;* lmx 770 system/sepolicy/private/domain.te
+@@ -26733,7 +26788,9 @@
+ ;;* lmx 1036 system/sepolicy/private/domain.te
+
+ (neverallow base_typeattr_442 core_data_file_type (sock_file (create setattr lock relabelfrom relabelto map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+-(neverallow base_typeattr_442 coredomain_socket (sock_file (create setattr lock relabelfrom relabelto map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow base_typeattr_442 coredomain_socket (sock_file (create setattr relabelfrom relabelto unlink link rename execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm)))
++(neverallow unica_t2s_strict_sys_0159 coredomain_socket (sock_file (lock map open watch watch_reads)))
++(neverallow vr_hwc unica_t2s_strict_sys_0160 (sock_file (lock map open watch watch_reads)))
+ (neverallow base_typeattr_442 unlabeled (sock_file (create setattr lock relabelfrom relabelto map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+ ;;* lme
+
+@@ -26749,7 +26806,10 @@
+
+ ;;* lmx 1090 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_446 base_typeattr_447 (file (create setattr lock relabelfrom relabelto unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0156 base_typeattr_447 (file (create setattr lock unlink rename open watch watch_reads)))
++(neverallow virtual_face unica_t2s_strict_sys_0157 (file (create setattr lock unlink rename open watch watch_reads)))
++(neverallow virtual_fingerprint unica_t2s_strict_sys_0158 (file (create setattr lock unlink rename open watch watch_reads)))
++(neverallow base_typeattr_446 base_typeattr_447 (file (relabelfrom relabelto link execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm execute_no_trans entrypoint)))
+ (neverallow base_typeattr_446 base_typeattr_447 (lnk_file (create setattr lock relabelfrom relabelto unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+ (neverallow base_typeattr_446 base_typeattr_447 (chr_file (create setattr lock relabelfrom relabelto unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+ (neverallow base_typeattr_446 base_typeattr_447 (blk_file (create setattr lock relabelfrom relabelto unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+@@ -26775,12 +26835,25 @@
+
+ ;;* lmx 1116 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_449 base_typeattr_450 (dir (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent search rmdir)))
++(neverallow unica_t2s_strict_sys_0153 base_typeattr_450 (dir (ioctl read write getattr lock open watch watch_reads add_name remove_name search)))
++(neverallow virtual_face unica_t2s_strict_sys_0154 (dir (ioctl read write getattr lock open watch watch_reads add_name remove_name search)))
++(neverallow virtual_fingerprint unica_t2s_strict_sys_0155 (dir (ioctl read write getattr lock open watch watch_reads add_name remove_name search)))
++(neverallow base_typeattr_449 base_typeattr_450 (dir (create setattr relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm reparent rmdir)))
+ ;;* lme
+
+ ;;* lmx 1133 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_451 core_data_file_type (file (create setattr lock relabelfrom relabelto unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0143 core_data_file_type (file (create setattr rename)))
++(neverallow unica_t2s_strict_sys_0144 unica_t2s_strict_sys_0145 (file (create setattr rename)))
++(neverallow unica_t2s_strict_sys_0114 unica_t2s_strict_sys_0146 (file (create setattr rename)))
++(neverallow unica_t2s_strict_sys_0147 unica_t2s_strict_sys_0148 (file (lock open watch watch_reads)))
++(neverallow unica_t2s_strict_sys_0149 unica_t2s_strict_sys_0150 (file (lock open watch watch_reads)))
++(neverallow unica_t2s_strict_sys_0114 unica_t2s_strict_sys_0151 (file (lock open watch watch_reads)))
++(neverallow base_typeattr_451 core_data_file_type (file (relabelfrom relabelto link execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0152 core_data_file_type (file (unlink)))
++(neverallow unica_t2s_strict_sys_0144 unica_t2s_strict_sys_0145 (file (unlink)))
++(neverallow unica_t2s_strict_sys_0114 unica_t2s_strict_sys_0146 (file (unlink)))
++(neverallow tzdatacheck unica_t2s_strict_sys_0148 (file (unlink)))
+ (neverallow base_typeattr_451 core_data_file_type (lnk_file (create setattr lock relabelfrom relabelto unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+ (neverallow base_typeattr_451 core_data_file_type (chr_file (create setattr lock relabelfrom relabelto unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+ (neverallow base_typeattr_451 core_data_file_type (blk_file (create setattr lock relabelfrom relabelto unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+@@ -26790,7 +26863,8 @@
+
+ ;;* lmx 1133 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_452 base_typeattr_453 (file (create setattr lock relabelfrom relabelto unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow base_typeattr_452 base_typeattr_453 (file (create setattr relabelfrom relabelto unlink link rename execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm execute_no_trans entrypoint)))
++(neverallow vendor_init unica_t2s_strict_sys_0142 (file (lock open watch watch_reads)))
+ (neverallow base_typeattr_452 base_typeattr_453 (lnk_file (create setattr lock relabelfrom relabelto unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+ (neverallow base_typeattr_452 base_typeattr_453 (chr_file (create setattr lock relabelfrom relabelto unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+ (neverallow base_typeattr_452 base_typeattr_453 (blk_file (create setattr lock relabelfrom relabelto unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+@@ -26805,12 +26879,26 @@
+
+ ;;* lmx 1157 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_451 base_typeattr_454 (dir (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent search rmdir)))
++(neverallow unica_t2s_strict_sys_0129 unica_t2s_strict_sys_0130 (dir (ioctl read watch watch_reads)))
++(neverallow unica_t2s_strict_sys_0131 base_typeattr_454 (dir (write add_name remove_name)))
++(neverallow unica_t2s_strict_sys_0114 unica_t2s_strict_sys_0132 (dir (write add_name remove_name)))
++(neverallow tzdatacheck unica_t2s_strict_sys_0130 (dir (write add_name remove_name)))
++(neverallow unica_t2s_strict_sys_0133 base_typeattr_454 (dir (create setattr rename reparent rmdir)))
++(neverallow tzdatacheck unica_t2s_strict_sys_0130 (dir (create setattr rename reparent rmdir)))
++(neverallow unica_t2s_strict_sys_0134 unica_t2s_strict_sys_0130 (dir (getattr)))
++(neverallow unica_t2s_strict_sys_0135 unica_t2s_strict_sys_0136 (dir (getattr)))
++(neverallow unica_t2s_strict_sys_0137 unica_t2s_strict_sys_0130 (dir (lock open)))
++(neverallow unica_t2s_strict_sys_0114 unica_t2s_strict_sys_0138 (dir (lock open)))
++(neverallow base_typeattr_451 base_typeattr_454 (dir (relabelfrom relabelto append map unlink link execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm)))
++(neverallow unica_t2s_strict_sys_0139 unica_t2s_strict_sys_0136 (dir (search)))
++(neverallow unica_t2s_strict_sys_0140 unica_t2s_strict_sys_0141 (dir (search)))
+ ;;* lme
+
+ ;;* lmx 1157 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_452 base_typeattr_455 (dir (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent search rmdir)))
++(neverallow vendor_init unica_t2s_strict_sys_0127 (dir (ioctl read lock open watch watch_reads)))
++(neverallow base_typeattr_452 base_typeattr_455 (dir (write create setattr relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm add_name remove_name reparent rmdir)))
++(neverallow vendor_init unica_t2s_strict_sys_0128 (dir (getattr search)))
+ ;;* lme
+
+ ;;* lmx 1157 system/sepolicy/private/domain.te
+@@ -26845,7 +26933,13 @@
+
+ ;;* lmx 1237 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_460 base_typeattr_461 (file (execute execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0118 base_typeattr_461 (file (execute)))
++(neverallow unica_t2s_strict_sys_0114 unica_t2s_strict_sys_0124 (file (execute)))
++(neverallow prophide unica_t2s_strict_sys_0125 (file (execute)))
++(neverallow unica_t2s_strict_sys_0118 base_typeattr_461 (file (execute_no_trans)))
++(neverallow unica_t2s_strict_sys_0119 unica_t2s_strict_sys_0124 (file (execute_no_trans)))
++(neverallow unica_t2s_strict_sys_0120 base_typeattr_461 (file (entrypoint)))
++(neverallow prophide unica_t2s_strict_sys_0126 (file (entrypoint)))
+ ;;* lme
+
+ ;;* lmx 1262 system/sepolicy/private/domain.te
+@@ -26855,7 +26949,8 @@
+
+ ;;* lmx 1262 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_241 base_typeattr_463 (file (entrypoint)))
++(neverallow unica_t2s_strict_sys_0122 base_typeattr_463 (file (entrypoint)))
++(neverallow prophide unica_t2s_strict_sys_0123 (file (entrypoint)))
+ ;;* lme
+
+ ;;* lmx 1279 system/sepolicy/private/domain.te
+@@ -26870,7 +26965,21 @@
+
+ ;;* lmx 1311 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_460 base_typeattr_468 (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0112 base_typeattr_468 (file (ioctl lock watch watch_reads)))
++(neverallow hal_proca_default unica_t2s_strict_sys_0113 (file (ioctl lock watch watch_reads)))
++(neverallow unica_t2s_strict_sys_0114 unica_t2s_strict_sys_0115 (file (ioctl lock watch watch_reads)))
++(neverallow unica_t2s_strict_sys_0116 base_typeattr_468 (file (read getattr map open)))
++(neverallow hal_proca_default unica_t2s_strict_sys_0113 (file (read getattr map open)))
++(neverallow unica_t2s_strict_sys_0114 unica_t2s_strict_sys_0115 (file (read getattr map open)))
++(neverallow prophide unica_t2s_strict_sys_0117 (file (read getattr map open)))
++(neverallow base_typeattr_460 base_typeattr_468 (file (write create setattr relabelfrom relabelto append unlink link rename quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm)))
++(neverallow unica_t2s_strict_sys_0118 base_typeattr_468 (file (execute)))
++(neverallow unica_t2s_strict_sys_0114 unica_t2s_strict_sys_0115 (file (execute)))
++(neverallow prophide unica_t2s_strict_sys_0117 (file (execute)))
++(neverallow unica_t2s_strict_sys_0118 base_typeattr_468 (file (execute_no_trans)))
++(neverallow unica_t2s_strict_sys_0119 unica_t2s_strict_sys_0115 (file (execute_no_trans)))
++(neverallow unica_t2s_strict_sys_0120 base_typeattr_468 (file (entrypoint)))
++(neverallow prophide unica_t2s_strict_sys_0121 (file (entrypoint)))
+ ;;* lme
+
+ ;;* lmx 1351 system/sepolicy/private/domain.te
+@@ -27110,7 +27219,7 @@
+
+ ;;* lmx 1654 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_492 sysfs_batteryinfo (file (read open)))
++(neverallow unica_t2s_strict_sys_0111 sysfs_batteryinfo (file (read open)))
+ ;;* lme
+
+ ;;* lmx 1677 system/sepolicy/private/domain.te
+@@ -27149,7 +27258,8 @@
+
+ ;;* lmx 1713 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_496 debugfs_tracing_printk_formats (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow base_typeattr_496 debugfs_tracing_printk_formats (file (ioctl read write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0110 debugfs_tracing_printk_formats (file (getattr)))
+ ;;* lme
+
+ ;;* lmx 1736 system/sepolicy/private/domain.te
+@@ -27359,7 +27469,8 @@
+
+ ;;* lmx 2132 system/sepolicy/private/domain.te
+
+-(neverallow domain base_typeattr_519 (filesystem (mount remount relabelfrom relabelto)))
++(neverallow unica_t2s_strict_sys_0109 base_typeattr_519 (filesystem (mount remount relabelfrom)))
++(neverallow domain base_typeattr_519 (filesystem (relabelto)))
+ ;;* lme
+
+ ;;* lmx 2151 system/sepolicy/private/domain.te
+@@ -27405,7 +27516,8 @@
+
+ ;;* lmx 2178 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_361 debugfs_kprobes (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow base_typeattr_361 debugfs_kprobes (file (ioctl read write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0108 debugfs_kprobes (file (getattr)))
+ ;;* lme
+
+ ;;* lmx 2182 system/sepolicy/private/domain.te
+@@ -27481,7 +27593,9 @@
+
+ ;;* lmx 2222 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_527 base_typeattr_528 (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow base_typeattr_527 base_typeattr_528 (file (ioctl read write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0105 base_typeattr_528 (file (getattr)))
++(neverallow unica_t2s_strict_sys_0106 unica_t2s_strict_sys_0107 (file (getattr)))
+ ;;* lme
+
+ ;;* lmx 2276 system/sepolicy/private/domain.te
+@@ -27491,12 +27605,16 @@
+
+ ;;* lmx 2292 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_529 base_typeattr_248 (binder (impersonate call set_context_mgr transfer)))
++(neverallow base_typeattr_529 base_typeattr_248 (binder (impersonate call set_context_mgr)))
++(neverallow unica_t2s_strict_sys_0102 base_typeattr_248 (binder (transfer)))
++(neverallow unica_t2s_strict_sys_0103 unica_t2s_strict_sys_0104 (binder (transfer)))
+ ;;* lme
+
+ ;;* lmx 2293 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_248 base_typeattr_529 (binder (impersonate call set_context_mgr transfer)))
++(neverallow base_typeattr_248 base_typeattr_529 (binder (impersonate set_context_mgr)))
++(neverallow unica_t2s_strict_sys_0100 base_typeattr_529 (binder (call transfer)))
++(neverallow servicemanager unica_t2s_strict_sys_0101 (binder (call transfer)))
+ ;;* lme
+
+ ;;* lmx 2306 system/sepolicy/private/domain.te
+@@ -27524,17 +27642,67 @@
+
+ ;;* lmx 2335 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_531 proc_kallsyms (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow base_typeattr_531 proc_kallsyms (file (ioctl write create relabelfrom relabelto append unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0096 proc_kallsyms (file (read map open)))
++(neverallow unica_t2s_strict_sys_0097 proc_kallsyms (file (getattr)))
++(neverallow unica_t2s_strict_sys_0098 proc_kallsyms (file (setattr)))
++(neverallow unica_t2s_strict_sys_0099 proc_kallsyms (file (lock)))
+ ;;* lme
+
+ ;;* lmx 2342 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_532 base_typeattr_533 (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow unica_t2s_strict_sys_0063 unica_t2s_strict_sys_0064 (file (ioctl lock)))
++(neverallow unica_t2s_strict_sys_0065 unica_t2s_strict_sys_0066 (file (ioctl lock)))
++(neverallow unica_t2s_strict_sys_0067 unica_t2s_strict_sys_0068 (file (ioctl lock)))
++(neverallow dumpstate unica_t2s_strict_sys_0069 (file (ioctl lock)))
++(neverallow hal_dumpstate_default unica_t2s_strict_sys_0070 (file (ioctl lock)))
++(neverallow unica_t2s_strict_sys_0071 unica_t2s_strict_sys_0072 (file (ioctl lock)))
++(neverallow system_app unica_t2s_strict_sys_0073 (file (ioctl lock)))
++(neverallow system_server unica_t2s_strict_sys_0074 (file (ioctl lock)))
++(neverallow unica_t2s_strict_sys_0075 base_typeattr_533 (file (read)))
++(neverallow unica_t2s_strict_sys_0076 unica_t2s_strict_sys_0077 (file (read)))
++(neverallow unica_t2s_strict_sys_0078 unica_t2s_strict_sys_0079 (file (read)))
++(neverallow audioserver unica_t2s_strict_sys_0080 (file (read)))
++(neverallow dumpstate unica_t2s_strict_sys_0069 (file (read)))
++(neverallow hal_dumpstate_default unica_t2s_strict_sys_0070 (file (read)))
++(neverallow unica_t2s_strict_sys_0071 unica_t2s_strict_sys_0081 (file (read)))
++(neverallow system_app unica_t2s_strict_sys_0082 (file (read)))
++(neverallow system_server unica_t2s_strict_sys_0083 (file (read)))
++(neverallow wland unica_t2s_strict_sys_0084 (file (read)))
++(neverallow wlbtd unica_t2s_strict_sys_0085 (file (read)))
++(neverallow unica_t2s_strict_sys_0086 base_typeattr_533 (file (write)))
++(neverallow init unica_t2s_strict_sys_0087 (file (write)))
++(neverallow unica_t2s_strict_sys_0088 unica_t2s_strict_sys_0079 (file (write)))
++(neverallow base_typeattr_532 base_typeattr_533 (file (create unlink link rename watch_mount watch_sb watch_with_perm)))
++(neverallow unica_t2s_strict_sys_0089 base_typeattr_533 (file (setattr)))
++(neverallow unica_t2s_strict_sys_0090 base_typeattr_533 (file (relabelfrom)))
++(neverallow unica_t2s_strict_sys_0086 base_typeattr_533 (file (append)))
++(neverallow unica_t2s_strict_sys_0091 unica_t2s_strict_sys_0079 (file (append)))
++(neverallow unica_t2s_strict_sys_0092 unica_t2s_strict_sys_0064 (file (open)))
++(neverallow unica_t2s_strict_sys_0065 unica_t2s_strict_sys_0066 (file (open)))
++(neverallow unica_t2s_strict_sys_0093 unica_t2s_strict_sys_0068 (file (open)))
++(neverallow dumpstate unica_t2s_strict_sys_0069 (file (open)))
++(neverallow hal_dumpstate_default unica_t2s_strict_sys_0070 (file (open)))
++(neverallow unica_t2s_strict_sys_0071 unica_t2s_strict_sys_0072 (file (open)))
++(neverallow system_app unica_t2s_strict_sys_0073 (file (open)))
++(neverallow system_server unica_t2s_strict_sys_0074 (file (open)))
++(neverallow unica_t2s_strict_sys_0094 base_typeattr_533 (file (watch watch_reads)))
++(neverallow unica_t2s_strict_sys_0076 unica_t2s_strict_sys_0077 (file (watch watch_reads)))
++(neverallow unica_t2s_strict_sys_0067 unica_t2s_strict_sys_0079 (file (watch watch_reads)))
++(neverallow audioserver unica_t2s_strict_sys_0080 (file (watch watch_reads)))
++(neverallow dumpstate unica_t2s_strict_sys_0069 (file (watch watch_reads)))
++(neverallow hal_dumpstate_default unica_t2s_strict_sys_0070 (file (watch watch_reads)))
++(neverallow hal_dumpstate_impl unica_t2s_strict_sys_0081 (file (watch watch_reads)))
++(neverallow hal_memtrack_default unica_t2s_strict_sys_0095 (file (watch watch_reads)))
++(neverallow system_app unica_t2s_strict_sys_0082 (file (watch watch_reads)))
++(neverallow system_server unica_t2s_strict_sys_0083 (file (watch watch_reads)))
++(neverallow wland unica_t2s_strict_sys_0084 (file (watch watch_reads)))
+ ;;* lme
+
+ ;;* lmx 2359 system/sepolicy/private/domain.te
+
+-(neverallow base_typeattr_534 sysfs_devices_cs_etm (file (write create setattr relabelfrom append unlink link rename)))
++(neverallow base_typeattr_534 sysfs_devices_cs_etm (file (write create append unlink link rename)))
++(neverallow unica_t2s_strict_sys_0062 sysfs_devices_cs_etm (file (setattr relabelfrom)))
+ ;;* lme
+
+ ;;* lmx 2371 system/sepolicy/private/domain.te
+@@ -27649,17 +27817,20 @@
+
+ ;;* lmx 2438 system/sepolicy/private/domain.te
+
+-(neverallow domain proc (filesystem (associate)))
++(neverallow unica_t2s_strict_sys_0061 proc (filesystem (associate)))
+ ;;* lme
+
+ ;;* lmx 2439 system/sepolicy/private/domain.te
+
+-(neverallow domain domain (dir (write add_name remove_name)))
++(neverallow unica_t2s_strict_sys_0059 domain (dir (write add_name remove_name)))
++(neverallow hal_ssu_default unica_t2s_strict_sys_0060 (dir (write add_name remove_name)))
++(neverallow netd unica_t2s_strict_sys_0058 (dir (write add_name remove_name)))
+ ;;* lme
+
+ ;;* lmx 2440 system/sepolicy/private/domain.te
+
+-(neverallow domain domain (file (create)))
++(neverallow unica_t2s_strict_sys_0057 domain (file (create)))
++(neverallow netd unica_t2s_strict_sys_0058 (file (create)))
+ ;;* lme
+
+ ;;* lmx 2445 system/sepolicy/private/domain.te
+@@ -29913,7 +30084,6 @@
+
+ ;;* lmx 493 system/sepolicy/private/dumpstate.te
+
+-(neverallow dumpstate vold (binder (call)))
+ ;;* lme
+
+ (dontaudit dumpstate hal_service_type (service_manager (find)))
+@@ -30718,7 +30888,8 @@
+
+ ;;* lmx 86 system/sepolicy/private/early_virtmgr.te
+
+-(neverallow base_typeattr_549 vm_data_file (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow base_typeattr_549 vm_data_file (file (ioctl lock append link rename watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow unica_t2s_strict_sys_0056 vm_data_file (file (read write create setattr relabelfrom unlink open)))
+ ;;* lme
+
+ ;;* lmx 89 system/sepolicy/private/early_virtmgr.te
+@@ -32340,7 +32511,7 @@
+
+ ;;* lmx 58 system/sepolicy/private/fsck_untrusted.te
+
+-(neverallow fsck_untrusted self (capability (setgid setuid sys_admin)))
++(neverallow fsck_untrusted self (capability (setgid setuid)))
+ (neverallow fsck_untrusted self (cap_userns (setgid setuid sys_admin)))
+ ;;* lme
+
+@@ -33896,7 +34067,8 @@
+
+ ;;* lmx 188 system/sepolicy/private/gsid.te
+
+-(neverallow base_typeattr_576 base_typeattr_577 (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0055 base_typeattr_577 (file (ioctl read getattr lock map open watch watch_reads)))
++(neverallow base_typeattr_576 base_typeattr_577 (file (write create setattr relabelfrom relabelto append unlink link rename execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm execute_no_trans entrypoint)))
+ (neverallow base_typeattr_576 base_typeattr_577 (lnk_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+ (neverallow base_typeattr_576 base_typeattr_577 (chr_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+ (neverallow base_typeattr_576 base_typeattr_577 (blk_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+@@ -35315,7 +35487,7 @@
+
+ ;;* lmx 9 system/sepolicy/private/hal_can.te
+
+-(neverallow base_typeattr_614 hal_can_bus_hwservice (hwservice_manager (find)))
++(neverallow unica_t2s_strict_sys_0054 hal_can_bus_hwservice (hwservice_manager (find)))
+ ;;* lme
+
+ ;;* lmx 12 system/sepolicy/private/hal_can.te
+@@ -35810,7 +35982,8 @@
+
+ ;;* lmx 45 system/sepolicy/private/hal_configstore.te
+
+-(neverallow hal_configstore_server base_typeattr_626 (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow hal_configstore_default unica_t2s_strict_sys_0053 (file (ioctl read getattr lock map open watch watch_reads)))
++(neverallow hal_configstore_server base_typeattr_626 (file (write create setattr relabelfrom relabelto append unlink link rename execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm execute_no_trans entrypoint)))
+ (neverallow hal_configstore_server base_typeattr_626 (sock_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+ (neverallow hal_configstore_server base_typeattr_626 (fifo_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+ ;;* lme
+@@ -45239,7 +45412,7 @@
+
+ ;;* lmx 830 system/sepolicy/private/init.te
+
+-(neverallow base_typeattr_418 init (process (transition)))
++(neverallow unica_t2s_strict_sys_0052 init (process (transition)))
+ ;;* lme
+
+ ;;* lmx 831 system/sepolicy/private/init.te
+@@ -45260,12 +45433,12 @@
+ ;;* lmx 838 system/sepolicy/private/init.te
+
+ (neverallow init fs_type (file (execute_no_trans)))
+-(neverallow init file_type (file (execute_no_trans)))
++(neverallow init unica_t2s_strict_sys_0051 (file (execute_no_trans)))
+ ;;* lme
+
+ ;;* lmx 847 system/sepolicy/private/init.te
+
+-(neverallow init base_typeattr_248 (process (noatsecure)))
++(neverallow init unica_t2s_strict_sys_0050 (process (noatsecure)))
+ ;;* lme
+
+ ;;* lmx 850 system/sepolicy/private/init.te
+@@ -45315,7 +45488,7 @@
+
+ ;;* lmx 876 system/sepolicy/private/init.te
+
+-(neverallow base_typeattr_247 vts_status_prop (property_service (set)))
++(neverallow unica_t2s_strict_sys_0049 vts_status_prop (property_service (set)))
+ ;;* lme
+
+ ;;* lmx 879 system/sepolicy/private/init.te
+@@ -46489,7 +46662,8 @@
+
+ ;;* lmx 60 system/sepolicy/private/isolated_app_all.te
+
+-(neverallow isolated_app_all app_data_file_type (file (open)))
++(neverallow isolated_app unica_t2s_strict_sys_0047 (file (open)))
++(neverallow isolated_compute_app unica_t2s_strict_sys_0048 (file (open)))
+ ;;* lme
+
+ ;;* lmx 65 system/sepolicy/private/isolated_app_all.te
+@@ -46544,22 +46718,28 @@
+
+ ;;* lmx 101 system/sepolicy/private/isolated_app_all.te
+
+-(neverallow isolated_app_all sdcard_type (dir (ioctl read write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent search rmdir)))
+-(neverallow isolated_app_all fuse (dir (ioctl read write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent search rmdir)))
+-(neverallow isolated_app_all mnt_user_file (dir (ioctl read write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent search rmdir)))
+-(neverallow isolated_app_all storage_file (dir (ioctl read write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent search rmdir)))
++(neverallow unica_t2s_strict_sys_0046 sdcard_type (dir (ioctl read write create setattr lock rename open watch watch_reads add_name remove_name reparent search rmdir)))
++(neverallow isolated_app_all sdcard_type (dir (relabelfrom relabelto append map unlink link execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm)))
++(neverallow unica_t2s_strict_sys_0046 fuse (dir (ioctl read write create setattr lock rename open watch watch_reads add_name remove_name reparent search rmdir)))
++(neverallow isolated_app_all fuse (dir (relabelfrom relabelto append map unlink link execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm)))
++(neverallow unica_t2s_strict_sys_0046 mnt_user_file (dir (ioctl read lock open watch watch_reads search)))
++(neverallow isolated_app_all mnt_user_file (dir (write create setattr relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm add_name remove_name reparent rmdir)))
++(neverallow unica_t2s_strict_sys_0046 storage_file (dir (ioctl read lock open watch watch_reads search)))
++(neverallow isolated_app_all storage_file (dir (write create setattr relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm add_name remove_name reparent rmdir)))
+ ;;* lme
+
+ ;;* lmx 102 system/sepolicy/private/isolated_app_all.te
+
+ (neverallow isolated_app_all mnt_user_file (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+-(neverallow isolated_app_all mnt_user_file (lnk_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow unica_t2s_strict_sys_0046 mnt_user_file (lnk_file (ioctl read getattr lock map open watch watch_reads)))
++(neverallow isolated_app_all mnt_user_file (lnk_file (write create setattr relabelfrom relabelto append unlink link rename execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm)))
+ (neverallow isolated_app_all mnt_user_file (chr_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+ (neverallow isolated_app_all mnt_user_file (blk_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+ (neverallow isolated_app_all mnt_user_file (sock_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+ (neverallow isolated_app_all mnt_user_file (fifo_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+ (neverallow isolated_app_all storage_file (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+-(neverallow isolated_app_all storage_file (lnk_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow unica_t2s_strict_sys_0046 storage_file (lnk_file (ioctl read getattr lock map open watch watch_reads)))
++(neverallow isolated_app_all storage_file (lnk_file (write create setattr relabelfrom relabelto append unlink link rename execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm)))
+ (neverallow isolated_app_all storage_file (chr_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+ (neverallow isolated_app_all storage_file (blk_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+ (neverallow isolated_app_all storage_file (sock_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads)))
+@@ -46582,16 +46762,20 @@
+
+ ;;* lmx 104 system/sepolicy/private/isolated_app_all.te
+
+-(neverallow isolated_app_all sdcard_type (file (ioctl create setattr relabelfrom relabelto unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+-(neverallow isolated_app_all fuse (file (ioctl create setattr relabelfrom relabelto unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0046 sdcard_type (file (ioctl create setattr unlink rename open watch watch_reads)))
++(neverallow isolated_app_all sdcard_type (file (relabelfrom relabelto link execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0046 fuse (file (ioctl create setattr unlink rename open watch watch_reads)))
++(neverallow isolated_app_all fuse (file (relabelfrom relabelto link execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm execute_no_trans entrypoint)))
+ ;;* lme
+
+ ;;* lmx 107 system/sepolicy/private/isolated_app_all.te
+
+ (neverallow isolated_app_all usbaccessory_device (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+-(neverallow isolated_app_all usbaccessory_device (chr_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow isolated_app_all usbaccessory_device (chr_file (ioctl create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0046 usbaccessory_device (chr_file (read write getattr)))
+ (neverallow isolated_app_all usb_device (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+-(neverallow isolated_app_all usb_device (chr_file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0046 usb_device (chr_file (ioctl read write getattr)))
++(neverallow isolated_app_all usb_device (chr_file (create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+ ;;* lme
+
+ ;;* lmx 110 system/sepolicy/private/isolated_app_all.te
+@@ -49473,7 +49657,7 @@
+
+ ;;* lmx 83 system/sepolicy/private/mediaextractor.te
+
+-(neverallow mediaextractor data_file_type (file (open)))
++(neverallow mediaextractor unica_t2s_strict_sys_0045 (file (open)))
+ ;;* lme
+
+ ;;* lmx 3 system/sepolicy/private/mediametrics.te
+@@ -51427,20 +51611,25 @@
+ (dontaudit misctrl vendor_property_type (file (read)))
+ ;;* lmx 15 system/sepolicy/private/mlstrustedsubject.te
+
+-(neverallow base_typeattr_864 app_data_file (file (create setattr relabelfrom relabelto unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
+-(neverallow base_typeattr_864 privapp_data_file (file (create setattr relabelfrom relabelto unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0043 app_data_file (file (create setattr unlink open watch watch_reads)))
++(neverallow base_typeattr_864 app_data_file (file (relabelfrom relabelto link execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0044 app_data_file (file (rename)))
++(neverallow unica_t2s_strict_sys_0043 privapp_data_file (file (create setattr unlink rename open watch watch_reads)))
++(neverallow base_typeattr_864 privapp_data_file (file (relabelfrom relabelto link execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm execute_no_trans entrypoint)))
+ ;;* lme
+
+ ;;* lmx 25 system/sepolicy/private/mlstrustedsubject.te
+
+-(neverallow base_typeattr_864 app_data_file (dir (ioctl write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent rmdir)))
+-(neverallow base_typeattr_864 privapp_data_file (dir (ioctl write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent rmdir)))
++(neverallow unica_t2s_strict_sys_0043 app_data_file (dir (ioctl write create setattr lock rename open watch watch_reads add_name remove_name reparent rmdir)))
++(neverallow base_typeattr_864 app_data_file (dir (relabelfrom relabelto append map unlink link execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm)))
++(neverallow unica_t2s_strict_sys_0043 privapp_data_file (dir (ioctl write create setattr lock rename open watch watch_reads add_name remove_name reparent rmdir)))
++(neverallow base_typeattr_864 privapp_data_file (dir (relabelfrom relabelto append map unlink link execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm)))
+ ;;* lme
+
+ ;;* lmx 49 system/sepolicy/private/mlstrustedsubject.te
+
+-(neverallow base_typeattr_865 app_data_file (dir (read getattr search)))
+-(neverallow base_typeattr_865 privapp_data_file (dir (read getattr search)))
++(neverallow unica_t2s_strict_sys_0042 app_data_file (dir (read getattr search)))
++(neverallow unica_t2s_strict_sys_0042 privapp_data_file (dir (read getattr search)))
+ ;;* lme
+
+ ;;* lmx 4 system/sepolicy/private/mm_events.te
+@@ -53435,7 +53624,7 @@
+
+ ;;* lmx 205 system/sepolicy/private/netd.te
+
+-(neverallow base_typeattr_876 mdns_service (service_manager (find)))
++(neverallow unica_t2s_strict_sys_0041 mdns_service (service_manager (find)))
+ ;;* lme
+
+ ;;* lmx 208 system/sepolicy/private/netd.te
+@@ -53962,32 +54151,44 @@
+
+ ;;* lmx 110 system/sepolicy/private/network_stack.te
+
+-(neverallow base_typeattr_347 fs_bpf_net_private (dir (ioctl read write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent search rmdir)))
++(neverallow base_typeattr_347 fs_bpf_net_private (dir (ioctl write create lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent rmdir)))
++(neverallow unica_t2s_strict_sys_0029 fs_bpf_net_private (dir (read setattr open search)))
+ ;;* lme
+
+ ;;* lmx 111 system/sepolicy/private/network_stack.te
+
+-(neverallow base_typeattr_347 fs_bpf_net_private (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow base_typeattr_347 fs_bpf_net_private (file (ioctl write create lock relabelfrom relabelto append unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0029 fs_bpf_net_private (file (read setattr open)))
++(neverallow unica_t2s_strict_sys_0030 fs_bpf_net_private (file (getattr)))
++(neverallow unica_t2s_strict_sys_0031 fs_bpf_net_private (file (map)))
+ ;;* lme
+
+ ;;* lmx 114 system/sepolicy/private/network_stack.te
+
+-(neverallow base_typeattr_348 fs_bpf_net_shared (dir (ioctl read write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent search rmdir)))
++(neverallow base_typeattr_348 fs_bpf_net_shared (dir (ioctl write create lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent rmdir)))
++(neverallow unica_t2s_strict_sys_0038 fs_bpf_net_shared (dir (read setattr open search)))
+ ;;* lme
+
+ ;;* lmx 115 system/sepolicy/private/network_stack.te
+
+-(neverallow base_typeattr_348 fs_bpf_net_shared (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow base_typeattr_348 fs_bpf_net_shared (file (ioctl write create lock relabelfrom relabelto append unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0038 fs_bpf_net_shared (file (read setattr open)))
++(neverallow unica_t2s_strict_sys_0039 fs_bpf_net_shared (file (getattr)))
++(neverallow unica_t2s_strict_sys_0040 fs_bpf_net_shared (file (map)))
+ ;;* lme
+
+ ;;* lmx 119 system/sepolicy/private/network_stack.te
+
+-(neverallow base_typeattr_349 fs_bpf_netd_readonly (dir (ioctl read write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent search rmdir)))
++(neverallow base_typeattr_349 fs_bpf_netd_readonly (dir (ioctl write create lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent rmdir)))
++(neverallow unica_t2s_strict_sys_0035 fs_bpf_netd_readonly (dir (read setattr open search)))
+ ;;* lme
+
+ ;;* lmx 120 system/sepolicy/private/network_stack.te
+
+-(neverallow base_typeattr_349 fs_bpf_netd_readonly (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow base_typeattr_349 fs_bpf_netd_readonly (file (ioctl write create lock relabelfrom relabelto append unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0035 fs_bpf_netd_readonly (file (read setattr open)))
++(neverallow unica_t2s_strict_sys_0036 fs_bpf_netd_readonly (file (getattr)))
++(neverallow unica_t2s_strict_sys_0037 fs_bpf_netd_readonly (file (map)))
+ ;;* lme
+
+ ;;* lmx 121 system/sepolicy/private/network_stack.te
+@@ -53997,12 +54198,16 @@
+
+ ;;* lmx 125 system/sepolicy/private/network_stack.te
+
+-(neverallow base_typeattr_350 fs_bpf_netd_shared (dir (ioctl read write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent search rmdir)))
++(neverallow base_typeattr_350 fs_bpf_netd_shared (dir (ioctl write create lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent rmdir)))
++(neverallow unica_t2s_strict_sys_0032 fs_bpf_netd_shared (dir (read setattr open search)))
+ ;;* lme
+
+ ;;* lmx 126 system/sepolicy/private/network_stack.te
+
+-(neverallow base_typeattr_350 fs_bpf_netd_shared (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow base_typeattr_350 fs_bpf_netd_shared (file (ioctl write create lock relabelfrom relabelto append unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0032 fs_bpf_netd_shared (file (read setattr open)))
++(neverallow unica_t2s_strict_sys_0033 fs_bpf_netd_shared (file (getattr)))
++(neverallow unica_t2s_strict_sys_0034 fs_bpf_netd_shared (file (map)))
+ ;;* lme
+
+ ;;* lmx 127 system/sepolicy/private/network_stack.te
+@@ -54012,12 +54217,16 @@
+
+ ;;* lmx 130 system/sepolicy/private/network_stack.te
+
+-(neverallow base_typeattr_347 fs_bpf_tethering (dir (ioctl read write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent search rmdir)))
++(neverallow base_typeattr_347 fs_bpf_tethering (dir (ioctl write create lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent rmdir)))
++(neverallow unica_t2s_strict_sys_0029 fs_bpf_tethering (dir (read setattr open search)))
+ ;;* lme
+
+ ;;* lmx 131 system/sepolicy/private/network_stack.te
+
+-(neverallow base_typeattr_347 fs_bpf_tethering (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow base_typeattr_347 fs_bpf_tethering (file (ioctl write create lock relabelfrom relabelto append unlink link rename execute quotaon mounton audit_access execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0029 fs_bpf_tethering (file (read setattr open)))
++(neverallow unica_t2s_strict_sys_0030 fs_bpf_tethering (file (getattr)))
++(neverallow unica_t2s_strict_sys_0031 fs_bpf_tethering (file (map)))
+ ;;* lme
+
+ (typetransition nfc tmpfs file appdomain_tmpfs)
+@@ -55407,14 +55616,14 @@
+
+ ;;* lmx 326 system/sepolicy/private/pcc_component.te
+
+-(neverallow pcc_component sdcard_type (file (write create setattr relabelfrom append unlink link rename)))
+-(neverallow pcc_component fuse (file (write create setattr relabelfrom append unlink link rename)))
++(neverallow pcc_component sdcard_type (file (relabelfrom link)))
++(neverallow pcc_component fuse (file (relabelfrom link)))
+ ;;* lme
+
+ ;;* lmx 327 system/sepolicy/private/pcc_component.te
+
+-(neverallow pcc_component sdcard_type (dir (write create setattr relabelfrom link rename add_name remove_name reparent rmdir)))
+-(neverallow pcc_component fuse (dir (write create setattr relabelfrom link rename add_name remove_name reparent rmdir)))
++(neverallow pcc_component sdcard_type (dir (relabelfrom link)))
++(neverallow pcc_component fuse (dir (relabelfrom link)))
+ ;;* lme
+
+ ;;* lmx 330 system/sepolicy/private/pcc_component.te
+@@ -55424,27 +55633,27 @@
+
+ ;;* lmx 331 system/sepolicy/private/pcc_component.te
+
+-(neverallow pcc_component shell_data_file (file (write create setattr relabelfrom append unlink link rename)))
++(neverallow pcc_component shell_data_file (file (create setattr relabelfrom append unlink link rename)))
+ ;;* lme
+
+ ;;* lmx 335 system/sepolicy/private/pcc_component.te
+
+-(neverallow pcc_component proc_net (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow pcc_component proc_net (file (write create setattr relabelfrom append unlink link rename watch_mount watch_sb watch_with_perm)))
+ ;;* lme
+
+ ;;* lmx 342 system/sepolicy/private/pcc_component.te
+
+-(neverallow pcc_component app_data_file (dir (write create setattr relabelfrom link rename add_name remove_name reparent rmdir)))
+-(neverallow pcc_component privapp_data_file (dir (write create setattr relabelfrom link rename add_name remove_name reparent rmdir)))
++(neverallow pcc_component app_data_file (dir (relabelfrom link)))
++(neverallow pcc_component privapp_data_file (dir (relabelfrom link)))
+ ;;* lme
+
+ ;;* lmx 347 system/sepolicy/private/pcc_component.te
+
+-(neverallow pcc_component app_data_file (file (write create setattr relabelfrom append unlink link rename)))
++(neverallow pcc_component app_data_file (file (relabelfrom link)))
+ (neverallow pcc_component app_data_file (lnk_file (write create setattr relabelfrom append unlink link rename)))
+ (neverallow pcc_component app_data_file (sock_file (write create setattr relabelfrom append unlink link rename)))
+ (neverallow pcc_component app_data_file (fifo_file (write create setattr relabelfrom append unlink link rename)))
+-(neverallow pcc_component privapp_data_file (file (write create setattr relabelfrom append unlink link rename)))
++(neverallow pcc_component privapp_data_file (file (relabelfrom link)))
+ (neverallow pcc_component privapp_data_file (lnk_file (write create setattr relabelfrom append unlink link rename)))
+ (neverallow pcc_component privapp_data_file (sock_file (write create setattr relabelfrom append unlink link rename)))
+ (neverallow pcc_component privapp_data_file (fifo_file (write create setattr relabelfrom append unlink link rename)))
+@@ -55462,49 +55671,43 @@
+
+ ;;* lmx 354 system/sepolicy/private/pcc_component.te
+
+-(neverallow pcc_component media_rw_data_file (dir (write create setattr relabelfrom link rename add_name remove_name reparent rmdir)))
++(neverallow pcc_component media_rw_data_file (dir (relabelfrom link)))
+ ;;* lme
+
+ ;;* lmx 355 system/sepolicy/private/pcc_component.te
+
+-(neverallow pcc_component media_rw_data_file (file (write create setattr relabelfrom append unlink link rename)))
++(neverallow pcc_component media_rw_data_file (file (relabelfrom link)))
+ ;;* lme
+
+ ;;* lmx 359 system/sepolicy/private/pcc_component.te
+
+-(neverallow pcc_component base_typeattr_902 (fifo_file (write create setattr relabelfrom append unlink link rename)))
++(neverallow pcc_component base_typeattr_902 (fifo_file (create setattr relabelfrom unlink link rename)))
+ ;;* lme
+
+ ;;* lmx 362 system/sepolicy/private/pcc_component.te
+
+-(neverallow pcc_component pcc_component (tcp_socket (ioctl read write create getattr setattr lock append map bind connect listen accept getopt setopt shutdown)))
+ ;;* lme
+
+ ;;* lmx 363 system/sepolicy/private/pcc_component.te
+
+-(neverallow pcc_component port_type (tcp_socket (name_connect)))
+ ;;* lme
+
+ ;;* lmx 366 system/sepolicy/private/pcc_component.te
+
+-(neverallow pcc_component pcc_component (udp_socket (ioctl read write create getattr setattr lock append map bind connect getopt setopt shutdown)))
+-(neverallow pcc_component pcc_component (rawip_socket (ioctl read write create getattr setattr lock append map bind connect getopt setopt shutdown)))
+-(neverallow pcc_component pcc_component (icmp_socket (ioctl read write create getattr setattr lock append map bind connect getopt setopt shutdown)))
+ ;;* lme
+
+ ;;* lmx 369 system/sepolicy/private/pcc_component.te
+
+-(neverallow pcc_component base_typeattr_902 (unix_stream_socket (read write getattr getopt shutdown)))
+ ;;* lme
+
+ ;;* lmx 372 system/sepolicy/private/pcc_component.te
+
+-(neverallow pcc_component wallpaper_file (file (write create setattr relabelfrom append unlink link rename)))
++(neverallow pcc_component wallpaper_file (file (create setattr relabelfrom append unlink link rename)))
+ ;;* lme
+
+ ;;* lmx 373 system/sepolicy/private/pcc_component.te
+
+-(neverallow pcc_component ringtone_file (file (write create setattr relabelfrom append unlink link rename)))
++(neverallow pcc_component ringtone_file (file (create setattr relabelfrom append unlink link rename)))
+ ;;* lme
+
+ ;;* lmx 376 system/sepolicy/private/pcc_component.te
+@@ -55521,8 +55724,8 @@
+ ;;* lmx 379 system/sepolicy/private/pcc_component.te
+
+ (neverallow pcc_component serial_device (chr_file (ioctl write create setattr relabelfrom append unlink link rename)))
+-(neverallow pcc_component usbaccessory_device (chr_file (ioctl write create setattr relabelfrom append unlink link rename)))
+-(neverallow pcc_component usb_device (chr_file (ioctl write create setattr relabelfrom append unlink link rename)))
++(neverallow pcc_component usbaccessory_device (chr_file (ioctl create setattr relabelfrom append unlink link rename)))
++(neverallow pcc_component usb_device (chr_file (create setattr relabelfrom append unlink link rename)))
+ (neverallow pcc_component usb_serial_device (chr_file (ioctl write create setattr relabelfrom append unlink link rename)))
+ ;;* lme
+
+@@ -57947,7 +58150,10 @@
+ ;;* lmx 293 system/sepolicy/private/priv_app_all.te
+
+ (neverallowx priv_app_all domain (ioctl tcp_socket (0x8b00 0x8b02 0x8b04 0x8b06 0x8b08 0x8b0a 0x8b0c 0x8b0e 0x8b10 (range 0x8b14 0x8b1d) 0x8b20 0x8b22 0x8b24 0x8b26 0x8b28 (range 0x8b2a 0x8b2c) (range 0x8b30 0x8b36) (range 0x8be0 0x8bff))))
+-(neverallowx priv_app_all domain (ioctl udp_socket (0x8b00 0x8b02 0x8b04 0x8b06 0x8b08 0x8b0a 0x8b0c 0x8b0e 0x8b10 (range 0x8b14 0x8b1d) 0x8b20 0x8b22 0x8b24 0x8b26 0x8b28 (range 0x8b2a 0x8b2c) (range 0x8b30 0x8b36) (range 0x8be0 0x8bff))))
++(neverallowx priv_app_all domain (ioctl udp_socket (0x8b00 0x8b02 0x8b04 0x8b06 0x8b08 0x8b0a 0x8b0c 0x8b0e 0x8b10 (range 0x8b14 0x8b1a) (range 0x8b1c 0x8b1d) 0x8b20 0x8b22 0x8b24 0x8b26 0x8b28 (range 0x8b2a 0x8b2c) (range 0x8b30 0x8b36) (range 0x8be0 0x8bff))))
++(neverallowx unica_t2s_strict_sys_0212 domain (ioctl udp_socket (0x8b1b)))
++(neverallowx priv_app unica_t2s_strict_sys_0026 (ioctl udp_socket (0x8b1b)))
++(neverallowx priv_app_36 unica_t2s_strict_sys_0027 (ioctl udp_socket (0x8b1b)))
+ (neverallowx priv_app_all domain (ioctl rawip_socket (0x8b00 0x8b02 0x8b04 0x8b06 0x8b08 0x8b0a 0x8b0c 0x8b0e 0x8b10 (range 0x8b14 0x8b1d) 0x8b20 0x8b22 0x8b24 0x8b26 0x8b28 (range 0x8b2a 0x8b2c) (range 0x8b30 0x8b36) (range 0x8be0 0x8bff))))
+ (neverallowx priv_app_all domain (ioctl icmp_socket (0x8b00 0x8b02 0x8b04 0x8b06 0x8b08 0x8b0a 0x8b0c 0x8b0e 0x8b10 (range 0x8b14 0x8b1d) 0x8b20 0x8b22 0x8b24 0x8b26 0x8b28 (range 0x8b2a 0x8b2c) (range 0x8b30 0x8b36) (range 0x8be0 0x8bff))))
+ ;;* lme
+@@ -58012,7 +58218,9 @@
+
+ ;;* lmx 310 system/sepolicy/private/priv_app_all.te
+
+-(neverallow priv_app_all domain (netlink_route_socket (bind nlmsg_readpriv)))
++(neverallow priv_app unica_t2s_strict_sys_0026 (netlink_route_socket (bind nlmsg_readpriv)))
++(neverallow priv_app_36 unica_t2s_strict_sys_0027 (netlink_route_socket (bind nlmsg_readpriv)))
++(neverallow vmlauncher_app unica_t2s_strict_sys_0028 (netlink_route_socket (bind nlmsg_readpriv)))
+ ;;* lme
+
+ ;;* lmx 311 system/sepolicy/private/priv_app_all.te
+@@ -59473,12 +59681,15 @@
+
+ ;;* lmx 185 system/sepolicy/private/property.te
+
+-(neverallow base_typeattr_241 base_typeattr_940 (property_service (set)))
++(neverallow unica_t2s_strict_sys_0024 base_typeattr_940 (property_service (set)))
++(neverallow vendor_init unica_t2s_strict_sys_0025 (property_service (set)))
+ ;;* lme
+
+ ;;* lmx 185 system/sepolicy/private/property.te
+
+-(neverallow base_typeattr_243 base_typeattr_941 (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow base_typeattr_243 base_typeattr_941 (file (ioctl write create setattr lock relabelfrom append unlink link rename watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow unica_t2s_strict_sys_0021 base_typeattr_941 (file (read open)))
++(neverallow unica_t2s_strict_sys_0022 unica_t2s_strict_sys_0023 (file (read open)))
+ ;;* lme
+
+ ;;* lmx 185 system/sepolicy/private/property.te
+@@ -59576,12 +59787,14 @@
+
+ ;;* lmx 312 system/sepolicy/private/property.te
+
+-(neverallow base_typeattr_957 wifi_hal_prop (property_service (set)))
++(neverallow unica_t2s_strict_sys_0020 wifi_hal_prop (property_service (set)))
+ ;;* lme
+
+ ;;* lmx 312 system/sepolicy/private/property.te
+
+-(neverallow base_typeattr_948 base_typeattr_958 (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow base_typeattr_948 base_typeattr_958 (file (ioctl write create setattr lock relabelfrom append unlink link rename watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow unica_t2s_strict_sys_0018 base_typeattr_958 (file (read open)))
++(neverallow hal_camera_default unica_t2s_strict_sys_0019 (file (read open)))
+ ;;* lme
+
+ ;;* lmx 312 system/sepolicy/private/property.te
+@@ -59632,7 +59845,8 @@
+ (dontaudit system_suspend suspend_debug_prop (file (ioctl read getattr lock map open watch watch_reads)))
+ ;;* lmx 509 system/sepolicy/private/property.te
+
+-(neverallow base_typeattr_960 base_typeattr_961 (property_service (set)))
++(neverallow unica_t2s_strict_sys_0016 base_typeattr_961 (property_service (set)))
++(neverallow surfaceflinger unica_t2s_strict_sys_0017 (property_service (set)))
+ ;;* lme
+
+ ;;* lmx 529 system/sepolicy/private/property.te
+@@ -59678,7 +59892,7 @@
+
+ ;;* lmx 603 system/sepolicy/private/property.te
+
+-(neverallow base_typeattr_429 surfaceflinger_color_prop (property_service (set)))
++(neverallow unica_t2s_strict_sys_0015 surfaceflinger_color_prop (property_service (set)))
+ ;;* lme
+
+ ;;* lmx 610 system/sepolicy/private/property.te
+@@ -59699,12 +59913,12 @@
+
+ ;;* lmx 643 system/sepolicy/private/property.te
+
+-(neverallow base_typeattr_429 zram_control_prop (property_service (set)))
++(neverallow unica_t2s_strict_sys_0015 zram_control_prop (property_service (set)))
+ ;;* lme
+
+ ;;* lmx 650 system/sepolicy/private/property.te
+
+-(neverallow base_typeattr_429 dalvik_runtime_prop (property_service (set)))
++(neverallow unica_t2s_strict_sys_0015 dalvik_runtime_prop (property_service (set)))
+ ;;* lme
+
+ ;;* lmx 659 system/sepolicy/private/property.te
+@@ -59715,8 +59929,8 @@
+
+ ;;* lmx 668 system/sepolicy/private/property.te
+
+-(neverallow base_typeattr_473 provisioned_prop (property_service (set)))
+-(neverallow base_typeattr_473 retaildemo_prop (property_service (set)))
++(neverallow unica_t2s_strict_sys_0007 provisioned_prop (property_service (set)))
++(neverallow unica_t2s_strict_sys_0007 retaildemo_prop (property_service (set)))
+ ;;* lme
+
+ ;;* lmx 677 system/sepolicy/private/property.te
+@@ -59733,7 +59947,7 @@
+
+ ;;* lmx 694 system/sepolicy/private/property.te
+
+-(neverallow base_typeattr_966 telephony_status_prop (property_service (set)))
++(neverallow unica_t2s_strict_sys_0014 telephony_status_prop (property_service (set)))
+ ;;* lme
+
+ ;;* lmx 702 system/sepolicy/private/property.te
+@@ -59808,7 +60022,8 @@
+
+ ;;* lmx 801 system/sepolicy/private/property.te
+
+-(neverallow base_typeattr_423 build_config_prop (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow base_typeattr_423 build_config_prop (file (ioctl write create setattr lock relabelfrom append unlink link rename watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow unica_t2s_strict_sys_0013 build_config_prop (file (read open)))
+ ;;* lme
+
+ ;;* lmx 807 system/sepolicy/private/property.te
+@@ -61412,44 +61627,42 @@
+
+ ;;* lmx 61 system/sepolicy/private/sdk_sandbox_all.te
+
+-(neverallow sdk_sandbox_all sdcard_type (file (create open)))
+-(neverallow sdk_sandbox_all media_rw_data_file (file (create open)))
+ ;;* lme
+
+ ;;* lmx 62 system/sepolicy/private/sdk_sandbox_all.te
+
+-(neverallow sdk_sandbox_all sdcard_type (dir (search)))
+-(neverallow sdk_sandbox_all media_rw_data_file (dir (search)))
+ ;;* lme
+
+ ;;* lmx 66 system/sepolicy/private/sdk_sandbox_all.te
+
+-(neverallow sdk_sandbox_all proc_net (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow sdk_sandbox_all proc_net (file (write create setattr relabelfrom append unlink link rename watch_mount watch_sb watch_with_perm)))
+ ;;* lme
+
+ ;;* lmx 70 system/sepolicy/private/sdk_sandbox_all.te
+
+-(neverallow sdk_sandbox_all base_typeattr_1006 (dir (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow unica_t2s_strict_sys_0010 unica_t2s_strict_sys_0012 (dir (ioctl read write create setattr lock rename open watch watch_reads)))
++(neverallow sdk_sandbox_all base_typeattr_1006 (dir (relabelfrom append unlink link watch_mount watch_sb watch_with_perm)))
+ ;;* lme
+
+ ;;* lmx 71 system/sepolicy/private/sdk_sandbox_all.te
+
+-(neverallow sdk_sandbox_all base_typeattr_1006 (file (ioctl write create setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0010 unica_t2s_strict_sys_0012 (file (ioctl write create setattr lock append map unlink rename open watch watch_reads)))
++(neverallow sdk_sandbox_all base_typeattr_1006 (file (relabelfrom relabelto link execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm execute_no_trans entrypoint)))
+ ;;* lme
+
+ ;;* lmx 74 system/sepolicy/private/sdk_sandbox_all.te
+
+-(neverallow sdk_sandbox_all media_rw_data_file (dir (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow sdk_sandbox_all media_rw_data_file (dir (relabelfrom append unlink link watch_mount watch_sb watch_with_perm)))
+ ;;* lme
+
+ ;;* lmx 75 system/sepolicy/private/sdk_sandbox_all.te
+
+-(neverallow sdk_sandbox_all media_rw_data_file (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow sdk_sandbox_all media_rw_data_file (file (relabelfrom link watch_mount watch_sb watch_with_perm)))
+ ;;* lme
+
+ ;;* lmx 77 system/sepolicy/private/sdk_sandbox_all.te
+
+-(neverallow sdk_sandbox_all tmpfs (dir (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow sdk_sandbox_all tmpfs (dir (write create setattr relabelfrom append unlink link rename watch_mount watch_sb watch_with_perm)))
+ ;;* lme
+
+ ;;* lmx 79 system/sepolicy/private/sdk_sandbox_all.te
+@@ -61489,7 +61702,7 @@
+
+ ;;* lmx 143 system/sepolicy/private/sdk_sandbox_all.te
+
+-(neverallow sdk_sandbox_all base_typeattr_1009 (unix_stream_socket (connectto)))
++(neverallow unica_t2s_strict_sys_0010 unica_t2s_strict_sys_0011 (unix_stream_socket (connectto)))
+ ;;* lme
+
+ ;;* lmx 148 system/sepolicy/private/sdk_sandbox_all.te
+@@ -64238,13 +64451,6 @@
+
+ ;;* lmx 564 system/sepolicy/private/shell.te
+
+-(neverallow shell virtualization_service (service_manager (find)))
+-(neverallow shell hal_frp_service (service_manager (find)))
+-(neverallow shell hal_keymint_service (service_manager (find)))
+-(neverallow shell hal_secretkeeper_service (service_manager (find)))
+-(neverallow shell hal_secureclock_service (service_manager (find)))
+-(neverallow shell hal_sharedsecret_service (service_manager (find)))
+-(neverallow shell virtualization_maintenance_service (service_manager (find)))
+ ;;* lme
+
+ ;;* lmx 572 system/sepolicy/private/shell.te
+@@ -64332,7 +64538,7 @@
+
+ ;;* lmx 692 system/sepolicy/private/shell.te
+
+-(neverallow base_typeattr_1038 shell_data_file (file (execute execute_no_trans)))
++(neverallow unica_t2s_strict_sys_0009 shell_data_file (file (execute execute_no_trans)))
+ ;;* lme
+
+ ;;* lmx 695 system/sepolicy/private/shell.te
+@@ -66052,7 +66258,8 @@
+
+ ;;* lmx 181 system/sepolicy/private/statsd.te
+
+-(neverallow base_typeattr_1058 stats_data_file (file (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads execute_no_trans entrypoint)))
++(neverallow unica_t2s_strict_sys_0008 stats_data_file (file (ioctl read write getattr lock append map unlink open watch watch_reads)))
++(neverallow base_typeattr_1058 stats_data_file (file (create setattr relabelfrom relabelto link rename execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm execute_no_trans entrypoint)))
+ ;;* lme
+
+ ;;* lmx 182 system/sepolicy/private/statsd.te
+@@ -66062,7 +66269,8 @@
+
+ ;;* lmx 186 system/sepolicy/private/statsd.te
+
+-(neverallow base_typeattr_1058 stats_data_file (dir (ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access open execmod watch watch_mount watch_sb watch_with_perm watch_reads add_name remove_name reparent search rmdir)))
++(neverallow unica_t2s_strict_sys_0008 stats_data_file (dir (ioctl read write getattr lock open watch watch_reads add_name remove_name search)))
++(neverallow base_typeattr_1058 stats_data_file (dir (create setattr relabelfrom relabelto append map unlink link rename execute quotaon mounton audit_access execmod watch_mount watch_sb watch_with_perm reparent rmdir)))
+ ;;* lme
+
+ ;;* lmx 187 system/sepolicy/private/statsd.te
+@@ -74193,7 +74401,7 @@
+
+ ;;* lmx 1788 system/sepolicy/private/system_server.te
+
+-(neverallow base_typeattr_473 boot_status_prop (property_service (set)))
++(neverallow unica_t2s_strict_sys_0007 boot_status_prop (property_service (set)))
+ ;;* lme
+
+ ;;* lmx 1796 system/sepolicy/private/system_server.te
+@@ -74480,7 +74688,8 @@
+
+ ;;* lmx 1916 system/sepolicy/private/system_server.te
+
+-(neverallow base_typeattr_473 tradeinmode_metadata_file (file (ioctl read write create setattr lock relabelfrom append unlink link rename open watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow base_typeattr_473 tradeinmode_metadata_file (file (ioctl lock append link rename watch watch_mount watch_sb watch_with_perm watch_reads)))
++(neverallow unica_t2s_strict_sys_0006 tradeinmode_metadata_file (file (read write create setattr relabelfrom unlink open)))
+ ;;* lme
+
+ ;;* lmx 1924 system/sepolicy/private/system_server.te
+@@ -74490,7 +74699,6 @@
+
+ ;;* lmx 1930 system/sepolicy/private/system_server.te
+
+-(neverallow system_server self (capability (sys_module)))
+ (neverallow system_server self (cap_userns (sys_module)))
+ ;;* lme
+
+@@ -74861,7 +75069,7 @@
+
+ ;;* lmx 12 system/sepolicy/private/system_suspend_internal_server.te
+
+-(neverallow base_typeattr_1082 system_suspend_control_internal_service (service_manager (find)))
++(neverallow unica_t2s_strict_sys_0005 system_suspend_control_internal_service (service_manager (find)))
+ ;;* lme
+
+ ;;* lmx 2 system/sepolicy/private/system_suspend_server.te
+@@ -82341,7 +82549,7 @@
+
+ ;;* lmx 173 system/sepolicy/private/virtualizationservice.te
+
+-(neverallow base_typeattr_1155 virtualization_maintenance_service (service_manager (find)))
++(neverallow unica_t2s_strict_sys_0004 virtualization_maintenance_service (service_manager (find)))
+ ;;* lme
+
+ ;;* lmx 181 system/sepolicy/private/virtualizationservice.te
+@@ -83795,9 +84003,9 @@
+
+ ;;* lmx 425 system/sepolicy/private/vold.te
+
+-(neverallow base_typeattr_1166 system_userdir_file (dir (write add_name remove_name)))
+-(neverallow base_typeattr_1166 vendor_userdir_file (dir (write add_name remove_name)))
+-(neverallow base_typeattr_1166 media_userdir_file (dir (write add_name remove_name)))
++(neverallow unica_t2s_strict_sys_0003 system_userdir_file (dir (write add_name remove_name)))
++(neverallow unica_t2s_strict_sys_0002 vendor_userdir_file (dir (write add_name remove_name)))
++(neverallow unica_t2s_strict_sys_0001 media_userdir_file (dir (write add_name remove_name)))
+ ;;* lme
+
+ ;;* lmx 434 system/sepolicy/private/vold.te
+@@ -88505,3 +88713,641 @@
+ (allow prophide system_file (file (read open execute getattr map execute_no_trans)))
+ (allow prophide toolbox_exec (file (read open execute getattr map execute_no_trans)))
+ (allow prophide prophide_exec (file (entrypoint read open execute getattr map)))
++
++; Narrow SDK37/t2s strict neverallow groups; boot allows are unchanged.
++(typeattribute unica_t2s_strict_sys_0001)
++(expandtypeattribute (unica_t2s_strict_sys_0001) true)
++(typeattributeset unica_t2s_strict_sys_0001 ((and (base_typeattr_1166) ((not (aasa_platform_app aasa_service_app adservices apexserver attiqi_app audioserver bluetooth cameraserver device_as_webcam diagexe dmb dsms_app dtvserver dualdar_app felica_app filtered_untrusted_app gmscore_app imsd init installd isolated_compute_app ker_app kernel kfa_app kg_app kpp_app kumihosync_app mediaprovider mediaprovider_app mediaserver mobicore_app mosey_app multiclientd netd network_stack nfc oneseg_apk oneseg_mw pcc_component permissioncontroller_app platform_app platform_app_36 policyloader_app priv_app priv_app_36 radio remotedisplay rkpdapp runas_app sdcardd sdk_sandbox_34 sdk_sandbox_audit sdk_sandbox_next sec_standard_app sec_untrusted_app secure_element secure_storage shared_relro shell simpleperf spu_app system_app system_server teed_app teeregistryd_app traceur_app trustonicpartner_app untrusted_app untrusted_app_25 untrusted_app_27 untrusted_app_29 untrusted_app_30 untrusted_app_32 untrusted_app_34 vendor_aid_config_app vendor_dataservice_app vendor_fm_app vendor_ims_app vendor_location_app vendor_mstatservice_app vendor_qcc_app vendor_qcc_authmgr_app vendor_qcc_netstat_app vendor_qcc_utils_app vendor_qesdk_app vendor_qtelephony vendor_qti_embmssl_app vendor_qti_poweroffalarm_app vendor_rcs_app vendor_seccam_app vendor_systemhelper_app vendor_test_app vendor_voiceui_app vendor_wfd_app vendor_wlc_app vendor_xpanprovider_app vendor_xrcb_app visiond vmlauncher_app vzwfiltered_untrusted_app vzwomatrigger_app zygote))))))
++(typeattribute unica_t2s_strict_sys_0002)
++(expandtypeattribute (unica_t2s_strict_sys_0002) true)
++(typeattributeset unica_t2s_strict_sys_0002 ((and (base_typeattr_1166) ((not (hal_authfw_default hal_base_default hal_fingerprint_default hal_secure_storage_daemon_default hal_teeregistry_default init mediacodec mobicore qti_init_shell wcnss_service))))))
++(typeattribute unica_t2s_strict_sys_0003)
++(expandtypeattribute (unica_t2s_strict_sys_0003) true)
++(typeattributeset unica_t2s_strict_sys_0003 ((and (base_typeattr_1166) ((not (at_distributor diagexe init installd kernel secure_storage sem ss_conn_daemon system_server tlc_server toolbox))))))
++(typeattribute unica_t2s_strict_sys_0004)
++(expandtypeattribute (unica_t2s_strict_sys_0004) true)
++(typeattributeset unica_t2s_strict_sys_0004 ((and (base_typeattr_1155) ((not (shell))))))
++(typeattribute unica_t2s_strict_sys_0005)
++(expandtypeattribute (unica_t2s_strict_sys_0005) true)
++(typeattributeset unica_t2s_strict_sys_0005 ((and (base_typeattr_1082) ((not (shell))))))
++(typeattribute unica_t2s_strict_sys_0006)
++(expandtypeattribute (unica_t2s_strict_sys_0006) true)
++(typeattributeset unica_t2s_strict_sys_0006 ((and (base_typeattr_473) ((not (vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0007)
++(expandtypeattribute (unica_t2s_strict_sys_0007) true)
++(typeattributeset unica_t2s_strict_sys_0007 ((and (base_typeattr_473) ((not (charger healthd))))))
++(typeattribute unica_t2s_strict_sys_0008)
++(expandtypeattribute (unica_t2s_strict_sys_0008) true)
++(typeattributeset unica_t2s_strict_sys_0008 ((and (base_typeattr_1058) ((not (system_server))))))
++(typeattribute unica_t2s_strict_sys_0009)
++(expandtypeattribute (unica_t2s_strict_sys_0009) true)
++(typeattributeset unica_t2s_strict_sys_0009 ((and (base_typeattr_1038) ((not (platform_app platform_app_36))))))
++(typeattribute unica_t2s_strict_sys_0010)
++(expandtypeattribute (unica_t2s_strict_sys_0010) true)
++(typeattributeset unica_t2s_strict_sys_0010 (sdk_sandbox_34 sdk_sandbox_audit sdk_sandbox_next))
++(typeattribute unica_t2s_strict_sys_0011)
++(expandtypeattribute (unica_t2s_strict_sys_0011) true)
++(typeattributeset unica_t2s_strict_sys_0011 ((and (base_typeattr_1009) ((not (mdnsd))))))
++(typeattribute unica_t2s_strict_sys_0012)
++(expandtypeattribute (unica_t2s_strict_sys_0012) true)
++(typeattributeset unica_t2s_strict_sys_0012 ((and (base_typeattr_1006) ((not (app_data_file privapp_data_file))))))
++(typeattribute unica_t2s_strict_sys_0013)
++(expandtypeattribute (unica_t2s_strict_sys_0013) true)
++(typeattributeset unica_t2s_strict_sys_0013 ((and (base_typeattr_423) ((not (cameraserver))))))
++(typeattribute unica_t2s_strict_sys_0014)
++(expandtypeattribute (unica_t2s_strict_sys_0014) true)
++(typeattributeset unica_t2s_strict_sys_0014 ((and (base_typeattr_966) ((not (vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0015)
++(expandtypeattribute (unica_t2s_strict_sys_0015) true)
++(typeattributeset unica_t2s_strict_sys_0015 ((and (base_typeattr_429) ((not (charger healthd))))))
++(typeattribute unica_t2s_strict_sys_0016)
++(expandtypeattribute (unica_t2s_strict_sys_0016) true)
++(typeattributeset unica_t2s_strict_sys_0016 ((and (base_typeattr_960) ((not (surfaceflinger))))))
++(typeattribute unica_t2s_strict_sys_0017)
++(expandtypeattribute (unica_t2s_strict_sys_0017) true)
++(typeattributeset unica_t2s_strict_sys_0017 ((and (base_typeattr_961) ((not (vendor_hwc_vsync_prop))))))
++(typeattribute unica_t2s_strict_sys_0018)
++(expandtypeattribute (unica_t2s_strict_sys_0018) true)
++(typeattributeset unica_t2s_strict_sys_0018 ((and (base_typeattr_948) ((not (hal_camera_default))))))
++(typeattribute unica_t2s_strict_sys_0019)
++(expandtypeattribute (unica_t2s_strict_sys_0019) true)
++(typeattributeset unica_t2s_strict_sys_0019 ((and (base_typeattr_958) ((not (system_prop))))))
++(typeattribute unica_t2s_strict_sys_0020)
++(expandtypeattribute (unica_t2s_strict_sys_0020) true)
++(typeattributeset unica_t2s_strict_sys_0020 ((and (base_typeattr_957) ((not (system_app system_server wlandutservice))))))
++(typeattribute unica_t2s_strict_sys_0021)
++(expandtypeattribute (unica_t2s_strict_sys_0021) true)
++(typeattributeset unica_t2s_strict_sys_0021 ((and (base_typeattr_243) ((not (aasa_platform_app aasa_service_app adservices attiqi_app bluetooth cameraserver device_as_webcam dsms_app dualdar_app ephemeral_app felica_app filtered_untrusted_app gmscore_app isolated_app isolated_compute_app ker_app kfa_app kg_app kpp_app kumihosync_app mediaprovider mediaprovider_app mosey_app network_stack nfc oneseg_apk pcc_component permissioncontroller_app platform_app platform_app_36 policyloader_app priv_app priv_app_36 radio rkpdapp runas_app sdk_sandbox_34 sdk_sandbox_audit sdk_sandbox_next sec_standard_app sec_untrusted_app secure_element shared_relro shell simpleperf spu_app system_app teed_app teeregistryd_app traceur_app trustonicpartner_app untrusted_app untrusted_app_25 untrusted_app_27 untrusted_app_29 untrusted_app_30 untrusted_app_32 untrusted_app_34 vendor_aid_config_app vendor_dataservice_app vendor_fm_app vendor_location_app vendor_mstatservice_app vendor_qcc_app vendor_qcc_authmgr_app vendor_qcc_netstat_app vendor_qcc_utils_app vendor_qesdk_app vendor_qtelephony vendor_qti_embmssl_app vendor_qti_poweroffalarm_app vendor_systemhelper_app vendor_voiceui_app vendor_wfd_app vendor_wlc_app vendor_xpanprovider_app vendor_xrcb_app vmlauncher_app vzwfiltered_untrusted_app))))))
++(typeattribute unica_t2s_strict_sys_0022)
++(expandtypeattribute (unica_t2s_strict_sys_0022) true)
++(typeattributeset unica_t2s_strict_sys_0022 (aasa_platform_app aasa_service_app adservices attiqi_app bluetooth cameraserver device_as_webcam dsms_app dualdar_app ephemeral_app felica_app filtered_untrusted_app gmscore_app isolated_app isolated_compute_app ker_app kfa_app kg_app kpp_app kumihosync_app mediaprovider mediaprovider_app mosey_app network_stack nfc oneseg_apk pcc_component permissioncontroller_app platform_app platform_app_36 policyloader_app priv_app priv_app_36 radio rkpdapp runas_app sdk_sandbox_34 sdk_sandbox_audit sdk_sandbox_next sec_standard_app sec_untrusted_app secure_element shared_relro shell simpleperf spu_app system_app teed_app teeregistryd_app traceur_app trustonicpartner_app untrusted_app untrusted_app_25 untrusted_app_27 untrusted_app_29 untrusted_app_30 untrusted_app_32 untrusted_app_34 vendor_aid_config_app vendor_dataservice_app vendor_fm_app vendor_location_app vendor_mstatservice_app vendor_qcc_app vendor_qcc_authmgr_app vendor_qcc_netstat_app vendor_qcc_utils_app vendor_qesdk_app vendor_qtelephony vendor_qti_embmssl_app vendor_qti_poweroffalarm_app vendor_systemhelper_app vendor_voiceui_app vendor_wfd_app vendor_wlc_app vendor_xpanprovider_app vendor_xrcb_app vmlauncher_app vzwfiltered_untrusted_app))
++(typeattribute unica_t2s_strict_sys_0023)
++(expandtypeattribute (unica_t2s_strict_sys_0023) true)
++(typeattributeset unica_t2s_strict_sys_0023 ((and (base_typeattr_941) ((not (vendor_default_prop))))))
++(typeattribute unica_t2s_strict_sys_0024)
++(expandtypeattribute (unica_t2s_strict_sys_0024) true)
++(typeattributeset unica_t2s_strict_sys_0024 ((and (base_typeattr_241) ((not (vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0025)
++(expandtypeattribute (unica_t2s_strict_sys_0025) true)
++(typeattributeset unica_t2s_strict_sys_0025 ((and (base_typeattr_940) ((not (bootanim_system_prop build_bootimage_prop vts_status_prop))))))
++(typeattribute unica_t2s_strict_sys_0026)
++(expandtypeattribute (unica_t2s_strict_sys_0026) true)
++(typeattributeset unica_t2s_strict_sys_0026 ((and (domain) ((not (priv_app))))))
++(typeattribute unica_t2s_strict_sys_0027)
++(expandtypeattribute (unica_t2s_strict_sys_0027) true)
++(typeattributeset unica_t2s_strict_sys_0027 ((and (domain) ((not (priv_app_36))))))
++(typeattribute unica_t2s_strict_sys_0028)
++(expandtypeattribute (unica_t2s_strict_sys_0028) true)
++(typeattributeset unica_t2s_strict_sys_0028 ((and (domain) ((not (vmlauncher_app))))))
++(typeattribute unica_t2s_strict_sys_0029)
++(expandtypeattribute (unica_t2s_strict_sys_0029) true)
++(typeattributeset unica_t2s_strict_sys_0029 ((and (base_typeattr_347) ((not (init vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0030)
++(expandtypeattribute (unica_t2s_strict_sys_0030) true)
++(typeattributeset unica_t2s_strict_sys_0030 ((and (base_typeattr_347) ((not (dumpstate))))))
++(typeattribute unica_t2s_strict_sys_0031)
++(expandtypeattribute (unica_t2s_strict_sys_0031) true)
++(typeattributeset unica_t2s_strict_sys_0031 ((and (base_typeattr_347) ((not (vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0032)
++(expandtypeattribute (unica_t2s_strict_sys_0032) true)
++(typeattributeset unica_t2s_strict_sys_0032 ((and (base_typeattr_350) ((not (init vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0033)
++(expandtypeattribute (unica_t2s_strict_sys_0033) true)
++(typeattributeset unica_t2s_strict_sys_0033 ((and (base_typeattr_350) ((not (dumpstate))))))
++(typeattribute unica_t2s_strict_sys_0034)
++(expandtypeattribute (unica_t2s_strict_sys_0034) true)
++(typeattributeset unica_t2s_strict_sys_0034 ((and (base_typeattr_350) ((not (vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0035)
++(expandtypeattribute (unica_t2s_strict_sys_0035) true)
++(typeattributeset unica_t2s_strict_sys_0035 ((and (base_typeattr_349) ((not (init vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0036)
++(expandtypeattribute (unica_t2s_strict_sys_0036) true)
++(typeattributeset unica_t2s_strict_sys_0036 ((and (base_typeattr_349) ((not (dumpstate))))))
++(typeattribute unica_t2s_strict_sys_0037)
++(expandtypeattribute (unica_t2s_strict_sys_0037) true)
++(typeattributeset unica_t2s_strict_sys_0037 ((and (base_typeattr_349) ((not (vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0038)
++(expandtypeattribute (unica_t2s_strict_sys_0038) true)
++(typeattributeset unica_t2s_strict_sys_0038 ((and (base_typeattr_348) ((not (init vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0039)
++(expandtypeattribute (unica_t2s_strict_sys_0039) true)
++(typeattributeset unica_t2s_strict_sys_0039 ((and (base_typeattr_348) ((not (dumpstate))))))
++(typeattribute unica_t2s_strict_sys_0040)
++(expandtypeattribute (unica_t2s_strict_sys_0040) true)
++(typeattributeset unica_t2s_strict_sys_0040 ((and (base_typeattr_348) ((not (vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0041)
++(expandtypeattribute (unica_t2s_strict_sys_0041) true)
++(typeattributeset unica_t2s_strict_sys_0041 ((and (base_typeattr_876) ((not (shell traceur_app))))))
++(typeattribute unica_t2s_strict_sys_0042)
++(expandtypeattribute (unica_t2s_strict_sys_0042) true)
++(typeattributeset unica_t2s_strict_sys_0042 ((and (base_typeattr_865) ((not (aasa_service_app attiqi_app bluetooth device_as_webcam network_stack nfc radio shell system_app vendor_dataservice_app vendor_qcc_utils_app vendor_qesdk_app))))))
++(typeattribute unica_t2s_strict_sys_0043)
++(expandtypeattribute (unica_t2s_strict_sys_0043) true)
++(typeattributeset unica_t2s_strict_sys_0043 ((and (base_typeattr_864) ((not (aasa_service_app attiqi_app bluetooth device_as_webcam network_stack nfc radio shell system_app vendor_dataservice_app vendor_qcc_utils_app vendor_qesdk_app))))))
++(typeattribute unica_t2s_strict_sys_0044)
++(expandtypeattribute (unica_t2s_strict_sys_0044) true)
++(typeattributeset unica_t2s_strict_sys_0044 ((and (base_typeattr_864) ((not (aasa_service_app attiqi_app bluetooth device_as_webcam network_stack nfc radio shell system_app system_server vendor_dataservice_app vendor_qcc_utils_app vendor_qesdk_app))))))
++(typeattribute unica_t2s_strict_sys_0045)
++(expandtypeattribute (unica_t2s_strict_sys_0045) true)
++(typeattributeset unica_t2s_strict_sys_0045 ((and (data_file_type) ((not (zoneinfo_data_file))))))
++(typeattribute unica_t2s_strict_sys_0046)
++(expandtypeattribute (unica_t2s_strict_sys_0046) true)
++(typeattributeset unica_t2s_strict_sys_0046 ((and (isolated_app_all) ((not (isolated_compute_app))))))
++(typeattribute unica_t2s_strict_sys_0047)
++(expandtypeattribute (unica_t2s_strict_sys_0047) true)
++(typeattributeset unica_t2s_strict_sys_0047 ((and (app_data_file_type) ((not (shell_data_file))))))
++(typeattribute unica_t2s_strict_sys_0048)
++(expandtypeattribute (unica_t2s_strict_sys_0048) true)
++(typeattributeset unica_t2s_strict_sys_0048 ((and (app_data_file_type) ((not (app_data_file privapp_data_file))))))
++(typeattribute unica_t2s_strict_sys_0049)
++(expandtypeattribute (unica_t2s_strict_sys_0049) true)
++(typeattributeset unica_t2s_strict_sys_0049 ((and (base_typeattr_247) ((not (vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0050)
++(expandtypeattribute (unica_t2s_strict_sys_0050) true)
++(typeattributeset unica_t2s_strict_sys_0050 ((and (base_typeattr_248) ((not (prophide))))))
++(typeattribute unica_t2s_strict_sys_0051)
++(expandtypeattribute (unica_t2s_strict_sys_0051) true)
++(typeattributeset unica_t2s_strict_sys_0051 ((and (file_type) ((not (init_exec))))))
++(typeattribute unica_t2s_strict_sys_0052)
++(expandtypeattribute (unica_t2s_strict_sys_0052) true)
++(typeattributeset unica_t2s_strict_sys_0052 ((and (base_typeattr_418) ((not (prophide))))))
++(typeattribute unica_t2s_strict_sys_0053)
++(expandtypeattribute (unica_t2s_strict_sys_0053) true)
++(typeattributeset unica_t2s_strict_sys_0053 ((and (base_typeattr_626) ((not (zoneinfo_data_file))))))
++(typeattribute unica_t2s_strict_sys_0054)
++(expandtypeattribute (unica_t2s_strict_sys_0054) true)
++(typeattributeset unica_t2s_strict_sys_0054 ((and (base_typeattr_614) ((not (hal_vehicle_default))))))
++(typeattribute unica_t2s_strict_sys_0055)
++(expandtypeattribute (unica_t2s_strict_sys_0055) true)
++(typeattributeset unica_t2s_strict_sys_0055 ((and (base_typeattr_576) ((not (vold))))))
++(typeattribute unica_t2s_strict_sys_0056)
++(expandtypeattribute (unica_t2s_strict_sys_0056) true)
++(typeattributeset unica_t2s_strict_sys_0056 ((and (base_typeattr_549) ((not (init))))))
++(typeattribute unica_t2s_strict_sys_0057)
++(expandtypeattribute (unica_t2s_strict_sys_0057) true)
++(typeattributeset unica_t2s_strict_sys_0057 ((and (domain) ((not (netd))))))
++(typeattribute unica_t2s_strict_sys_0058)
++(expandtypeattribute (unica_t2s_strict_sys_0058) true)
++(typeattributeset unica_t2s_strict_sys_0058 ((and (domain) ((not (netd))))))
++(typeattribute unica_t2s_strict_sys_0059)
++(expandtypeattribute (unica_t2s_strict_sys_0059) true)
++(typeattributeset unica_t2s_strict_sys_0059 ((and (domain) ((not (hal_ssu_default netd))))))
++(typeattribute unica_t2s_strict_sys_0060)
++(expandtypeattribute (unica_t2s_strict_sys_0060) true)
++(typeattributeset unica_t2s_strict_sys_0060 ((and (domain) ((not (ssud))))))
++(typeattribute unica_t2s_strict_sys_0061)
++(expandtypeattribute (unica_t2s_strict_sys_0061) true)
++(typeattributeset unica_t2s_strict_sys_0061 ((and (domain) ((not (init netd))))))
++(typeattribute unica_t2s_strict_sys_0062)
++(expandtypeattribute (unica_t2s_strict_sys_0062) true)
++(typeattributeset unica_t2s_strict_sys_0062 ((and (base_typeattr_534) ((not (init))))))
++(typeattribute unica_t2s_strict_sys_0063)
++(expandtypeattribute (unica_t2s_strict_sys_0063) true)
++(typeattributeset unica_t2s_strict_sys_0063 (DMM-daemon FlexibleLog IPSecService aasa_platform_app aasa_service_app aconfigd aconfigd_mainline adbd adbd_tradeinmode adservices aflags aidl_lazy_test_server aisealhostservice aisealhostservice_virtmgr_crosvm aisealhostservice_virtualizationmanager ant_hidl_default aoad apaservice apex_test_prepostinstall apexd apexd_derive_classpath apk_signer app_zygote argosd art_boot art_exec artd at_distributor atrace attiqi_app audiomirroring auditctl auditd automotive_display_service bert_collector blank_screen blkid blkid_untrusted blocked_app bluetooth bootanim bootchecker bootstat boringssl_self_test bpfloader bpwd bsd bufferhubd cameraserver canhalconfigurator casefolding_remover cassd cbd cdpredictor charger charger_vendor charon clatd cnss_dumpcollector compos_fd_server compos_verify compos_verify_virtmgr_crosvm compos_verify_virtualizationmanager composd composd_virtmgr_crosvm composd_virtualizationmanager connfwexe corehelper cp_vername cppreopts cpustatsd crash_dump credstore crosvm_vendor crosvm_vu_fs crosvm_vu_snd ddexe derive_classpath derive_sdk device_as_webcam dex2oat dexopt_chroot_setup dexoptanalyzer dhcp diagexe diagsylincom_default digital_tv_fullseg dm_verity_signature_checker dmb dmesgd dnsmasq drmserver dsms dsms_app dsms_hidl dsmsca dtvserver dualdar_app e2fs early_virtmgr_vendor edmaudit emservice ephemeral_app epicd epmlogd eris evsmanagerd ewlogd external_firmware_handler extra_free_kbytes fabriccrypto faced factory_adsp factory_ssc fastbootd felica_app filtered_untrusted_app fingerprintd flags_health_check flash_recovery_sec freecessmonitor fsck fsck_untrusted fsdbg fsslcmnd fuseblkd fuseblkd_untrusted fwk_bufferhub gatekeeperd gki_apex_prepostinstall gllogd gmscore_app gpsd gpu_snapshotd gpuservice gsid hal_allocator_default hal_arcounter_default hal_atn_default hal_atrace_default hal_audiocontrol_default hal_authfw_default hal_authsecret_default hal_base_default hal_blockchain_default hal_bluetooth_btlinux hal_bluetooth_default hal_bluetooth_qti hal_bootctl_default hal_broadcastradio_default hal_can_socketcan hal_cas_default hal_configstore_default hal_confirmationui_default hal_contexthub_default hal_converter_default hal_ddar_default hal_drk_default hal_drm_clearkey hal_drm_default hal_dsms_default hal_engmode_default hal_evs_default hal_exynos_hwcservice_default hal_face_default hal_fingerprint_default hal_fkey_default hal_gatekeeper_default hal_geotrans_default hal_gnss_default hal_hdcp_default hal_hdm_default hal_health_default hal_health_storage_default hal_hyper_default hal_iccc_default hal_identity_default hal_ifaa_default hal_input_classifier_default hal_ir_default hal_keymaster_default hal_keymint_system hal_kgta_default hal_knoxai_default hal_kpm_default hal_light_default hal_lowpan_default hal_mpostui_default hal_mpp_default hal_neuralnetworks_default hal_neuralnetworks_eden_drv_default hal_nfc_default hal_ofi_default hal_payment_default hal_power_default hal_power_stats_default hal_proca_default hal_qchdcpkprov_default hal_radio_config_default hal_radio_default hal_rebootescrow_default hal_sbtvd_default hal_sbwcdecomp_default hal_sec_inputdev_default hal_secure_element_default hal_secure_storage_daemon_default hal_securesnap_default hal_sem_default hal_skpm_default hal_snapsec_default hal_soter_sec hal_ssu_default hal_stork_default hal_tdmb_default hal_tee_default hal_teeregistry_default hal_tetheroffload_default hal_thermal_default hal_tima_default hal_tv_cec_default hal_tv_input_default hal_tv_tuner_default hal_ucmtlc_default hal_usb_default hal_usb_gadget_default hal_uwb_default hal_vehicle_default hal_vendor_a2dpoffload_default hal_vendor_audio_dump_default hal_vendor_configstore_default hal_vendor_epic_service_default hal_vendor_gpu_boost_default hal_vendor_hwcservice_default hal_vibrator_default hal_vr_default hal_widevine_system hal_wifi_default hal_wifi_hostapd_default hal_wifi_supplicant_default hal_wsm_default hal_wvkprov_default healthd heapprofd heatmap_default heimdall hermesd hidl_lazy_test_server hidservice hwservicemanager icdaemon idledefrag idmap ikev2_client imgtagdbserver imsd incident incident_helper incidentd init_dev_config inputflinger installd insthk iofdaemon iorap_inode2filename iorap_prefetcherd iorapd isolated_app isolated_compute_app iw jackservice kapd kcmdlinectrl kcmdlinemodprobe ker_app keystore kfa_app kg_app kpp_app ksmbd_default kumihodecoder kumihosync_app lhd linkerconfig linux_vm_setup llkd lmkd logd logpersist lpdumpd macloader mafpc_write mcpsd mcpsr mdnsd mediacodec mediacodeclist_generator mediadrmserver mediaextractor mediametrics mediaprovider mediaprovider_app mediaserver mediaserverwrapper mediaswcodec mediatranscoding mediatuner memlogd mfdp mfgloader mfsc migrate_legacy_obb_data misctrl mm_events mmb_mw mmd mmd_setup mobicore mobicore_app modprobe mosey_app mosey_server move_widevine_data mtectrl mtp multiclientd native_app_zygote native_webview_zygote netd netutils_wrapper network_stack nfc ngk_security_audit nwfs odrefresh odsign omapi oneseg_apk ot_ctl ot_daemon otp_server overlay_remounter pa_daemon pageboostd pcc_component perfetto perfmond performanced perfsdkserver permissioncontroller_app platform_app platform_app_36 platform_app_all_virtmgr_crosvm platform_app_all_virtualizationmanager pmgd policyloader_app postinstall ppp prefetch preloads_copy preopt2cachename prepare_param preparefbe priv_app priv_app_36 priv_app_all_virtmgr_crosvm priv_app_all_virtualizationmanager prng_seeder profcollectd profman prophide python qchdcpkprov_default qsguard qti_init_shell racoon radio rdxd recovery recovery_persist recovery_refresh redsocks remosaicd remotedisplay remount renderscript resetreason rild rkp_cert_processor rkpd rkpdapp rpmbd rs rss_hwm_reset rsudaemon rsudrkproxyd runas runas_app samsungpowersoundplay sbauth sbm scs sdcardd sdk_sandbox_34 sdk_sandbox_audit sdk_sandbox_next sdp_cryptod sdunion_storagevold sec-ril sec-sh sec_diag sec_fuseblkd sec_fuseblkd_untrusted sec_standard_app sec_system_init_shell sec_untrusted_app sechcserver secure_element secure_storage sem sensorhubservice serialservice servicemanager sgdisk shared_relro shell_virtmgr_crosvm shell_virtualizationmanager simmian simpleperf simpleperf_app_runner simpleperf_boot slideshow smdac smdexe snap_hidl snap_utility snapshotctl snapuserd softsimd speg_helper_daemon spqr spqr_service_daemon spu_app spud ss_conn_daemon ssud sswap stats statsd storaged storageproxyd_system su surfaceflinger sysmon system_server_startup system_suspend tee tee_service_daemon teed_app teeregistryd_app thales_spu_service tlc_server tmf_daemon tombstoned toolbox trace_redactor traced traced_perf traced_probes traceur_app tradeinmode trustonicpartner_app tsdaemon tz_proxy_service tzdaemon tzdatacheck tztsd ueventd umount_service uncrypt untrusted_app untrusted_app_25 untrusted_app_27 untrusted_app_29 untrusted_app_30 untrusted_app_32 untrusted_app_34 untrusted_app_all_virtmgr_crosvm untrusted_app_all_virtualizationmanager update_engine update_verifier uprobestats usbauthservice usbd userdata_alias_remove vaultkeeperd vdc vehicle_binding_util vendor_aid_config_app vendor_boringssl_self_test vendor_bt_logger vendor_dataservice_app vendor_dpmd vendor_dun-server vendor_fm_app vendor_frameworksutils_launcher vendor_gppservice vendor_hal_qvirtservice_qti vendor_icd vendor_ims_app vendor_imsvtdaemon vendor_init vendor_insmod vendor_install_recovery vendor_iod vendor_iof vendor_libsecmbim vendor_location_app vendor_locservice vendor_misc_writer vendor_mmi_sys vendor_mstatservice_app vendor_nfc_cfg_service vendor_perfetto_dump vendor_perfservice vendor_qcc_app vendor_qcc_authmgr_app vendor_qcc_lmtp_app vendor_qcc_netstat_app vendor_qcc_trd vendor_qcc_utils_app vendor_qccsyshal_qti vendor_qcrosvm vendor_qdtservice vendor_qesdk_app vendor_qspmsvc vendor_qtelephony vendor_qti_embmssl_app vendor_qti_poweroffalarm_app vendor_qvirtmgr vendor_qvrd vendor_rcs_app vendor_seccam_app vendor_secril_config_svc vendor_seempd vendor_sensordebug vendor_shell vendor_sigmahal_qti vendor_storkd vendor_sys_qti_display vendor_sys_sxrauxd vendor_systemhelper_app vendor_tcmd vendor_test_app vendor_usbudev_qti vendor_voiceui_app vendor_vpsservice vendor_wfd_app vendor_wfdservice vendor_wlc_app vendor_xpanprovider_app vendor_xrcb_app vfio_handler virtual_camera virtual_face virtual_fingerprint virtual_touchpad virtualizationmanager_vendor virtualizationservice virtualizationservice_virtmgr_crosvm virtualizationservice_virtualizationmanager visiond vmlauncher_app vmnic vndservicemanager vold vold_prepare_subdirs vpnclientd vr_hwc vramdiskd vzsysprop vzwfiltered_untrusted_app vzwomatrigger_app wait_for_dual_keymaster wait_for_keymaster watchdogd wcnss_service webview_zygote wifi_mainline_supplicant wificond wland wlandutservice wpa wpantund wsmd wvkprov ztd_default zygote zygote_next))
++(typeattribute unica_t2s_strict_sys_0064)
++(expandtypeattribute (unica_t2s_strict_sys_0064) true)
++(typeattributeset unica_t2s_strict_sys_0064 ((and (base_typeattr_533) ((not (vendor_abox_debugfs vendor_ion_debugfs vendor_mali_debugfs vendor_regmap_debugfs vendor_wlbtd_debugfs))))))
++(typeattribute unica_t2s_strict_sys_0065)
++(expandtypeattribute (unica_t2s_strict_sys_0065) true)
++(typeattributeset unica_t2s_strict_sys_0065 (abox audioserver hal_audio_default))
++(typeattribute unica_t2s_strict_sys_0066)
++(expandtypeattribute (unica_t2s_strict_sys_0066) true)
++(typeattributeset unica_t2s_strict_sys_0066 ((and (base_typeattr_533) ((not (abox_debugfs vendor_abox_debugfs vendor_ion_debugfs vendor_mali_debugfs vendor_regmap_debugfs vendor_wlbtd_debugfs))))))
++(typeattribute unica_t2s_strict_sys_0067)
++(expandtypeattribute (unica_t2s_strict_sys_0067) true)
++(typeattributeset unica_t2s_strict_sys_0067 (apexserver dhkprov hal_camera_default hal_graphics_allocator_default hal_graphics_composer_default hal_hqm_default hal_sensors_default hal_vendor_eden_runtime_default init irisd kernel lpm oneseg_mw shell wlbtd))
++(typeattribute unica_t2s_strict_sys_0068)
++(expandtypeattribute (unica_t2s_strict_sys_0068) true)
++(typeattributeset unica_t2s_strict_sys_0068 ((and (base_typeattr_533) ((not (sec_debugfs vendor_abox_debugfs vendor_ion_debugfs vendor_mali_debugfs vendor_regmap_debugfs vendor_wlbtd_debugfs))))))
++(typeattribute unica_t2s_strict_sys_0069)
++(expandtypeattribute (unica_t2s_strict_sys_0069) true)
++(typeattributeset unica_t2s_strict_sys_0069 ((and (base_typeattr_533) ((not (abox_debugfs debugfs debugfs_mmc debugfs_trustzone sec_debugfs vendor_abox_debugfs vendor_dma_buf_debugfs vendor_ion_debugfs vendor_mali_debugfs vendor_regmap_debugfs vendor_wlbtd_debugfs))))))
++(typeattribute unica_t2s_strict_sys_0070)
++(expandtypeattribute (unica_t2s_strict_sys_0070) true)
++(typeattributeset unica_t2s_strict_sys_0070 ((and (base_typeattr_533) ((not (abox_debugfs debugfs_trustzone sec_debugfs vendor_abox_debugfs vendor_dma_buf_debugfs vendor_ion_debugfs vendor_mali_debugfs vendor_regmap_debugfs vendor_wlbtd_debugfs))))))
++(typeattribute unica_t2s_strict_sys_0071)
++(expandtypeattribute (unica_t2s_strict_sys_0071) true)
++(typeattributeset unica_t2s_strict_sys_0071 (hal_dumpstate_impl hal_memtrack_default))
++(typeattribute unica_t2s_strict_sys_0072)
++(expandtypeattribute (unica_t2s_strict_sys_0072) true)
++(typeattributeset unica_t2s_strict_sys_0072 ((and (base_typeattr_533) ((not (sec_debugfs vendor_abox_debugfs vendor_dma_buf_debugfs vendor_ion_debugfs vendor_mali_debugfs vendor_regmap_debugfs vendor_wlbtd_debugfs))))))
++(typeattribute unica_t2s_strict_sys_0073)
++(expandtypeattribute (unica_t2s_strict_sys_0073) true)
++(typeattributeset unica_t2s_strict_sys_0073 ((and (base_typeattr_533) ((not (debugfs_trustzone sec_debugfs vendor_abox_debugfs vendor_dma_buf_debugfs vendor_ion_debugfs vendor_mali_debugfs vendor_regmap_debugfs vendor_wlbtd_debugfs))))))
++(typeattribute unica_t2s_strict_sys_0074)
++(expandtypeattribute (unica_t2s_strict_sys_0074) true)
++(typeattributeset unica_t2s_strict_sys_0074 ((and (base_typeattr_533) ((not (abox_debugfs sec_debugfs vendor_abox_debugfs vendor_ion_debugfs vendor_mali_debugfs vendor_regmap_debugfs vendor_wlbtd_debugfs))))))
++(typeattribute unica_t2s_strict_sys_0075)
++(expandtypeattribute (unica_t2s_strict_sys_0075) true)
++(typeattributeset unica_t2s_strict_sys_0075 ((and (base_typeattr_532) ((not (abox apexserver audioserver dhkprov dumpstate hal_audio_default hal_camera_default hal_dumpstate_default hal_dumpstate_impl hal_graphics_allocator_default hal_graphics_composer_default hal_hqm_default hal_memtrack_default hal_sensors_default hal_vendor_eden_runtime_default init irisd kernel lpm oneseg_mw platform_app platform_app_36 shell system_app system_server vendor_init wland wlbtd))))))
++(typeattribute unica_t2s_strict_sys_0076)
++(expandtypeattribute (unica_t2s_strict_sys_0076) true)
++(typeattributeset unica_t2s_strict_sys_0076 (abox hal_audio_default))
++(typeattribute unica_t2s_strict_sys_0077)
++(expandtypeattribute (unica_t2s_strict_sys_0077) true)
++(typeattributeset unica_t2s_strict_sys_0077 ((and (base_typeattr_533) ((not (abox_debugfs vendor_abox_debugfs vendor_regmap_debugfs))))))
++(typeattribute unica_t2s_strict_sys_0078)
++(expandtypeattribute (unica_t2s_strict_sys_0078) true)
++(typeattributeset unica_t2s_strict_sys_0078 (apexserver dhkprov hal_camera_default hal_graphics_allocator_default hal_graphics_composer_default hal_hqm_default hal_sensors_default hal_vendor_eden_runtime_default irisd kernel lpm oneseg_mw platform_app platform_app_36 shell))
++(typeattribute unica_t2s_strict_sys_0079)
++(expandtypeattribute (unica_t2s_strict_sys_0079) true)
++(typeattributeset unica_t2s_strict_sys_0079 ((and (base_typeattr_533) ((not (sec_debugfs))))))
++(typeattribute unica_t2s_strict_sys_0080)
++(expandtypeattribute (unica_t2s_strict_sys_0080) true)
++(typeattributeset unica_t2s_strict_sys_0080 ((and (base_typeattr_533) ((not (abox_debugfs))))))
++(typeattribute unica_t2s_strict_sys_0081)
++(expandtypeattribute (unica_t2s_strict_sys_0081) true)
++(typeattributeset unica_t2s_strict_sys_0081 ((and (base_typeattr_533) ((not (sec_debugfs vendor_dma_buf_debugfs vendor_ion_debugfs vendor_mali_debugfs))))))
++(typeattribute unica_t2s_strict_sys_0082)
++(expandtypeattribute (unica_t2s_strict_sys_0082) true)
++(typeattributeset unica_t2s_strict_sys_0082 ((and (base_typeattr_533) ((not (debugfs_trustzone sec_debugfs vendor_dma_buf_debugfs vendor_ion_debugfs))))))
++(typeattribute unica_t2s_strict_sys_0083)
++(expandtypeattribute (unica_t2s_strict_sys_0083) true)
++(typeattributeset unica_t2s_strict_sys_0083 ((and (base_typeattr_533) ((not (abox_debugfs sec_debugfs))))))
++(typeattribute unica_t2s_strict_sys_0084)
++(expandtypeattribute (unica_t2s_strict_sys_0084) true)
++(typeattributeset unica_t2s_strict_sys_0084 ((and (base_typeattr_533) ((not (vendor_wlbtd_debugfs))))))
++(typeattribute unica_t2s_strict_sys_0085)
++(expandtypeattribute (unica_t2s_strict_sys_0085) true)
++(typeattributeset unica_t2s_strict_sys_0085 ((and (base_typeattr_533) ((not (sec_debugfs vendor_wlbtd_debugfs))))))
++(typeattribute unica_t2s_strict_sys_0086)
++(expandtypeattribute (unica_t2s_strict_sys_0086) true)
++(typeattributeset unica_t2s_strict_sys_0086 ((and (base_typeattr_532) ((not (init lpm wlbtd))))))
++(typeattribute unica_t2s_strict_sys_0087)
++(expandtypeattribute (unica_t2s_strict_sys_0087) true)
++(typeattributeset unica_t2s_strict_sys_0087 ((and (base_typeattr_533) ((not (debugfs sec_debugfs))))))
++(typeattribute unica_t2s_strict_sys_0088)
++(expandtypeattribute (unica_t2s_strict_sys_0088) true)
++(typeattributeset unica_t2s_strict_sys_0088 (lpm wlbtd))
++(typeattribute unica_t2s_strict_sys_0089)
++(expandtypeattribute (unica_t2s_strict_sys_0089) true)
++(typeattributeset unica_t2s_strict_sys_0089 ((and (base_typeattr_532) ((not (init vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0090)
++(expandtypeattribute (unica_t2s_strict_sys_0090) true)
++(typeattributeset unica_t2s_strict_sys_0090 ((and (base_typeattr_532) ((not (init))))))
++(typeattribute unica_t2s_strict_sys_0091)
++(expandtypeattribute (unica_t2s_strict_sys_0091) true)
++(typeattributeset unica_t2s_strict_sys_0091 (init lpm wlbtd))
++(typeattribute unica_t2s_strict_sys_0092)
++(expandtypeattribute (unica_t2s_strict_sys_0092) true)
++(typeattributeset unica_t2s_strict_sys_0092 (DMM-daemon FlexibleLog IPSecService aasa_platform_app aasa_service_app aconfigd aconfigd_mainline adbd adbd_tradeinmode adservices aflags aidl_lazy_test_server aisealhostservice aisealhostservice_virtmgr_crosvm aisealhostservice_virtualizationmanager ant_hidl_default aoad apaservice apex_test_prepostinstall apexd apexd_derive_classpath apk_signer app_zygote argosd art_boot art_exec artd at_distributor atrace attiqi_app audiomirroring auditctl auditd automotive_display_service bert_collector blank_screen blkid blkid_untrusted blocked_app bluetooth bootanim bootchecker bootstat boringssl_self_test bpfloader bpwd bsd bufferhubd cameraserver canhalconfigurator casefolding_remover cassd cbd cdpredictor charger charger_vendor charon clatd cnss_dumpcollector compos_fd_server compos_verify compos_verify_virtmgr_crosvm compos_verify_virtualizationmanager composd composd_virtmgr_crosvm composd_virtualizationmanager connfwexe corehelper cp_vername cppreopts cpustatsd crash_dump credstore crosvm_vendor crosvm_vu_fs crosvm_vu_snd ddexe derive_classpath derive_sdk device_as_webcam dex2oat dexopt_chroot_setup dexoptanalyzer dhcp diagexe diagsylincom_default digital_tv_fullseg dm_verity_signature_checker dmb dmesgd dnsmasq drmserver dsms dsms_app dsms_hidl dsmsca dtvserver dualdar_app e2fs early_virtmgr_vendor edmaudit emservice ephemeral_app epicd epmlogd eris evsmanagerd ewlogd external_firmware_handler extra_free_kbytes fabriccrypto faced factory_adsp factory_ssc fastbootd felica_app filtered_untrusted_app fingerprintd flags_health_check flash_recovery_sec freecessmonitor fsck fsck_untrusted fsdbg fsslcmnd fuseblkd fuseblkd_untrusted fwk_bufferhub gatekeeperd gki_apex_prepostinstall gllogd gmscore_app gpsd gpu_snapshotd gpuservice gsid hal_allocator_default hal_arcounter_default hal_atn_default hal_atrace_default hal_audiocontrol_default hal_authfw_default hal_authsecret_default hal_base_default hal_blockchain_default hal_bluetooth_btlinux hal_bluetooth_default hal_bluetooth_qti hal_bootctl_default hal_broadcastradio_default hal_can_socketcan hal_cas_default hal_configstore_default hal_confirmationui_default hal_contexthub_default hal_converter_default hal_ddar_default hal_drk_default hal_drm_clearkey hal_drm_default hal_dsms_default hal_engmode_default hal_evs_default hal_exynos_hwcservice_default hal_face_default hal_fingerprint_default hal_fkey_default hal_gatekeeper_default hal_geotrans_default hal_gnss_default hal_hdcp_default hal_hdm_default hal_health_default hal_health_storage_default hal_hyper_default hal_iccc_default hal_identity_default hal_ifaa_default hal_input_classifier_default hal_ir_default hal_keymaster_default hal_keymint_system hal_kgta_default hal_knoxai_default hal_kpm_default hal_light_default hal_lowpan_default hal_mpostui_default hal_mpp_default hal_neuralnetworks_default hal_neuralnetworks_eden_drv_default hal_nfc_default hal_ofi_default hal_payment_default hal_power_default hal_power_stats_default hal_proca_default hal_qchdcpkprov_default hal_radio_config_default hal_radio_default hal_rebootescrow_default hal_sbtvd_default hal_sbwcdecomp_default hal_sec_inputdev_default hal_secure_element_default hal_secure_storage_daemon_default hal_securesnap_default hal_sem_default hal_skpm_default hal_snapsec_default hal_soter_sec hal_ssu_default hal_stork_default hal_tdmb_default hal_tee_default hal_teeregistry_default hal_tetheroffload_default hal_thermal_default hal_tima_default hal_tv_cec_default hal_tv_input_default hal_tv_tuner_default hal_ucmtlc_default hal_usb_default hal_usb_gadget_default hal_uwb_default hal_vehicle_default hal_vendor_a2dpoffload_default hal_vendor_audio_dump_default hal_vendor_configstore_default hal_vendor_epic_service_default hal_vendor_gpu_boost_default hal_vendor_hwcservice_default hal_vibrator_default hal_vr_default hal_widevine_system hal_wifi_default hal_wifi_hostapd_default hal_wifi_supplicant_default hal_wsm_default hal_wvkprov_default healthd heapprofd heatmap_default heimdall hermesd hidl_lazy_test_server hidservice hwservicemanager icdaemon idledefrag idmap ikev2_client imgtagdbserver imsd incident incident_helper incidentd init_dev_config inputflinger installd insthk iofdaemon iorap_inode2filename iorap_prefetcherd iorapd isolated_app isolated_compute_app iw jackservice kapd kcmdlinectrl kcmdlinemodprobe ker_app keystore kfa_app kg_app kpp_app ksmbd_default kumihodecoder kumihosync_app lhd linkerconfig linux_vm_setup llkd lmkd logd logpersist lpdumpd macloader mafpc_write mcpsd mcpsr mdnsd mediacodec mediacodeclist_generator mediadrmserver mediaextractor mediametrics mediaprovider mediaprovider_app mediaserver mediaserverwrapper mediaswcodec mediatranscoding mediatuner memlogd mfdp mfgloader mfsc migrate_legacy_obb_data misctrl mm_events mmb_mw mmd mmd_setup mobicore mobicore_app modprobe mosey_app mosey_server move_widevine_data mtectrl mtp multiclientd native_app_zygote native_webview_zygote netd netutils_wrapper network_stack nfc ngk_security_audit nwfs odrefresh odsign omapi oneseg_apk ot_ctl ot_daemon otp_server overlay_remounter pa_daemon pageboostd pcc_component perfetto perfmond performanced perfsdkserver permissioncontroller_app platform_app platform_app_36 platform_app_all_virtmgr_crosvm platform_app_all_virtualizationmanager pmgd policyloader_app postinstall ppp prefetch preloads_copy preopt2cachename prepare_param preparefbe priv_app priv_app_36 priv_app_all_virtmgr_crosvm priv_app_all_virtualizationmanager prng_seeder profcollectd profman prophide python qchdcpkprov_default qsguard qti_init_shell racoon radio rdxd recovery recovery_persist recovery_refresh redsocks remosaicd remotedisplay remount renderscript resetreason rild rkp_cert_processor rkpd rkpdapp rpmbd rs rss_hwm_reset rsudaemon rsudrkproxyd runas runas_app samsungpowersoundplay sbauth sbm scs sdcardd sdk_sandbox_34 sdk_sandbox_audit sdk_sandbox_next sdp_cryptod sdunion_storagevold sec-ril sec-sh sec_diag sec_fuseblkd sec_fuseblkd_untrusted sec_standard_app sec_system_init_shell sec_untrusted_app sechcserver secure_element secure_storage sem sensorhubservice serialservice servicemanager sgdisk shared_relro shell_virtmgr_crosvm shell_virtualizationmanager simmian simpleperf simpleperf_app_runner simpleperf_boot slideshow smdac smdexe snap_hidl snap_utility snapshotctl snapuserd softsimd speg_helper_daemon spqr spqr_service_daemon spu_app spud ss_conn_daemon ssud sswap stats statsd storaged storageproxyd_system su surfaceflinger sysmon system_server_startup system_suspend tee tee_service_daemon teed_app teeregistryd_app thales_spu_service tlc_server tmf_daemon tombstoned toolbox trace_redactor traced traced_perf traced_probes traceur_app tradeinmode trustonicpartner_app tsdaemon tz_proxy_service tzdaemon tzdatacheck tztsd ueventd umount_service uncrypt untrusted_app untrusted_app_25 untrusted_app_27 untrusted_app_29 untrusted_app_30 untrusted_app_32 untrusted_app_34 untrusted_app_all_virtmgr_crosvm untrusted_app_all_virtualizationmanager update_engine update_verifier uprobestats usbauthservice usbd userdata_alias_remove vaultkeeperd vdc vehicle_binding_util vendor_aid_config_app vendor_boringssl_self_test vendor_bt_logger vendor_dataservice_app vendor_dpmd vendor_dun-server vendor_fm_app vendor_frameworksutils_launcher vendor_gppservice vendor_hal_qvirtservice_qti vendor_icd vendor_ims_app vendor_imsvtdaemon vendor_insmod vendor_install_recovery vendor_iod vendor_iof vendor_libsecmbim vendor_location_app vendor_locservice vendor_misc_writer vendor_mmi_sys vendor_mstatservice_app vendor_nfc_cfg_service vendor_perfetto_dump vendor_perfservice vendor_qcc_app vendor_qcc_authmgr_app vendor_qcc_lmtp_app vendor_qcc_netstat_app vendor_qcc_trd vendor_qcc_utils_app vendor_qccsyshal_qti vendor_qcrosvm vendor_qdtservice vendor_qesdk_app vendor_qspmsvc vendor_qtelephony vendor_qti_embmssl_app vendor_qti_poweroffalarm_app vendor_qvirtmgr vendor_qvrd vendor_rcs_app vendor_seccam_app vendor_secril_config_svc vendor_seempd vendor_sensordebug vendor_shell vendor_sigmahal_qti vendor_storkd vendor_sys_qti_display vendor_sys_sxrauxd vendor_systemhelper_app vendor_tcmd vendor_test_app vendor_usbudev_qti vendor_voiceui_app vendor_vpsservice vendor_wfd_app vendor_wfdservice vendor_wlc_app vendor_xpanprovider_app vendor_xrcb_app vfio_handler virtual_camera virtual_face virtual_fingerprint virtual_touchpad virtualizationmanager_vendor virtualizationservice virtualizationservice_virtmgr_crosvm virtualizationservice_virtualizationmanager visiond vmlauncher_app vmnic vndservicemanager vold vold_prepare_subdirs vpnclientd vr_hwc vramdiskd vzsysprop vzwfiltered_untrusted_app vzwomatrigger_app wait_for_dual_keymaster wait_for_keymaster watchdogd wcnss_service webview_zygote wifi_mainline_supplicant wificond wland wlandutservice wpa wpantund wsmd wvkprov ztd_default zygote zygote_next))
++(typeattribute unica_t2s_strict_sys_0093)
++(expandtypeattribute (unica_t2s_strict_sys_0093) true)
++(typeattributeset unica_t2s_strict_sys_0093 (apexserver dhkprov hal_camera_default hal_graphics_allocator_default hal_graphics_composer_default hal_hqm_default hal_sensors_default hal_vendor_eden_runtime_default irisd kernel lpm oneseg_mw shell wlbtd))
++(typeattribute unica_t2s_strict_sys_0094)
++(expandtypeattribute (unica_t2s_strict_sys_0094) true)
++(typeattributeset unica_t2s_strict_sys_0094 ((and (base_typeattr_532) ((not (abox apexserver audioserver dhkprov dumpstate hal_audio_default hal_camera_default hal_dumpstate_default hal_dumpstate_impl hal_graphics_allocator_default hal_graphics_composer_default hal_hqm_default hal_memtrack_default hal_sensors_default hal_vendor_eden_runtime_default init irisd kernel lpm oneseg_mw shell system_app system_server wland wlbtd))))))
++(typeattribute unica_t2s_strict_sys_0095)
++(expandtypeattribute (unica_t2s_strict_sys_0095) true)
++(typeattributeset unica_t2s_strict_sys_0095 ((and (base_typeattr_533) ((not (sec_debugfs vendor_dma_buf_debugfs))))))
++(typeattribute unica_t2s_strict_sys_0096)
++(expandtypeattribute (unica_t2s_strict_sys_0096) true)
++(typeattributeset unica_t2s_strict_sys_0096 ((and (base_typeattr_531) ((not (dumpstate vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0097)
++(expandtypeattribute (unica_t2s_strict_sys_0097) true)
++(typeattributeset unica_t2s_strict_sys_0097 ((and (base_typeattr_531) ((not (dumpstate system_server))))))
++(typeattribute unica_t2s_strict_sys_0098)
++(expandtypeattribute (unica_t2s_strict_sys_0098) true)
++(typeattributeset unica_t2s_strict_sys_0098 ((and (base_typeattr_531) ((not (vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0099)
++(expandtypeattribute (unica_t2s_strict_sys_0099) true)
++(typeattributeset unica_t2s_strict_sys_0099 ((and (base_typeattr_531) ((not (dumpstate))))))
++(typeattribute unica_t2s_strict_sys_0100)
++(expandtypeattribute (unica_t2s_strict_sys_0100) true)
++(typeattributeset unica_t2s_strict_sys_0100 ((and (base_typeattr_248) ((not (servicemanager))))))
++(typeattribute unica_t2s_strict_sys_0101)
++(expandtypeattribute (unica_t2s_strict_sys_0101) true)
++(typeattributeset unica_t2s_strict_sys_0101 ((and (base_typeattr_529) ((not (hal_ifaa_service hal_wvkprov_service))))))
++(typeattribute unica_t2s_strict_sys_0102)
++(expandtypeattribute (unica_t2s_strict_sys_0102) true)
++(typeattributeset unica_t2s_strict_sys_0102 ((and (base_typeattr_529) ((not (hal_ifaa_service hal_wvkprov_service))))))
++(typeattribute unica_t2s_strict_sys_0103)
++(expandtypeattribute (unica_t2s_strict_sys_0103) true)
++(typeattributeset unica_t2s_strict_sys_0103 (hal_ifaa_service hal_wvkprov_service))
++(typeattribute unica_t2s_strict_sys_0104)
++(expandtypeattribute (unica_t2s_strict_sys_0104) true)
++(typeattributeset unica_t2s_strict_sys_0104 ((and (base_typeattr_248) ((not (servicemanager))))))
++(typeattribute unica_t2s_strict_sys_0105)
++(expandtypeattribute (unica_t2s_strict_sys_0105) true)
++(typeattributeset unica_t2s_strict_sys_0105 ((and (base_typeattr_527) ((not (priv_app priv_app_36))))))
++(typeattribute unica_t2s_strict_sys_0106)
++(expandtypeattribute (unica_t2s_strict_sys_0106) true)
++(typeattributeset unica_t2s_strict_sys_0106 (priv_app priv_app_36))
++(typeattribute unica_t2s_strict_sys_0107)
++(expandtypeattribute (unica_t2s_strict_sys_0107) true)
++(typeattributeset unica_t2s_strict_sys_0107 ((and (base_typeattr_528) ((not (vendor_firmware_file vendor_npu_firmware_file))))))
++(typeattribute unica_t2s_strict_sys_0108)
++(expandtypeattribute (unica_t2s_strict_sys_0108) true)
++(typeattributeset unica_t2s_strict_sys_0108 ((and (base_typeattr_361) ((not (dumpstate))))))
++(typeattribute unica_t2s_strict_sys_0109)
++(expandtypeattribute (unica_t2s_strict_sys_0109) true)
++(typeattributeset unica_t2s_strict_sys_0109 ((and (domain) ((not (init))))))
++(typeattribute unica_t2s_strict_sys_0110)
++(expandtypeattribute (unica_t2s_strict_sys_0110) true)
++(typeattributeset unica_t2s_strict_sys_0110 ((and (base_typeattr_496) ((not (dumpstate))))))
++(typeattribute unica_t2s_strict_sys_0111)
++(expandtypeattribute (unica_t2s_strict_sys_0111) true)
++(typeattributeset unica_t2s_strict_sys_0111 ((and (base_typeattr_492) ((not (healthd))))))
++(typeattribute unica_t2s_strict_sys_0112)
++(expandtypeattribute (unica_t2s_strict_sys_0112) true)
++(typeattributeset unica_t2s_strict_sys_0112 ((and (base_typeattr_460) ((not (hal_proca_default ppp racoon))))))
++(typeattribute unica_t2s_strict_sys_0113)
++(expandtypeattribute (unica_t2s_strict_sys_0113) true)
++(typeattributeset unica_t2s_strict_sys_0113 ((and (base_typeattr_468) ((not (bootanim_oem_file))))))
++(typeattribute unica_t2s_strict_sys_0114)
++(expandtypeattribute (unica_t2s_strict_sys_0114) true)
++(typeattributeset unica_t2s_strict_sys_0114 (ppp racoon))
++(typeattribute unica_t2s_strict_sys_0115)
++(expandtypeattribute (unica_t2s_strict_sys_0115) true)
++(typeattributeset unica_t2s_strict_sys_0115 ((and (base_typeattr_468) ((not (system_file))))))
++(typeattribute unica_t2s_strict_sys_0116)
++(expandtypeattribute (unica_t2s_strict_sys_0116) true)
++(typeattributeset unica_t2s_strict_sys_0116 ((and (base_typeattr_460) ((not (hal_proca_default ppp prophide racoon))))))
++(typeattribute unica_t2s_strict_sys_0117)
++(expandtypeattribute (unica_t2s_strict_sys_0117) true)
++(typeattributeset unica_t2s_strict_sys_0117 ((and (base_typeattr_468) ((not (init_exec prophide_exec system_file))))))
++(typeattribute unica_t2s_strict_sys_0118)
++(expandtypeattribute (unica_t2s_strict_sys_0118) true)
++(typeattributeset unica_t2s_strict_sys_0118 ((and (base_typeattr_460) ((not (ppp prophide racoon))))))
++(typeattribute unica_t2s_strict_sys_0119)
++(expandtypeattribute (unica_t2s_strict_sys_0119) true)
++(typeattributeset unica_t2s_strict_sys_0119 (ppp prophide racoon))
++(typeattribute unica_t2s_strict_sys_0120)
++(expandtypeattribute (unica_t2s_strict_sys_0120) true)
++(typeattributeset unica_t2s_strict_sys_0120 ((and (base_typeattr_460) ((not (prophide))))))
++(typeattribute unica_t2s_strict_sys_0121)
++(expandtypeattribute (unica_t2s_strict_sys_0121) true)
++(typeattributeset unica_t2s_strict_sys_0121 ((and (base_typeattr_468) ((not (prophide_exec))))))
++(typeattribute unica_t2s_strict_sys_0122)
++(expandtypeattribute (unica_t2s_strict_sys_0122) true)
++(typeattributeset unica_t2s_strict_sys_0122 ((and (base_typeattr_241) ((not (prophide))))))
++(typeattribute unica_t2s_strict_sys_0123)
++(expandtypeattribute (unica_t2s_strict_sys_0123) true)
++(typeattributeset unica_t2s_strict_sys_0123 ((and (base_typeattr_463) ((not (prophide_exec))))))
++(typeattribute unica_t2s_strict_sys_0124)
++(expandtypeattribute (unica_t2s_strict_sys_0124) true)
++(typeattributeset unica_t2s_strict_sys_0124 ((and (base_typeattr_461) ((not (system_file))))))
++(typeattribute unica_t2s_strict_sys_0125)
++(expandtypeattribute (unica_t2s_strict_sys_0125) true)
++(typeattributeset unica_t2s_strict_sys_0125 ((and (base_typeattr_461) ((not (init_exec prophide_exec system_file))))))
++(typeattribute unica_t2s_strict_sys_0126)
++(expandtypeattribute (unica_t2s_strict_sys_0126) true)
++(typeattributeset unica_t2s_strict_sys_0126 ((and (base_typeattr_461) ((not (prophide_exec))))))
++(typeattribute unica_t2s_strict_sys_0127)
++(expandtypeattribute (unica_t2s_strict_sys_0127) true)
++(typeattributeset unica_t2s_strict_sys_0127 ((and (base_typeattr_455) ((not (zoneinfo_data_file))))))
++(typeattribute unica_t2s_strict_sys_0128)
++(expandtypeattribute (unica_t2s_strict_sys_0128) true)
++(typeattributeset unica_t2s_strict_sys_0128 ((and (base_typeattr_455) ((not (system_userdir_file zoneinfo_data_file))))))
++(typeattribute unica_t2s_strict_sys_0129)
++(expandtypeattribute (unica_t2s_strict_sys_0129) true)
++(typeattributeset unica_t2s_strict_sys_0129 (abox aidl_lazy_test_server ant_hidl_default argosd blocked_app cassd cbd charger_vendor cnss_dumpcollector cp_vername digital_tv_fullseg dm_verity_signature_checker dsmsca emservice epicd external_firmware_handler factory_adsp factory_ssc gllogd gpsd gpu_snapshotd hal_arcounter_default hal_atn_default hal_atrace_default hal_audio_default hal_audiocontrol_default hal_authfw_default hal_authsecret_default hal_base_default hal_blockchain_default hal_bluetooth_btlinux hal_bluetooth_default hal_bluetooth_qti hal_bootctl_default hal_broadcastradio_default hal_camera_default hal_can_socketcan hal_cas_default hal_configstore_default hal_confirmationui_default hal_contexthub_default hal_converter_default hal_ddar_default hal_drk_default hal_drm_clearkey hal_drm_default hal_dumpstate_default hal_dumpstate_impl hal_engmode_default hal_evs_default hal_exynos_hwcservice_default hal_face_default hal_fingerprint_default hal_fkey_default hal_gatekeeper_default hal_geotrans_default hal_gnss_default hal_graphics_allocator_default hal_graphics_composer_default hal_hdcp_default hal_hdm_default hal_health_default hal_health_storage_default hal_hqm_default hal_hyper_default hal_iccc_default hal_identity_default hal_ifaa_default hal_input_classifier_default hal_ir_default hal_keymaster_default hal_kgta_default hal_knoxai_default hal_kpm_default hal_light_default hal_lowpan_default hal_memtrack_default hal_mpostui_default hal_mpp_default hal_neuralnetworks_default hal_neuralnetworks_eden_drv_default hal_nfc_default hal_ofi_default hal_payment_default hal_power_default hal_power_stats_default hal_proca_default hal_qchdcpkprov_default hal_radio_config_default hal_radio_default hal_rebootescrow_default hal_sbtvd_default hal_sbwcdecomp_default hal_sec_inputdev_default hal_secure_element_default hal_secure_storage_daemon_default hal_securesnap_default hal_sem_default hal_sensors_default hal_skpm_default hal_snapsec_default hal_soter_sec hal_ssu_default hal_stork_default hal_tdmb_default hal_tee_default hal_teeregistry_default hal_tetheroffload_default hal_thermal_default hal_tima_default hal_tv_cec_default hal_tv_input_default hal_tv_tuner_default hal_ucmtlc_default hal_usb_default hal_usb_gadget_default hal_uwb_default hal_vehicle_default hal_vendor_a2dpoffload_default hal_vendor_audio_dump_default hal_vendor_configstore_default hal_vendor_eden_runtime_default hal_vendor_epic_service_default hal_vendor_gpu_boost_default hal_vendor_hwcservice_default hal_vibrator_default hal_vr_default hal_wifi_default hal_wifi_hostapd_default hal_wifi_supplicant_default hal_wsm_default hal_wvkprov_default hermesd hidl_lazy_test_server init_dev_config iorap_inode2filename iorap_prefetcherd iorapd lhd macloader mcpsd mcpsr mediacodec memlogd mfgloader mobicore mtp nwfs ppp prophide qti_init_shell racoon remosaicd renderscript rild rpmbd simmian snap_hidl snap_utility su tee tmf_daemon tz_proxy_service tzdaemon tzdatacheck tztsd vaultkeeperd vendor_boringssl_self_test vendor_icd vendor_insmod vendor_install_recovery vendor_iod vendor_iof vendor_libsecmbim vendor_misc_writer vendor_modprobe vendor_qcc_trd vendor_qspmsvc vendor_qvrd vendor_secril_config_svc vendor_sensordebug vendor_shell vendor_storkd vendor_sys_qti_display vndservicemanager vr_hwc wait_for_dual_keymaster wcnss_service wlbtd wpa wpantund wvkprov))
++(typeattribute unica_t2s_strict_sys_0130)
++(expandtypeattribute (unica_t2s_strict_sys_0130) true)
++(typeattributeset unica_t2s_strict_sys_0130 ((and (base_typeattr_454) ((not (zoneinfo_data_file))))))
++(typeattribute unica_t2s_strict_sys_0131)
++(expandtypeattribute (unica_t2s_strict_sys_0131) true)
++(typeattributeset unica_t2s_strict_sys_0131 ((and (base_typeattr_451) ((not (ppp racoon tzdatacheck))))))
++(typeattribute unica_t2s_strict_sys_0132)
++(expandtypeattribute (unica_t2s_strict_sys_0132) true)
++(typeattributeset unica_t2s_strict_sys_0132 ((and (base_typeattr_454) ((not (vpn_data_file))))))
++(typeattribute unica_t2s_strict_sys_0133)
++(expandtypeattribute (unica_t2s_strict_sys_0133) true)
++(typeattributeset unica_t2s_strict_sys_0133 ((and (base_typeattr_451) ((not (tzdatacheck))))))
++(typeattribute unica_t2s_strict_sys_0134)
++(expandtypeattribute (unica_t2s_strict_sys_0134) true)
++(typeattributeset unica_t2s_strict_sys_0134 (abox aidl_lazy_test_server ant_hidl_default argosd blocked_app cassd cbd charger_vendor cnss_dumpcollector cp_vername digital_tv_fullseg dm_verity_signature_checker dsmsca emservice epicd external_firmware_handler factory_adsp factory_ssc gllogd gpsd gpu_snapshotd hal_arcounter_default hal_atn_default hal_atrace_default hal_audio_default hal_audiocontrol_default hal_authfw_default hal_authsecret_default hal_base_default hal_blockchain_default hal_bluetooth_btlinux hal_bluetooth_default hal_bluetooth_qti hal_bootctl_default hal_broadcastradio_default hal_camera_default hal_can_socketcan hal_cas_default hal_configstore_default hal_confirmationui_default hal_contexthub_default hal_converter_default hal_ddar_default hal_drk_default hal_drm_clearkey hal_drm_default hal_dumpstate_default hal_dumpstate_impl hal_engmode_default hal_evs_default hal_exynos_hwcservice_default hal_face_default hal_fingerprint_default hal_fkey_default hal_gatekeeper_default hal_geotrans_default hal_gnss_default hal_graphics_allocator_default hal_graphics_composer_default hal_hdcp_default hal_hdm_default hal_health_default hal_health_storage_default hal_hqm_default hal_hyper_default hal_iccc_default hal_identity_default hal_ifaa_default hal_input_classifier_default hal_ir_default hal_keymaster_default hal_kgta_default hal_knoxai_default hal_kpm_default hal_light_default hal_lowpan_default hal_memtrack_default hal_mpostui_default hal_mpp_default hal_neuralnetworks_default hal_neuralnetworks_eden_drv_default hal_nfc_default hal_ofi_default hal_payment_default hal_power_default hal_power_stats_default hal_proca_default hal_qchdcpkprov_default hal_radio_config_default hal_radio_default hal_rebootescrow_default hal_sbtvd_default hal_sbwcdecomp_default hal_sec_inputdev_default hal_secure_element_default hal_securesnap_default hal_sem_default hal_sensors_default hal_skpm_default hal_snapsec_default hal_soter_sec hal_ssu_default hal_stork_default hal_tdmb_default hal_tee_default hal_teeregistry_default hal_tetheroffload_default hal_thermal_default hal_tima_default hal_tv_cec_default hal_tv_input_default hal_tv_tuner_default hal_ucmtlc_default hal_usb_default hal_usb_gadget_default hal_uwb_default hal_vehicle_default hal_vendor_a2dpoffload_default hal_vendor_audio_dump_default hal_vendor_configstore_default hal_vendor_eden_runtime_default hal_vendor_epic_service_default hal_vendor_gpu_boost_default hal_vendor_hwcservice_default hal_vibrator_default hal_vr_default hal_wifi_default hal_wifi_hostapd_default hal_wifi_supplicant_default hal_wsm_default hal_wvkprov_default hermesd hidl_lazy_test_server init_dev_config iorap_inode2filename iorap_prefetcherd iorapd lhd macloader mcpsd mcpsr mediacodec memlogd mfgloader mobicore mtp nwfs ppp prophide qti_init_shell racoon remosaicd renderscript rpmbd simmian snap_hidl snap_utility su tee tmf_daemon tz_proxy_service tzdatacheck tztsd vaultkeeperd vendor_boringssl_self_test vendor_icd vendor_insmod vendor_install_recovery vendor_iod vendor_iof vendor_libsecmbim vendor_misc_writer vendor_modprobe vendor_qcc_trd vendor_qspmsvc vendor_qvrd vendor_secril_config_svc vendor_sensordebug vendor_shell vendor_storkd vendor_sys_qti_display vndservicemanager vr_hwc wait_for_dual_keymaster wcnss_service wpa wpantund wvkprov))
++(typeattribute unica_t2s_strict_sys_0135)
++(expandtypeattribute (unica_t2s_strict_sys_0135) true)
++(typeattributeset unica_t2s_strict_sys_0135 (hal_secure_storage_daemon_default rild tzdaemon wlbtd))
++(typeattribute unica_t2s_strict_sys_0136)
++(expandtypeattribute (unica_t2s_strict_sys_0136) true)
++(typeattributeset unica_t2s_strict_sys_0136 ((and (base_typeattr_454) ((not (system_userdir_file zoneinfo_data_file))))))
++(typeattribute unica_t2s_strict_sys_0137)
++(expandtypeattribute (unica_t2s_strict_sys_0137) true)
++(typeattributeset unica_t2s_strict_sys_0137 (abox aidl_lazy_test_server ant_hidl_default argosd blocked_app cassd cbd charger_vendor cnss_dumpcollector cp_vername digital_tv_fullseg dm_verity_signature_checker dsmsca emservice epicd external_firmware_handler factory_adsp factory_ssc gllogd gpsd gpu_snapshotd hal_arcounter_default hal_atn_default hal_atrace_default hal_audio_default hal_audiocontrol_default hal_authfw_default hal_authsecret_default hal_base_default hal_blockchain_default hal_bluetooth_btlinux hal_bluetooth_default hal_bluetooth_qti hal_bootctl_default hal_broadcastradio_default hal_camera_default hal_can_socketcan hal_cas_default hal_configstore_default hal_confirmationui_default hal_contexthub_default hal_converter_default hal_ddar_default hal_drk_default hal_drm_clearkey hal_drm_default hal_dumpstate_default hal_dumpstate_impl hal_engmode_default hal_evs_default hal_exynos_hwcservice_default hal_face_default hal_fingerprint_default hal_fkey_default hal_gatekeeper_default hal_geotrans_default hal_gnss_default hal_graphics_allocator_default hal_graphics_composer_default hal_hdcp_default hal_hdm_default hal_health_default hal_health_storage_default hal_hqm_default hal_hyper_default hal_iccc_default hal_identity_default hal_ifaa_default hal_input_classifier_default hal_ir_default hal_keymaster_default hal_kgta_default hal_knoxai_default hal_kpm_default hal_light_default hal_lowpan_default hal_memtrack_default hal_mpostui_default hal_mpp_default hal_neuralnetworks_default hal_neuralnetworks_eden_drv_default hal_nfc_default hal_ofi_default hal_payment_default hal_power_default hal_power_stats_default hal_proca_default hal_qchdcpkprov_default hal_radio_config_default hal_radio_default hal_rebootescrow_default hal_sbtvd_default hal_sbwcdecomp_default hal_sec_inputdev_default hal_secure_element_default hal_secure_storage_daemon_default hal_securesnap_default hal_sem_default hal_sensors_default hal_skpm_default hal_snapsec_default hal_soter_sec hal_ssu_default hal_stork_default hal_tdmb_default hal_tee_default hal_teeregistry_default hal_tetheroffload_default hal_thermal_default hal_tima_default hal_tv_cec_default hal_tv_input_default hal_tv_tuner_default hal_ucmtlc_default hal_usb_default hal_usb_gadget_default hal_uwb_default hal_vehicle_default hal_vendor_a2dpoffload_default hal_vendor_audio_dump_default hal_vendor_configstore_default hal_vendor_eden_runtime_default hal_vendor_epic_service_default hal_vendor_gpu_boost_default hal_vendor_hwcservice_default hal_vibrator_default hal_vr_default hal_wifi_default hal_wifi_hostapd_default hal_wifi_supplicant_default hal_wsm_default hal_wvkprov_default hermesd hidl_lazy_test_server init_dev_config iorap_inode2filename iorap_prefetcherd iorapd lhd macloader mcpsd mcpsr mediacodec memlogd mfgloader mobicore mtp nwfs prophide qti_init_shell remosaicd renderscript rild rpmbd simmian snap_hidl snap_utility su tee tmf_daemon tz_proxy_service tzdaemon tzdatacheck tztsd vaultkeeperd vendor_boringssl_self_test vendor_icd vendor_insmod vendor_install_recovery vendor_iod vendor_iof vendor_libsecmbim vendor_misc_writer vendor_modprobe vendor_qcc_trd vendor_qspmsvc vendor_qvrd vendor_secril_config_svc vendor_sensordebug vendor_shell vendor_storkd vendor_sys_qti_display vndservicemanager vr_hwc wait_for_dual_keymaster wcnss_service wlbtd wpa wpantund wvkprov))
++(typeattribute unica_t2s_strict_sys_0138)
++(expandtypeattribute (unica_t2s_strict_sys_0138) true)
++(typeattributeset unica_t2s_strict_sys_0138 ((and (base_typeattr_454) ((not (vpn_data_file zoneinfo_data_file))))))
++(typeattribute unica_t2s_strict_sys_0139)
++(expandtypeattribute (unica_t2s_strict_sys_0139) true)
++(typeattributeset unica_t2s_strict_sys_0139 (abox aidl_lazy_test_server ant_hidl_default argosd blocked_app cassd cbd charger_vendor cnss_dumpcollector cp_vername digital_tv_fullseg dm_verity_signature_checker dsmsca emservice epicd external_firmware_handler factory_adsp factory_ssc gllogd gpsd gpu_snapshotd hal_arcounter_default hal_atn_default hal_atrace_default hal_audio_default hal_audiocontrol_default hal_authfw_default hal_authsecret_default hal_base_default hal_blockchain_default hal_bluetooth_btlinux hal_bluetooth_default hal_bluetooth_qti hal_bootctl_default hal_broadcastradio_default hal_camera_default hal_can_socketcan hal_cas_default hal_configstore_default hal_confirmationui_default hal_contexthub_default hal_converter_default hal_ddar_default hal_drk_default hal_drm_clearkey hal_drm_default hal_dumpstate_default hal_dumpstate_impl hal_engmode_default hal_evs_default hal_exynos_hwcservice_default hal_face_default hal_fingerprint_default hal_fkey_default hal_gatekeeper_default hal_geotrans_default hal_gnss_default hal_graphics_allocator_default hal_graphics_composer_default hal_hdcp_default hal_hdm_default hal_health_default hal_health_storage_default hal_hqm_default hal_hyper_default hal_iccc_default hal_identity_default hal_ifaa_default hal_input_classifier_default hal_ir_default hal_keymaster_default hal_kgta_default hal_knoxai_default hal_kpm_default hal_light_default hal_lowpan_default hal_memtrack_default hal_mpostui_default hal_mpp_default hal_neuralnetworks_default hal_neuralnetworks_eden_drv_default hal_nfc_default hal_ofi_default hal_payment_default hal_power_default hal_power_stats_default hal_proca_default hal_qchdcpkprov_default hal_radio_config_default hal_radio_default hal_rebootescrow_default hal_sbtvd_default hal_sbwcdecomp_default hal_sec_inputdev_default hal_secure_element_default hal_secure_storage_daemon_default hal_securesnap_default hal_sem_default hal_sensors_default hal_skpm_default hal_snapsec_default hal_soter_sec hal_ssu_default hal_stork_default hal_tdmb_default hal_tee_default hal_teeregistry_default hal_tetheroffload_default hal_thermal_default hal_tima_default hal_tv_cec_default hal_tv_input_default hal_tv_tuner_default hal_ucmtlc_default hal_usb_default hal_usb_gadget_default hal_uwb_default hal_vehicle_default hal_vendor_a2dpoffload_default hal_vendor_audio_dump_default hal_vendor_configstore_default hal_vendor_eden_runtime_default hal_vendor_epic_service_default hal_vendor_gpu_boost_default hal_vendor_hwcservice_default hal_vibrator_default hal_vr_default hal_wifi_default hal_wifi_hostapd_default hal_wifi_supplicant_default hal_wsm_default hal_wvkprov_default hermesd hidl_lazy_test_server init_dev_config iorap_inode2filename iorap_prefetcherd iorapd lhd macloader mcpsd mcpsr mediacodec memlogd mfgloader mobicore nwfs prophide qti_init_shell remosaicd renderscript rild rpmbd simmian snap_hidl snap_utility su tee tmf_daemon tz_proxy_service tzdaemon tzdatacheck tztsd vaultkeeperd vendor_boringssl_self_test vendor_icd vendor_insmod vendor_install_recovery vendor_iod vendor_iof vendor_libsecmbim vendor_misc_writer vendor_modprobe vendor_qcc_trd vendor_qspmsvc vendor_qvrd vendor_secril_config_svc vendor_sensordebug vendor_shell vendor_storkd vendor_sys_qti_display vndservicemanager vr_hwc wait_for_dual_keymaster wcnss_service wlbtd wpa wpantund wvkprov))
++(typeattribute unica_t2s_strict_sys_0140)
++(expandtypeattribute (unica_t2s_strict_sys_0140) true)
++(typeattributeset unica_t2s_strict_sys_0140 (mtp ppp racoon))
++(typeattribute unica_t2s_strict_sys_0141)
++(expandtypeattribute (unica_t2s_strict_sys_0141) true)
++(typeattributeset unica_t2s_strict_sys_0141 ((and (base_typeattr_454) ((not (system_userdir_file vpn_data_file zoneinfo_data_file))))))
++(typeattribute unica_t2s_strict_sys_0142)
++(expandtypeattribute (unica_t2s_strict_sys_0142) true)
++(typeattributeset unica_t2s_strict_sys_0142 ((and (base_typeattr_453) ((not (zoneinfo_data_file))))))
++(typeattribute unica_t2s_strict_sys_0143)
++(expandtypeattribute (unica_t2s_strict_sys_0143) true)
++(typeattributeset unica_t2s_strict_sys_0143 ((and (base_typeattr_451) ((not (hal_base_default hal_fingerprint_default hal_teeregistry_default mediacodec mobicore ppp qti_init_shell racoon))))))
++(typeattribute unica_t2s_strict_sys_0144)
++(expandtypeattribute (unica_t2s_strict_sys_0144) true)
++(typeattributeset unica_t2s_strict_sys_0144 (hal_base_default hal_fingerprint_default hal_teeregistry_default mediacodec mobicore qti_init_shell))
++(typeattribute unica_t2s_strict_sys_0145)
++(expandtypeattribute (unica_t2s_strict_sys_0145) true)
++(typeattributeset unica_t2s_strict_sys_0145 ((and (core_data_file_type) ((not (vendor_userdir_file))))))
++(typeattribute unica_t2s_strict_sys_0146)
++(expandtypeattribute (unica_t2s_strict_sys_0146) true)
++(typeattributeset unica_t2s_strict_sys_0146 ((and (core_data_file_type) ((not (vpn_data_file))))))
++(typeattribute unica_t2s_strict_sys_0147)
++(expandtypeattribute (unica_t2s_strict_sys_0147) true)
++(typeattributeset unica_t2s_strict_sys_0147 (abox aidl_lazy_test_server ant_hidl_default argosd blocked_app cassd cbd charger_vendor cnss_dumpcollector cp_vername digital_tv_fullseg dm_verity_signature_checker dsmsca emservice epicd external_firmware_handler factory_adsp factory_ssc gllogd gpsd gpu_snapshotd hal_arcounter_default hal_atn_default hal_atrace_default hal_audio_default hal_audiocontrol_default hal_authfw_default hal_authsecret_default hal_blockchain_default hal_bluetooth_btlinux hal_bluetooth_default hal_bluetooth_qti hal_bootctl_default hal_broadcastradio_default hal_camera_default hal_can_socketcan hal_cas_default hal_configstore_default hal_confirmationui_default hal_contexthub_default hal_converter_default hal_ddar_default hal_drk_default hal_drm_clearkey hal_dumpstate_default hal_dumpstate_impl hal_engmode_default hal_evs_default hal_exynos_hwcservice_default hal_face_default hal_fkey_default hal_gatekeeper_default hal_geotrans_default hal_gnss_default hal_graphics_allocator_default hal_graphics_composer_default hal_hdcp_default hal_hdm_default hal_health_default hal_health_storage_default hal_hqm_default hal_hyper_default hal_iccc_default hal_identity_default hal_ifaa_default hal_input_classifier_default hal_ir_default hal_keymaster_default hal_kgta_default hal_knoxai_default hal_kpm_default hal_light_default hal_lowpan_default hal_memtrack_default hal_mpostui_default hal_mpp_default hal_neuralnetworks_default hal_neuralnetworks_eden_drv_default hal_ofi_default hal_payment_default hal_power_default hal_power_stats_default hal_proca_default hal_qchdcpkprov_default hal_radio_config_default hal_radio_default hal_rebootescrow_default hal_sbtvd_default hal_sbwcdecomp_default hal_sec_inputdev_default hal_secure_element_default hal_secure_storage_daemon_default hal_securesnap_default hal_sem_default hal_sensors_default hal_skpm_default hal_snapsec_default hal_soter_sec hal_ssu_default hal_stork_default hal_tdmb_default hal_tee_default hal_tetheroffload_default hal_thermal_default hal_tima_default hal_tv_cec_default hal_tv_input_default hal_tv_tuner_default hal_ucmtlc_default hal_usb_default hal_usb_gadget_default hal_uwb_default hal_vehicle_default hal_vendor_a2dpoffload_default hal_vendor_audio_dump_default hal_vendor_configstore_default hal_vendor_eden_runtime_default hal_vendor_epic_service_default hal_vendor_gpu_boost_default hal_vendor_hwcservice_default hal_vibrator_default hal_vr_default hal_wifi_default hal_wifi_hostapd_default hal_wifi_supplicant_default hal_wsm_default hal_wvkprov_default hermesd hidl_lazy_test_server init_dev_config iorap_inode2filename iorap_prefetcherd iorapd lhd macloader mcpsd mcpsr memlogd mfgloader mtp nwfs prophide remosaicd renderscript rild rpmbd simmian snap_hidl snap_utility su tee tmf_daemon tz_proxy_service tzdaemon tzdatacheck tztsd vaultkeeperd vendor_boringssl_self_test vendor_icd vendor_insmod vendor_install_recovery vendor_iod vendor_iof vendor_libsecmbim vendor_misc_writer vendor_modprobe vendor_qcc_trd vendor_qspmsvc vendor_qvrd vendor_secril_config_svc vendor_sensordebug vendor_shell vendor_storkd vendor_sys_qti_display vndservicemanager vr_hwc wait_for_dual_keymaster wcnss_service wlbtd wpa wpantund wvkprov))
++(typeattribute unica_t2s_strict_sys_0148)
++(expandtypeattribute (unica_t2s_strict_sys_0148) true)
++(typeattributeset unica_t2s_strict_sys_0148 ((and (core_data_file_type) ((not (zoneinfo_data_file))))))
++(typeattribute unica_t2s_strict_sys_0149)
++(expandtypeattribute (unica_t2s_strict_sys_0149) true)
++(typeattributeset unica_t2s_strict_sys_0149 (hal_base_default hal_drm_default hal_fingerprint_default hal_nfc_default hal_teeregistry_default mediacodec mobicore qti_init_shell))
++(typeattribute unica_t2s_strict_sys_0150)
++(expandtypeattribute (unica_t2s_strict_sys_0150) true)
++(typeattributeset unica_t2s_strict_sys_0150 ((and (core_data_file_type) ((not (vendor_userdir_file zoneinfo_data_file))))))
++(typeattribute unica_t2s_strict_sys_0151)
++(expandtypeattribute (unica_t2s_strict_sys_0151) true)
++(typeattributeset unica_t2s_strict_sys_0151 ((and (core_data_file_type) ((not (vpn_data_file zoneinfo_data_file))))))
++(typeattribute unica_t2s_strict_sys_0152)
++(expandtypeattribute (unica_t2s_strict_sys_0152) true)
++(typeattributeset unica_t2s_strict_sys_0152 ((and (base_typeattr_451) ((not (hal_base_default hal_fingerprint_default hal_teeregistry_default mediacodec mobicore ppp qti_init_shell racoon tzdatacheck))))))
++(typeattribute unica_t2s_strict_sys_0153)
++(expandtypeattribute (unica_t2s_strict_sys_0153) true)
++(typeattributeset unica_t2s_strict_sys_0153 ((and (base_typeattr_449) ((not (virtual_face virtual_fingerprint))))))
++(typeattribute unica_t2s_strict_sys_0154)
++(expandtypeattribute (unica_t2s_strict_sys_0154) true)
++(typeattributeset unica_t2s_strict_sys_0154 ((and (base_typeattr_450) ((not (face_vendor_data_file))))))
++(typeattribute unica_t2s_strict_sys_0155)
++(expandtypeattribute (unica_t2s_strict_sys_0155) true)
++(typeattributeset unica_t2s_strict_sys_0155 ((and (base_typeattr_450) ((not (fingerprint_vendor_data_file))))))
++(typeattribute unica_t2s_strict_sys_0156)
++(expandtypeattribute (unica_t2s_strict_sys_0156) true)
++(typeattributeset unica_t2s_strict_sys_0156 ((and (base_typeattr_446) ((not (virtual_face virtual_fingerprint))))))
++(typeattribute unica_t2s_strict_sys_0157)
++(expandtypeattribute (unica_t2s_strict_sys_0157) true)
++(typeattributeset unica_t2s_strict_sys_0157 ((and (base_typeattr_447) ((not (face_vendor_data_file))))))
++(typeattribute unica_t2s_strict_sys_0158)
++(expandtypeattribute (unica_t2s_strict_sys_0158) true)
++(typeattributeset unica_t2s_strict_sys_0158 ((and (base_typeattr_447) ((not (fingerprint_vendor_data_file))))))
++(typeattribute unica_t2s_strict_sys_0159)
++(expandtypeattribute (unica_t2s_strict_sys_0159) true)
++(typeattributeset unica_t2s_strict_sys_0159 ((and (base_typeattr_442) ((not (vr_hwc))))))
++(typeattribute unica_t2s_strict_sys_0160)
++(expandtypeattribute (unica_t2s_strict_sys_0160) true)
++(typeattributeset unica_t2s_strict_sys_0160 ((and (coredomain_socket) ((not (pdx_display_client_endpoint_socket))))))
++(typeattribute unica_t2s_strict_sys_0161)
++(expandtypeattribute (unica_t2s_strict_sys_0161) true)
++(typeattributeset unica_t2s_strict_sys_0161 ((and (base_typeattr_425) ((not (prophide))))))
++(typeattribute unica_t2s_strict_sys_0162)
++(expandtypeattribute (unica_t2s_strict_sys_0162) true)
++(typeattributeset unica_t2s_strict_sys_0162 ((and (base_typeattr_419) ((not (init))))))
++(typeattribute unica_t2s_strict_sys_0163)
++(expandtypeattribute (unica_t2s_strict_sys_0163) true)
++(typeattributeset unica_t2s_strict_sys_0163 ((and (base_typeattr_393) ((not (vendor_apex_metadata_file))))))
++(typeattribute unica_t2s_strict_sys_0164)
++(expandtypeattribute (unica_t2s_strict_sys_0164) true)
++(typeattributeset unica_t2s_strict_sys_0164 ((and (crosvm_domain) ((not (aisealhostservice_virtmgr_crosvm compos_verify_virtmgr_crosvm composd_virtmgr_crosvm crosvm_vendor platform_app_all_virtmgr_crosvm priv_app_all_virtmgr_crosvm shell_virtmgr_crosvm untrusted_app_all_virtmgr_crosvm virtualizationservice_virtmgr_crosvm))))))
++(typeattribute unica_t2s_strict_sys_0165)
++(expandtypeattribute (unica_t2s_strict_sys_0165) true)
++(typeattributeset unica_t2s_strict_sys_0165 (aisealhostservice_virtmgr_crosvm compos_verify_virtmgr_crosvm composd_virtmgr_crosvm crosvm_vendor platform_app_all_virtmgr_crosvm priv_app_all_virtmgr_crosvm shell_virtmgr_crosvm untrusted_app_all_virtmgr_crosvm virtualizationservice_virtmgr_crosvm))
++(typeattribute unica_t2s_strict_sys_0166)
++(expandtypeattribute (unica_t2s_strict_sys_0166) true)
++(typeattributeset unica_t2s_strict_sys_0166 ((and (base_typeattr_390) ((not (vendor_apex_metadata_file))))))
++(typeattribute unica_t2s_strict_sys_0167)
++(expandtypeattribute (unica_t2s_strict_sys_0167) true)
++(typeattributeset unica_t2s_strict_sys_0167 ((and (base_typeattr_389) ((not (init))))))
++(typeattribute unica_t2s_strict_sys_0168)
++(expandtypeattribute (unica_t2s_strict_sys_0168) true)
++(typeattributeset unica_t2s_strict_sys_0168 ((and (base_typeattr_386) ((not (init vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0169)
++(expandtypeattribute (unica_t2s_strict_sys_0169) true)
++(typeattributeset unica_t2s_strict_sys_0169 ((and (base_typeattr_382) ((not (vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0170)
++(expandtypeattribute (unica_t2s_strict_sys_0170) true)
++(typeattributeset unica_t2s_strict_sys_0170 ((and (base_typeattr_382) ((not (dumpstate))))))
++(typeattribute unica_t2s_strict_sys_0171)
++(expandtypeattribute (unica_t2s_strict_sys_0171) true)
++(typeattributeset unica_t2s_strict_sys_0171 ((and (coredomain) ((not (hal_widevine_system))))))
++(typeattribute unica_t2s_strict_sys_0172)
++(expandtypeattribute (unica_t2s_strict_sys_0172) true)
++(typeattributeset unica_t2s_strict_sys_0172 ((and (base_typeattr_376) ((not (healthd))))))
++(typeattribute unica_t2s_strict_sys_0173)
++(expandtypeattribute (unica_t2s_strict_sys_0173) true)
++(typeattributeset unica_t2s_strict_sys_0173 ((and (coredomain) ((not (dumpstate))))))
++(typeattribute unica_t2s_strict_sys_0174)
++(expandtypeattribute (unica_t2s_strict_sys_0174) true)
++(typeattributeset unica_t2s_strict_sys_0174 ((and (coredomain) ((not (dumpstate init))))))
++(typeattribute unica_t2s_strict_sys_0175)
++(expandtypeattribute (unica_t2s_strict_sys_0175) true)
++(typeattributeset unica_t2s_strict_sys_0175 ((and (coredomain) ((not (init))))))
++(typeattribute unica_t2s_strict_sys_0176)
++(expandtypeattribute (unica_t2s_strict_sys_0176) true)
++(typeattributeset unica_t2s_strict_sys_0176 ((and (base_typeattr_372) ((not (hal_widevine_system virtual_fingerprint))))))
++(typeattribute unica_t2s_strict_sys_0177)
++(expandtypeattribute (unica_t2s_strict_sys_0177) true)
++(typeattributeset unica_t2s_strict_sys_0177 ((and (base_typeattr_362) ((not (bootanim cameraserver charon healthd mediaserver platform_app platform_app_36 scs secure_element sem servicemanager ssud vold vzsysprop zygote))))))
++(typeattribute unica_t2s_strict_sys_0178)
++(expandtypeattribute (unica_t2s_strict_sys_0178) true)
++(typeattributeset unica_t2s_strict_sys_0178 ((and (base_typeattr_340) ((not (cbd charon dumpstate eris hal_wifi_default hal_wifi_supplicant_default netutils_wrapper rild shell system_app vold))))))
++(typeattribute unica_t2s_strict_sys_0179)
++(expandtypeattribute (unica_t2s_strict_sys_0179) true)
++(typeattributeset unica_t2s_strict_sys_0179 ((and (base_typeattr_355) ((not (init))))))
++(typeattribute unica_t2s_strict_sys_0180)
++(expandtypeattribute (unica_t2s_strict_sys_0180) true)
++(typeattributeset unica_t2s_strict_sys_0180 ((and (base_typeattr_355) ((not (dumpstate))))))
++(typeattribute unica_t2s_strict_sys_0181)
++(expandtypeattribute (unica_t2s_strict_sys_0181) true)
++(typeattributeset unica_t2s_strict_sys_0181 ((and (base_typeattr_340) ((not (init vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0182)
++(expandtypeattribute (unica_t2s_strict_sys_0182) true)
++(typeattributeset unica_t2s_strict_sys_0182 ((and (base_typeattr_340) ((not (dumpstate))))))
++(typeattribute unica_t2s_strict_sys_0183)
++(expandtypeattribute (unica_t2s_strict_sys_0183) true)
++(typeattributeset unica_t2s_strict_sys_0183 ((and (base_typeattr_340) ((not (vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0184)
++(expandtypeattribute (unica_t2s_strict_sys_0184) true)
++(typeattributeset unica_t2s_strict_sys_0184 ((and (base_typeattr_340) ((not (init))))))
++(typeattribute unica_t2s_strict_sys_0185)
++(expandtypeattribute (unica_t2s_strict_sys_0185) true)
++(typeattributeset unica_t2s_strict_sys_0185 ((and (base_typeattr_351) ((not (init vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0186)
++(expandtypeattribute (unica_t2s_strict_sys_0186) true)
++(typeattributeset unica_t2s_strict_sys_0186 ((and (base_typeattr_351) ((not (dumpstate))))))
++(typeattribute unica_t2s_strict_sys_0187)
++(expandtypeattribute (unica_t2s_strict_sys_0187) true)
++(typeattributeset unica_t2s_strict_sys_0187 ((and (base_typeattr_346) ((not (init vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0188)
++(expandtypeattribute (unica_t2s_strict_sys_0188) true)
++(typeattributeset unica_t2s_strict_sys_0188 ((and (base_typeattr_346) ((not (dumpstate))))))
++(typeattribute unica_t2s_strict_sys_0189)
++(expandtypeattribute (unica_t2s_strict_sys_0189) true)
++(typeattributeset unica_t2s_strict_sys_0189 ((and (base_typeattr_345) ((not (init vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0190)
++(expandtypeattribute (unica_t2s_strict_sys_0190) true)
++(typeattributeset unica_t2s_strict_sys_0190 ((and (base_typeattr_344) ((not (init vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0191)
++(expandtypeattribute (unica_t2s_strict_sys_0191) true)
++(typeattributeset unica_t2s_strict_sys_0191 ((and (base_typeattr_344) ((not (dumpstate))))))
++(typeattribute unica_t2s_strict_sys_0192)
++(expandtypeattribute (unica_t2s_strict_sys_0192) true)
++(typeattributeset unica_t2s_strict_sys_0192 ((and (base_typeattr_343) ((not (init vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0193)
++(expandtypeattribute (unica_t2s_strict_sys_0193) true)
++(typeattributeset unica_t2s_strict_sys_0193 ((and (base_typeattr_342) ((not (init vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0194)
++(expandtypeattribute (unica_t2s_strict_sys_0194) true)
++(typeattributeset unica_t2s_strict_sys_0194 ((and (base_typeattr_338) ((not (init vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0195)
++(expandtypeattribute (unica_t2s_strict_sys_0195) true)
++(typeattributeset unica_t2s_strict_sys_0195 ((and (base_typeattr_338) ((not (vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0196)
++(expandtypeattribute (unica_t2s_strict_sys_0196) true)
++(typeattributeset unica_t2s_strict_sys_0196 ((and (base_typeattr_338) ((not (init))))))
++(typeattribute unica_t2s_strict_sys_0197)
++(expandtypeattribute (unica_t2s_strict_sys_0197) true)
++(typeattributeset unica_t2s_strict_sys_0197 ((and (base_typeattr_338) ((not (init system_app vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0198)
++(expandtypeattribute (unica_t2s_strict_sys_0198) true)
++(typeattributeset unica_t2s_strict_sys_0198 ((and (bpffs_type) ((not (fs_bpf))))))
++(typeattribute unica_t2s_strict_sys_0199)
++(expandtypeattribute (unica_t2s_strict_sys_0199) true)
++(typeattributeset unica_t2s_strict_sys_0199 ((and (base_typeattr_311) ((not (ephemeral_app mediaprovider runas_app untrusted_app untrusted_app_34))))))
++(typeattribute unica_t2s_strict_sys_0200)
++(expandtypeattribute (unica_t2s_strict_sys_0200) true)
++(typeattributeset unica_t2s_strict_sys_0200 ((and (base_typeattr_303) ((not (isolated_compute_app mediaprovider_app runas_app untrusted_app untrusted_app_25 untrusted_app_27 untrusted_app_29 untrusted_app_30 untrusted_app_32 untrusted_app_34))))))
++(typeattribute unica_t2s_strict_sys_0201)
++(expandtypeattribute (unica_t2s_strict_sys_0201) true)
++(typeattributeset unica_t2s_strict_sys_0201 (isolated_compute_app mediaprovider_app runas_app untrusted_app untrusted_app_25 untrusted_app_27 untrusted_app_29 untrusted_app_30 untrusted_app_32 untrusted_app_34))
++(typeattribute unica_t2s_strict_sys_0202)
++(expandtypeattribute (unica_t2s_strict_sys_0202) true)
++(typeattributeset unica_t2s_strict_sys_0202 ((and (base_typeattr_307) ((not (media_userdir_file))))))
++(typeattribute unica_t2s_strict_sys_0203)
++(expandtypeattribute (unica_t2s_strict_sys_0203) true)
++(typeattributeset unica_t2s_strict_sys_0203 (ephemeral_app isolated_app))
++(typeattribute unica_t2s_strict_sys_0204)
++(expandtypeattribute (unica_t2s_strict_sys_0204) true)
++(typeattributeset unica_t2s_strict_sys_0204 ((and (base_typeattr_307) ((not (user_profile_root_file))))))
++(typeattribute unica_t2s_strict_sys_0205)
++(expandtypeattribute (unica_t2s_strict_sys_0205) true)
++(typeattributeset unica_t2s_strict_sys_0205 ((and (base_typeattr_307) ((not (media_userdir_file user_profile_root_file))))))
++(typeattribute unica_t2s_strict_sys_0206)
++(expandtypeattribute (unica_t2s_strict_sys_0206) true)
++(typeattributeset unica_t2s_strict_sys_0206 ((and (base_typeattr_297) ((not (asec_apk_file asec_public_file))))))
++(typeattribute unica_t2s_strict_sys_0207)
++(expandtypeattribute (unica_t2s_strict_sys_0207) true)
++(typeattributeset unica_t2s_strict_sys_0207 ((and (base_typeattr_293) ((not (system_app))))))
++(typeattribute unica_t2s_strict_sys_0208)
++(expandtypeattribute (unica_t2s_strict_sys_0208) true)
++(typeattributeset unica_t2s_strict_sys_0208 ((and (base_typeattr_269) ((not (init))))))
++(typeattribute unica_t2s_strict_sys_0209)
++(expandtypeattribute (unica_t2s_strict_sys_0209) true)
++(typeattributeset unica_t2s_strict_sys_0209 ((and (base_typeattr_262) ((not (init vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0210)
++(expandtypeattribute (unica_t2s_strict_sys_0210) true)
++(typeattributeset unica_t2s_strict_sys_0210 ((and (base_typeattr_249) ((not (vendor_init))))))
++(typeattribute unica_t2s_strict_sys_0211)
++(expandtypeattribute (unica_t2s_strict_sys_0211) true)
++(typeattributeset unica_t2s_strict_sys_0211 ((and (base_typeattr_242) ((not (vold))))))
++(typeattribute unica_t2s_strict_sys_0212)
++(expandtypeattribute (unica_t2s_strict_sys_0212) true)
++(typeattributeset unica_t2s_strict_sys_0212 ((and (priv_app_all) ((not (priv_app priv_app_36))))))
