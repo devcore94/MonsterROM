@@ -1,0 +1,13 @@
+Subject: [PATCH] Align legacy vendor file visibility
+
+Match the current platform exceptions while retaining the other API30
+assertions and all effective permissions.
+
+--- a/plat_pub_versioned.cil
++++ b/plat_pub_versioned.cil
+@@ -12365 +12365 @@
+-(typeattributeset base_typeattr_273_30_0 ((and (vendor_file_type) ((not (vendor_task_profiles_file_30_0 vendor_app_file_30_0 vendor_configs_file_30_0 same_process_hal_file_30_0 vndk_sp_file_30_0 vendor_framework_file_30_0 vendor_overlay_file_30_0 vendor_public_lib_file_30_0 vendor_keylayout_file_30_0 vendor_keychars_file_30_0 vendor_idc_file_30_0 vendor_apex_file_30_0 vendor_service_contexts_file_30_0))))))
++(typeattributeset base_typeattr_273_30_0 ((and (vendor_file_type) ((not (vendor_task_profiles_file_30_0 vendor_app_file_30_0 vendor_configs_file_30_0 same_process_hal_file_30_0 vndk_sp_file_30_0 vendor_framework_file_30_0 vendor_overlay_file_30_0 vendor_public_lib_file_30_0 vendor_keylayout_file_30_0 vendor_keychars_file_30_0 vendor_idc_file_30_0 vendor_apex_file_30_0 vendor_service_contexts_file_30_0 vendor_cgroup_desc_file vendor_task_profiles_file vendor_dma_heap_config_file vendor_app_file vendor_configs_file same_process_hal_file vndk_sp_file vendor_framework_file vendor_overlay_file vendor_public_lib_file vendor_public_framework_file vendor_microdroid_file vendor_boot_ota_file vendor_keylayout_file vendor_keychars_file vendor_idc_file vendor_uuid_mapping_config_file vendor_apex_file vendor_apex_metadata_file vendor_service_contexts_file vendor_aconfig_storage_file vendor_vm_profiles_file))))))
+@@ -12367 +12367 @@
+-(typeattributeset base_typeattr_272_30_0 ((and (coredomain) ((not (system_executes_vendor_violators crash_dump_30_0 init_30_0 iorap_inode2filename_30_0 iorap_prefetcherd_30_0 kernel_30_0 shell_30_0 traced_perf_30_0 ueventd_30_0 vold_30_0))))))
++(typeattributeset base_typeattr_272_30_0 ((and (coredomain) ((not (system_executes_vendor_violators crash_dump_30_0 init_30_0 iorap_inode2filename_30_0 iorap_prefetcherd_30_0 kernel_30_0 shell_30_0 traced_perf_30_0 ueventd_30_0 vold_30_0 virtualizationmanager_domain early_virtmgr_domain crosvm_domain crash_dump heapprofd init kernel prefetch shell traced_perf ueventd vold crosvm_vu_fs profcollectd))))))
