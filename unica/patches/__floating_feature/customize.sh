@@ -144,104 +144,100 @@ APPLY_TARGET_FEATURE()
     local SOURCE_FILE="$WORK_DIR/system/system/etc/floating_feature.xml"
     local TARGET_FILE="$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/etc/floating_feature.xml"
 
-    local FEATURE
+    local FILE LINE FEATURE VALUE
     local SOURCE_VALUE
     local TARGET_VALUE
+    local HEADER_PATTERN='^[[:space:]]*(<\?xml[[:blank:]].*\?>|</?SecFloatingFeatureSet>|<!--.*-->)[[:space:]]*$'
+    local FEATURE_PATTERN='^[[:blank:]]*<(SEC_FLOATING_FEATURE_[A-Za-z0-9_]+)>([^<]*)</(SEC_FLOATING_FEATURE_[A-Za-z0-9_]+)>[[:space:]]*$'
 
-    # Step 1: iterate through work_dir floating_feature.xml
-    while IFS= read -r l; do
-        if [ ! "$l" ] || [[ "$l" == *"xml"* ]] || [[ "$l" == *"SecFloatingFeatureSet"* ]]; then
-            continue
+    for FILE in "$SOURCE_FILE" "$TARGET_FILE"; do
+        if [ ! -s "$FILE" ]; then
+            ABORT "Missing floating features: ${FILE//$SRC_DIR\//}"
+            return 1
         fi
+    done
 
-        if [[ "$l" != "    <SEC_FLOATING_FEATURE_"*"</SEC_FLOATING_FEATURE_"*">" ]]; then
-            ABORT "Malformed string in ${SOURCE_FILE//$SRC_DIR\//}: \"$l\""
-        fi
+    # Apply target values to donor entries, then add non-deprecated target entries.
+    for FILE in "$SOURCE_FILE" "$TARGET_FILE"; do
+        while IFS= read -r LINE || [ -n "$LINE" ]; do
+            LINE="${LINE#$'\xef\xbb\xbf'}"
+            if [[ "$LINE" =~ ^[[:space:]]*$ || "$LINE" =~ $HEADER_PATTERN ]]; then
+                continue
+            fi
+            if ! [[ "$LINE" =~ $FEATURE_PATTERN ]] || [ "${BASH_REMATCH[1]}" != "${BASH_REMATCH[3]}" ]; then
+                ABORT "Malformed string in ${FILE//$SRC_DIR\//}: \"$LINE\""
+                return 1
+            fi
 
-        FEATURE="$(awk -F '<|>' '{print $2}' <<< "$l")"
+            FEATURE="${BASH_REMATCH[1]}"
+            VALUE="${BASH_REMATCH[2]}"
+            if grep -Fxq "$FEATURE" <<< "$BLACKLIST"; then
+                continue
+            fi
 
-        if grep -q -w "$FEATURE" <<< "$BLACKLIST"; then
-            continue
-        fi
+            if [ "$FILE" = "$SOURCE_FILE" ]; then
+                SOURCE_VALUE="$VALUE"
+                TARGET_VALUE="$(GET_FLOATING_FEATURE_CONFIG "$TARGET_FILE" "$FEATURE")" || return 1
+                if [ -z "$TARGET_VALUE" ]; then
+                    TARGET_VALUE="$(sed -n "s/^$FEATURE=//p" <<< "$FALLBACK")"
+                fi
 
-        SOURCE_VALUE="$(GET_FLOATING_FEATURE_CONFIG "$SOURCE_FILE" "$FEATURE")"
-        TARGET_VALUE="$(GET_FLOATING_FEATURE_CONFIG "$TARGET_FILE" "$FEATURE")"
-
-        if [ ! "$TARGET_VALUE" ]; then
-            TARGET_VALUE="$(cut -d "=" -f 2- < <(grep -w "$FEATURE" <<< "$FALLBACK"))"
-        fi
-
-        if [ ! "$TARGET_VALUE" ]; then
-            SET_FLOATING_FEATURE_CONFIG "$FEATURE" --delete
-        elif [[ "$SOURCE_VALUE" != "$TARGET_VALUE" ]]; then
-            SET_FLOATING_FEATURE_CONFIG "$FEATURE" "$TARGET_VALUE"
-        fi
-    done < "$SOURCE_FILE"
-
-    # Step 2: iterate through target floating_feature.xml
-    while IFS= read -r l; do
-        if [ ! "$l" ] || [[ "$l" == *"xml"* ]] || [[ "$l" == *"SecFloatingFeatureSet"* ]]; then
-            continue
-        fi
-
-        if [[ "$l" != "    <SEC_FLOATING_FEATURE_"*"</SEC_FLOATING_FEATURE_"*">" ]]; then
-            ABORT "Malformed string in ${TARGET_FILE//$SRC_DIR\//}: \"$l\""
-        fi
-
-        FEATURE="$(awk -F '<|>' '{print $2}' <<< "$l")"
-
-        if grep -q -w "$FEATURE" <<< "$BLACKLIST"; then
-            continue
-        fi
-
-        if ! grep -q -w "$FEATURE" "$SOURCE_FILE" && ! grep -q -w "$FEATURE" <<< "$DEPRECATED"; then
-            SET_FLOATING_FEATURE_CONFIG "$FEATURE" "$(GET_FLOATING_FEATURE_CONFIG "$TARGET_FILE" "$FEATURE")"
-        fi
-    done < "$TARGET_FILE"
+                if [ -z "$TARGET_VALUE" ]; then
+                    SET_FLOATING_FEATURE_CONFIG "$FEATURE" --delete || return 1
+                elif [ "$SOURCE_VALUE" != "$TARGET_VALUE" ]; then
+                    SET_FLOATING_FEATURE_CONFIG "$FEATURE" "$TARGET_VALUE" || return 1
+                fi
+            elif [ -n "$VALUE" ] && ! grep -Eq "^[[:blank:]]*<$FEATURE>" "$SOURCE_FILE" &&
+                    ! grep -Fxq "$FEATURE" <<< "$DEPRECATED"; then
+                SET_FLOATING_FEATURE_CONFIG "$FEATURE" "$VALUE" || return 1
+            fi
+        done < "$FILE"
+    done
 }
 
 APPLY_CUSTOM_FEATURE()
 {
-    while IFS= read -r l; do
+    local l
+    while IFS= read -r l || [ -n "$l" ]; do
         if [ ! "$l" ] || [[ "$l" == "#"* ]]; then
             continue
         fi
 
         if [[ "$l" == "SEC_FLOATING_FEATURE_"*"="* ]]; then
             if [ ! "$(cut -d "=" -f 2- <<< "$l")" ]; then
-                SET_FLOATING_FEATURE_CONFIG "$(cut -d "=" -f 1 <<< "$l")" --delete
+                SET_FLOATING_FEATURE_CONFIG "$(cut -d "=" -f 1 <<< "$l")" --delete || return 1
             else
-                SET_FLOATING_FEATURE_CONFIG "$(cut -d "=" -f 1 <<< "$l")" "$(cut -d "=" -f 2- <<< "$l")"
+                SET_FLOATING_FEATURE_CONFIG "$(cut -d "=" -f 1 <<< "$l")" "$(cut -d "=" -f 2- <<< "$l")" || return 1
             fi
         else
             ABORT "Malformed string in ${1//$SRC_DIR\//}: \"$l\""
+            return 1
         fi
     done < "$1"
 }
 # ]
 
-# Keep the One UI 9 donor's audio-eraser model/runtime declaration coherent with
-# the retained newer native cohort. Screen-recorder support is already in the
-# blacklist above. The CPU preview does not invent a Samsung subject/AI flag.
+# Keep the audio model and semantic search declarations from the SDK 37 donor.
 if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
     BLACKLIST+="
 SEC_FLOATING_FEATURE_AUDIO_CONFIG_MULTISOURCE_SEPARATOR
+SEC_FLOATING_FEATURE_SAMSUNG_SEARCH_SEMANTIC_SEARCH_VERSION
 "
 fi
 
 LOG_STEP_IN "- Applying target floating feature config"
-APPLY_TARGET_FEATURE
+APPLY_TARGET_FEATURE || return 1
 LOG_STEP_OUT
 
 if [ -f "$SRC_DIR/platform/$TARGET_PLATFORM/sff.sh" ]; then
     LOG_STEP_IN "- Applying custom platform floating feature config"
-    APPLY_CUSTOM_FEATURE "$SRC_DIR/platform/$TARGET_PLATFORM/sff.sh"
+    APPLY_CUSTOM_FEATURE "$SRC_DIR/platform/$TARGET_PLATFORM/sff.sh" || return 1
     LOG_STEP_OUT
 fi
 
 if [ -f "$SRC_DIR/target/$TARGET_CODENAME/sff.sh" ]; then
     LOG_STEP_IN "- Applying custom device floating feature config"
-    APPLY_CUSTOM_FEATURE "$SRC_DIR/target/$TARGET_CODENAME/sff.sh"
+    APPLY_CUSTOM_FEATURE "$SRC_DIR/target/$TARGET_CODENAME/sff.sh" || return 1
     LOG_STEP_OUT
 fi
 
