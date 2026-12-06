@@ -91,10 +91,10 @@ fi
 unset SPRITEWALLPAPER_URL
 if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
     APPLY_PATCH "system" "system/priv-app/SpriteWallpaper/SpriteWallpaper.apk" \
-        "$MODPATH/smali_sdk37/system/priv-app/SpriteWallpaper/SpriteWallpaper.apk/0001-Force-60fps-Paradigm-wallpaper-animator.patch"
+        "$MODPATH/smali_sdk37/system/priv-app/SpriteWallpaper/SpriteWallpaper.apk/0001-Force-60fps-Miracle-wallpaper-animator.patch"
 else
     APPLY_PATCH "system" "system/priv-app/SpriteWallpaper/SpriteWallpaper.apk" \
-        "$MODPATH/SpriteWallpaper.apk/0001-Force-Paradigm-wallpapers-motion-animator.patch"
+        "$MODPATH/SpriteWallpaper.apk/0001-Force-Miracle-wallpapers-motion-animator.patch"
     APPLY_PATCH "system" "system/priv-app/SpriteWallpaper/SpriteWallpaper.apk" \
         "$MODPATH/SpriteWallpaper.apk/0002-Adjust-motion-animator-for-60fps-video-files.patch"
 fi
