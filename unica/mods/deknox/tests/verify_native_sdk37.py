@@ -23,7 +23,7 @@ try:
     from unicorn import UC_ARCH_ARM64, UC_HOOK_MEM_WRITE, UC_MODE_ARM, Uc
     from unicorn.arm64_const import (
         UC_ARM64_REG_PC, UC_ARM64_REG_Q8, UC_ARM64_REG_Q15, UC_ARM64_REG_SP,
-        UC_ARM64_REG_X0, UC_ARM64_REG_X19, UC_ARM64_REG_X28, UC_ARM64_REG_X29,
+        UC_ARM64_REG_X0, UC_ARM64_REG_X8, UC_ARM64_REG_X19, UC_ARM64_REG_X28, UC_ARM64_REG_X29,
         UC_ARM64_REG_X30,
     )
 except ModuleNotFoundError as error:
@@ -103,7 +103,24 @@ SPECS = {
         },
     ),
     "libhidl_comm_mpos_tui_client.so": (
-        ("0001-Disable-MPOS-client-sdk37.patch",), {"get_mpos_ctx": 0},
+        ("0001-Disable-MPOS-client-sdk37.patch", "0002-Disable-MPOS-transport-sdk37.patch"),
+        {
+            "get_mpos_ctx": 0,
+            "_Z15getISehMposAidlv": "empty_shared_ptr",
+            "_Z20create_mpos_comm_ctx22TLC_COMMUNICATION_TYPEPKcjS1_jjjilm": 0,
+        },
+    ),
+    "blockchain_aidl_comm_client.so": (
+        ("0001-Disable-blockchain-AIDL-sdk37.patch",),
+        {"_Z21getISehBlockchainAidlv": "empty_shared_ptr"},
+    ),
+    "libtlc_blockchain_comm.so": (
+        ("0001-Disable-blockchain-contexts-sdk37.patch",),
+        {
+            "_Z26create_blockchain_comm_ctx22TLC_COMMUNICATION_TYPEPKcjS1_jjjilm": 0,
+            "_Z26create_blockchain_comm_ctx22TLC_COMMUNICATION_TYPEPKcjS1_jjj": 0,
+            "_Z26create_blockchain_comm_ctx22TLC_COMMUNICATION_TYPEPK13tz_process_idjj": 0,
+        },
     ),
     "libtlc_blockchain_keystore.so": (
         ("0001-Disable-blockchain-client-sdk37.patch",), {"_Z16get_keystore_ctxPPcS_S_jjilm": 0},
@@ -165,6 +182,13 @@ def fde_program_range(elf, fde, original):
 def exercise_leaf(elf, address, result, description):
     for seed in (0, 1, 0x7fffffff, 0xffffffffffffffff):
         cpu = cpu_for_text(elf)
+        # AArch64 returns a C++ shared_ptr through the hidden x8 output
+        # pointer. The donor's unavailable paths zero exactly two pointers.
+        output = 0x30000300
+        guard = bytes([0xa5]) * 48
+        if result == "empty_shared_ptr":
+            cpu.mem_write(output - 16, guard)
+            cpu.reg_write(UC_ARM64_REG_X8, output)
         writes = []
         cpu.hook_add(UC_HOOK_MEM_WRITE, lambda uc, access, addr, size, value, user: writes.append((addr, size)))
         saved = {}
@@ -180,8 +204,14 @@ def exercise_leaf(elf, address, result, description):
         require(cpu.reg_read(UC_ARM64_REG_PC) == 0x30000000, description + ": no return")
         require(cpu.reg_read(UC_ARM64_REG_SP) == 0x30010000, description + ": SP changed")
         require(cpu.reg_read(UC_ARM64_REG_X30) == 0x30000000, description + ": LR changed")
-        require(cpu.reg_read(UC_ARM64_REG_X0) == (result & 0xffffffff), description + ": wrong result")
-        require(not writes, description + ": unexpected memory write")
+        if result == "empty_shared_ptr":
+            expected = guard[:16] + bytes(16) + guard[32:]
+            require(bytes(cpu.mem_read(output - 16, 48)) == expected, description + ": wrong shared_ptr or guard")
+            touched = {byte for addr, size in writes for byte in range(addr, addr + size)}
+            require(touched == set(range(output, output + 16)), description + ": unexpected shared_ptr writes")
+        else:
+            require(cpu.reg_read(UC_ARM64_REG_X0) == (result & 0xffffffff), description + ": wrong result")
+            require(not writes, description + ": unexpected memory write")
         require(all(cpu.reg_read(reg) == value for reg, value in saved.items()), description + ": callee-saved register changed")
 
 
@@ -215,8 +245,11 @@ def verify_library(source, patched, expected):
                 size = old_fdes[address]["address_range"]
                 name = f"JNI {method}{signature} at {address:#x}"
             else:
-                matches = [sym for sym in symbols if sym.name.startswith(locator)
-                           and sym["st_info"]["type"] == "STT_FUNC" and sym["st_shndx"] != "SHN_UNDEF"]
+                candidates = [sym for sym in symbols
+                              if sym["st_info"]["type"] == "STT_FUNC" and sym["st_shndx"] != "SHN_UNDEF"]
+                matches = [sym for sym in candidates if sym.name == locator]
+                if not matches:
+                    matches = [sym for sym in candidates if sym.name.startswith(locator)]
                 require(len(matches) == 1, source.name + ": ambiguous symbol " + locator)
                 sym = matches[0]
                 address, size = sym["st_value"], sym["st_size"]
@@ -286,6 +319,22 @@ def verify_callers(system, patched_root):
         require(cpu.mem_read(0x30000240, 4) == bytes(4), "JNI initialized a failed context")
         cpu.emu_start(0xbcedc, 0xbcf00, count=4)
         require(cpu.reg_read(UC_ARM64_REG_PC) == 0xbcf00, "JNI did not select cleanup")
+
+    # The context factories' callers store the result and branch to their
+    # original cleanup paths when the returned pointer is null.
+    for binary, start, end, object_reg in (
+        ("libhidl_comm_mpos_tui_client.so", 0xb994, 0xbb30, UC_ARM64_REG_X19 + 2),
+        ("libtlc_blockchain_keystore.so", 0x45f0, 0x4748, UC_ARM64_REG_X19 + 4),
+    ):
+        with (patched_root / binary / binary).open("rb") as stream:
+            cpu = cpu_for_text(ELFFile(stream))
+            cpu.mem_write(0x30000400, bytes([0xa5]) * 8)
+            cpu.reg_write(object_reg, 0x30000400)
+            cpu.reg_write(UC_ARM64_REG_X0, 0)
+            cpu.emu_start(start, end, count=3)
+            require(cpu.reg_read(UC_ARM64_REG_PC) == end
+                    and cpu.mem_read(0x30000400, 8) == bytes(8),
+                    binary + ": factory failure branch did not select cleanup")
 
     # The MPOS and blockchain constructors must reject a null context and
     # their existing cleanup functions must accept it without memory writes.
