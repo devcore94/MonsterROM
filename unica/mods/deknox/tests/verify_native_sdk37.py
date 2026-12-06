@@ -10,6 +10,7 @@ Git and readelf are also required. This is a host-side check, not a boot test.
 
 import argparse
 import shutil
+import struct
 import subprocess
 import tempfile
 from pathlib import Path
@@ -33,15 +34,17 @@ MODULE = Path(__file__).resolve().parents[1]
 REPO = MODULE.parents[2]
 SPECS = {
     "libmdf.so": (
-        "0001-Neutralize-MDF-sdk37.patch",
+        ("0001-Neutralize-MDF-sdk37.patch", "0002-Disable-MDF-flags-sdk37.patch"),
         {
             "mdf_get_property": -2, "mdf_get_version": -2, "mdf_init_property": -2,
             "mdf_is_supported": 0, "mdf_is_applied": 0, "mdf_is_ready": 0,
             "mdf_is_enforced": 0, "mdf_is_enabled": 0, "mdf_is_disabled": 0,
+            "getCCModeFlag": -1, "setCCModeFlag": -1, "getSBFlag": -1, "setSBFlag": -1,
+            "Java_com_samsung_android_security_mdf_MdfUtils_FIPS_1Openssl_1SelfTest": -1,
         },
     ),
     "libepm.so": (
-        "0001-Disable-DualDAR-policy-writes-sdk37.patch",
+        ("0001-Disable-DualDAR-policy-writes-sdk37.patch",),
         {
             "_ZN26EnterprisePartitionManager16setDualDarPolicyEii": 0,
             "_ZN26EnterprisePartitionManager19setDualDarPolicyDirEii": 0,
@@ -50,16 +53,60 @@ SPECS = {
         },
     ),
     "libdualdar.so": (
-        "0001-Disable-DualDAR-policy-writes-sdk37.patch",
+        ("0001-Disable-DualDAR-policy-writes-sdk37.patch",),
         {"_ZN11DDARManager9setPolicyE": 0},
     ),
     "aidl_comm_ddar_client.so": (
-        "0001-Disable-DualDAR-client-sdk37.patch",
+        ("0001-Disable-DualDAR-client-sdk37.patch",),
         {
             "_Z11get_tlc_ctxjPPcS_S_jjilm": 1,
             "_Z14delete_tlc_ctxjPc": 1,
             "_Z18processcommand_tlcjPhjjS_jPjS_PS_S0_": 1,
         },
+    ),
+    "libandroid_servers.so": (
+        ("0001-Disable-ZT-tracing-sdk37.patch", "0002-Disable-HDM-native-sdk37.patch",
+         "0003-Disable-Knox-parameter-native-sdk37.patch",
+         "0004-Disable-blockchain-native-sdk37.patch"),
+        {
+            "_ZN10BpfManager12startTracingEii": -1,
+            "_ZN10BpfManager26startTracingNetworkDomainsEv": -1,
+            "_ZN10BpfManager25startInsecurePortsLoggingEv": -1,
+            "_ZN10BpfManager23startAbnormalPktLoggingEv": -1,
+            "_ZN10BpfManager22startLocalNwPktLoggingEv": -1,
+            "_ZN10BpfManager24startBypassVpnPktLoggingEv": -1,
+            "_ZN10BpfManager25attachSocketListenerProbeEv": -1,
+            "_ZN10BpfManager24startTracingSockListenerEv": -1,
+            "_ZN10BpfManager20startTracingLoopbackEv": -1,
+            "_ZN10BpfManager20startPortScanLoggingEv": -1,
+            (0x19c078, 0, "hdm_get_id", "([B[BZ)[B"): 0,
+            (0x19c078, 1, "hdm_apply_policy", "([B[B[B[B[BZ)[B"): 0,
+            (0x19c078, 2, "hdm_load", "()I"): -1,
+            (0x19c078, 3, "hdm_unload", "()I"): -1,
+            (0x19c078, 4, "hdm_get_key", "()I"): -1,
+            (0x19c078, 5, "hdm_set_key", "([B)I"): -1,
+            (0x19c078, 6, "hdm_delete_keys", "()I"): -1,
+            (0x19c078, 7, "hdm_get_policy", "(Z[B[B)[B"): 0,
+            (0x19c078, 8, "hdm_kg_cmd", "(I)I"): -1,
+            (0x19c078, 9, "hdm_generate_nonce", "(Z)[B"): 0,
+            (0x19c078, 10, "hdm_get_revocation_info", "(Z)[B"): 0,
+            (0x19c078, 11, "hdm_sync_revocation_info", "(Z[B)[B"): 0,
+            (0x19c078, 12, "hdm_remove_revocation_info", "()I"): -1,
+            (0x19cbd0, 0, "readParamData", "()[B"): 0,
+            (0x19cbd0, 1, "writeParamData", "([B)Z"): 0,
+            (0x19cc18, 0, "readParamData", "()[B"): 0,
+            (0x19cc18, 1, "writeParamData", "([B)Z"): 0,
+            (0x19c6f0, 0, "nativePutCredential", "(I[B)Z"): 0,
+            (0x19c6f0, 1, "nativeGetCredential", "(I)[B"): 0,
+            (0x19c6f0, 2, "nativeSspInit", "()I"): 1,
+            (0x19c6f0, 3, "nativeSspExit", "()I"): 1,
+        },
+    ),
+    "libhidl_comm_mpos_tui_client.so": (
+        ("0001-Disable-MPOS-client-sdk37.patch",), {"get_mpos_ctx": 0},
+    ),
+    "libtlc_blockchain_keystore.so": (
+        ("0001-Disable-blockchain-client-sdk37.patch",), {"_Z16get_keystore_ctxPPcS_S_jjilm": 0},
     ),
 }
 
@@ -67,6 +114,18 @@ SPECS = {
 def require(condition, message):
     if not condition:
         raise RuntimeError(message)
+
+
+def file_offset(elf, address):
+    for segment in elf.iter_segments():
+        if segment["p_type"] == "PT_LOAD" and segment["p_vaddr"] <= address < segment["p_vaddr"] + segment["p_filesz"]:
+            return segment["p_offset"] + address - segment["p_vaddr"]
+    raise RuntimeError(f"Address {address:#x} is outside file-backed ELF segments")
+
+
+def cstring_at(elf, data, address):
+    offset = file_offset(elf, address)
+    return data[offset:data.index(b"\0", offset)].decode("ascii")
 
 
 def cpu_for_text(elf):
@@ -145,32 +204,43 @@ def verify_library(source, patched, expected):
         forbidden_targets = set()
         code_addresses = set()
 
-        for prefix, result in expected.items():
-            matches = [sym for sym in symbols if sym.name.startswith(prefix)
-                       and sym["st_info"]["type"] == "STT_FUNC" and sym["st_shndx"] != "SHN_UNDEF"]
-            require(len(matches) == 1, source.name + ": ambiguous symbol " + prefix)
-            sym = matches[0]
-            address, size = sym["st_value"], sym["st_size"]
-            require(size >= 12 and address % 4 == 0, sym.name + ": invalid function size")
-            require(not [s for s in symbols if s.name != sym.name and address < s["st_value"] < address + 12],
-                    sym.name + ": symbol enters patch")
+        for locator, result in expected.items():
+            if isinstance(locator, tuple):
+                table, index, method, signature = locator
+                table_offset = file_offset(old, table + index * 24)
+                name_ptr, sig_ptr, address = struct.unpack_from("<QQQ", before, table_offset)
+                require(cstring_at(old, before, name_ptr) == method and cstring_at(old, before, sig_ptr) == signature,
+                        source.name + ": unexpected JNI table entry")
+                require(address in old_fdes, source.name + ": missing JNI unwind entry")
+                size = old_fdes[address]["address_range"]
+                name = f"JNI {method}{signature} at {address:#x}"
+            else:
+                matches = [sym for sym in symbols if sym.name.startswith(locator)
+                           and sym["st_info"]["type"] == "STT_FUNC" and sym["st_shndx"] != "SHN_UNDEF"]
+                require(len(matches) == 1, source.name + ": ambiguous symbol " + locator)
+                sym = matches[0]
+                address, size = sym["st_value"], sym["st_size"]
+                name = sym.name
+            require(size >= 12 and address % 4 == 0, name + ": invalid function size")
+            require(not [s for s in symbols if s.name != name and address < s["st_value"] < address + 12],
+                    name + ": symbol enters patch")
             offset = text["sh_offset"] + address - text["sh_addr"]
             require(text["sh_offset"] <= offset <= text["sh_offset"] + text["sh_size"] - 12,
-                    sym.name + ": code outside text section")
-            require(after[offset:offset + 4] == bytes.fromhex("5f2403d5"), sym.name + ": BTI entry missing")
+                    name + ": code outside text section")
+            require(after[offset:offset + 4] == bytes.fromhex("5f2403d5"), name + ": BTI entry missing")
             allowed.update(range(offset, offset + 12))
             forbidden_targets.update((address + 4, address + 8))
             code_addresses.update(range(address, address + 12))
             fde = old_fdes[address]
-            require(fde["address_range"] == size, sym.name + ": FDE range mismatch")
+            require(fde["address_range"] == size, name + ": FDE range mismatch")
             start, end = fde_program_range(old, fde, before)
             allowed.update(range(start, end))
             patched_fde = new_fdes[address]
-            require(all(ins.opcode == 0 for ins in patched_fde.instructions), sym.name + ": stale unwind instructions")
+            require(all(ins.opcode == 0 for ins in patched_fde.instructions), name + ": stale unwind instructions")
             rows = patched_fde.get_decoded().table
             require(len(rows) == 1 and rows[0]["cfa"].reg == 31 and rows[0]["cfa"].offset == 0,
-                    sym.name + ": incorrect unwind frame")
-            exercise_leaf(new, address, result, sym.name)
+                    name + ": incorrect unwind frame")
+            exercise_leaf(new, address, result, name)
 
         changed = {i for i, (a, b) in enumerate(zip(before, after)) if a != b}
         require(changed and changed <= allowed, source.name + ": changes outside the specified functions and FDEs")
@@ -187,7 +257,7 @@ def verify_library(source, patched, expected):
     print(f"{source.name}: {len(expected)} functions, ELF and unwind checks passed")
 
 
-def verify_callers(system):
+def verify_callers(system, patched_root):
     # Exact S948B branches after the EPM policy calls: false must clear the
     # Binder result, rather than reporting that an encryption policy was set.
     for binary, start, end, output_reg in (
@@ -206,7 +276,7 @@ def verify_callers(system):
 
     # The JNI constructor sets its initialized flag only when get_tlc_ctx
     # returns zero. Error 1 must take the existing cleanup path instead.
-    with (system / "lib64/libandroid_servers.so").open("rb") as stream:
+    with (patched_root / "libandroid_servers.so/libandroid_servers.so").open("rb") as stream:
         cpu = cpu_for_text(ELFFile(stream))
         cpu.mem_write(0x30000240, b"\x7f\x7f\x7f\x7f")
         cpu.reg_write(UC_ARM64_REG_X19 + 1, 0x30000200)  # x20 object
@@ -216,7 +286,28 @@ def verify_callers(system):
         require(cpu.mem_read(0x30000240, 4) == bytes(4), "JNI initialized a failed context")
         cpu.emu_start(0xbcedc, 0xbcf00, count=4)
         require(cpu.reg_read(UC_ARM64_REG_PC) == 0xbcf00, "JNI did not select cleanup")
-    print("S948B installd, vold and DualDAR JNI failure paths passed")
+
+    # The MPOS and blockchain constructors must reject a null context and
+    # their existing cleanup functions must accept it without memory writes.
+    for binary, address in (("libhidl_comm_mpos_tui_client.so", 0xbbd4),
+                            ("libtlc_blockchain_keystore.so", 0x47a8)):
+        with (patched_root / binary / binary).open("rb") as stream:
+            cpu = cpu_for_text(ELFFile(stream))
+            writes = []
+            cpu.hook_add(UC_HOOK_MEM_WRITE, lambda uc, access, addr, size, value, user: writes.append((addr, size)))
+            cpu.reg_write(UC_ARM64_REG_X0, 0)
+            cpu.reg_write(UC_ARM64_REG_X30, 0x30000000)
+            cpu.emu_start(address, 0x30000000, count=8)
+            require(cpu.reg_read(UC_ARM64_REG_PC) == 0x30000000 and not writes,
+                    binary + ": null context cleanup failed")
+    with (patched_root / "libandroid_servers.so/libandroid_servers.so").open("rb") as stream:
+        for start, end, object_reg in ((0xad320, 0xad344, UC_ARM64_REG_X19 + 1),
+                                       (0xbabf4, 0xbabfc, UC_ARM64_REG_X19 + 5)):
+            cpu = cpu_for_text(ELFFile(stream))
+            cpu.reg_write(object_reg, 0x30000200)
+            cpu.emu_start(start, end, count=4)
+            require(cpu.reg_read(UC_ARM64_REG_PC) == end, "JNI accepted a null trusted-app context")
+    print("S948B storage and Knox JNI failure paths passed")
 
 
 def main():
@@ -225,25 +316,29 @@ def main():
     system = parser.parse_args().system_dir.resolve()
     with tempfile.TemporaryDirectory(prefix="deknox-native-") as temp:
         root = Path(temp)
-        for name, (patch_name, expected) in SPECS.items():
+        for name, (patch_names, expected) in SPECS.items():
             source = system / "lib64" / name
-            patch_file = MODULE / "blobs" / name / patch_name
             dest = root / name
             dest.mkdir()
             patched = dest / name
             shutil.copyfile(source, patched)
-            subprocess.run(["git", "apply", "--unsafe-paths", f"--directory={dest}", str(patch_file)],
-                           cwd=REPO, check=True)
+            for index, patch_name in enumerate(patch_names):
+                patch_file = MODULE / "blobs" / name / patch_name
+                # Each delta must reject a different preimage without writing it.
+                bad_dir = root / f"bad-{name}-{index}"
+                bad_dir.mkdir()
+                bad_path = bad_dir / name
+                bad = bytearray(patched.read_bytes())
+                bad[100] ^= 1
+                bad_path.write_bytes(bad)
+                result = subprocess.run(["git", "apply", "--unsafe-paths", f"--directory={bad_dir}", str(patch_file)],
+                                        cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                require(result.returncode != 0 and bad_path.read_bytes() == bad,
+                        patch_name + ": accepted a different preimage")
+                subprocess.run(["git", "apply", "--unsafe-paths", f"--directory={dest}", str(patch_file)],
+                               cwd=REPO, check=True)
             verify_library(source, patched, expected)
-
-            # A different firmware must be rejected without modifying it.
-            bad = bytearray(source.read_bytes())
-            bad[100] ^= 1
-            patched.write_bytes(bad)
-            result = subprocess.run(["git", "apply", "--unsafe-paths", f"--directory={dest}", str(patch_file)],
-                                    cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-            require(result.returncode != 0 and patched.read_bytes() == bad, name + ": accepted a different preimage")
-        verify_callers(system)
+        verify_callers(system, root)
     print("All SDK 37 native DeKnox checks passed; a device boot test is still required.")
 
 
