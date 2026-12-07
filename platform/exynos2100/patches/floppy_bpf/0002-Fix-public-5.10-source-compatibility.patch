@@ -1,0 +1,72 @@
+diff --git a/fs/proc/proc_avc.c b/fs/proc/proc_avc.c
+--- a/fs/proc/proc_avc.c
++++ b/fs/proc/proc_avc.c
+@@ -131,11 +131,10 @@ static ssize_t sec_avc_log_read(struct file *file, char __user *buf,
+ 	return count;
+ }
+ 
+-static const struct file_operations avc_msg_file_ops = {
+-	.owner = THIS_MODULE,
+-	.read = sec_avc_log_read,
+-	.write = sec_avc_log_write,
+-	.llseek = generic_file_llseek,
++static const struct proc_ops avc_msg_file_ops = {
++	.proc_read = sec_avc_log_read,
++	.proc_write = sec_avc_log_write,
++	.proc_lseek = generic_file_llseek,
+ };
+ 
+ static int __init sec_avc_log_late_init(void)
+diff --git a/kernel/sched/ems/idle.c b/kernel/sched/ems/idle.c
+--- a/kernel/sched/ems/idle.c
++++ b/kernel/sched/ems/idle.c
+@@ -8,12 +8,11 @@
+ #include <linux/init.h>
+ #include <linux/ktime.h>
+ #include <linux/cpu_pm.h>
++#include <linux/tick.h>
+ #include <asm/io.h>
+ 
+ static void __iomem *cpu_net_base;
+ 
+-extern ktime_t tick_nohz_get_next_event(int cpu);
+-
+ #define CPU_NET_BASE		(0xBFFFF500)
+ #define CPU_NET_OFFSET(i)	(i * 0x8)
+ 
+@@ -25,7 +24,7 @@ static int cpu_pm_notify_callback(struct notifier_block *self,
+ 	if (action != CPU_PM_ENTER)
+ 		return NOTIFY_OK;
+ 
+-	writeq_relaxed(tick_nohz_get_next_event(cpu),
++	writeq_relaxed(tick_nohz_get_next_hrtimer(),
+ 			cpu_net_base + CPU_NET_OFFSET(cpu));
+ 
+ 	return NOTIFY_OK;
+diff --git a/kernel/time/tick-sched.c b/kernel/time/tick-sched.c
+--- a/kernel/time/tick-sched.c
++++ b/kernel/time/tick-sched.c
+@@ -1131,6 +1131,7 @@ ktime_t tick_nohz_get_next_hrtimer(void)
+ {
+ 	return __this_cpu_read(tick_cpu_device.evtdev)->next_event;
+ }
++EXPORT_SYMBOL_GPL(tick_nohz_get_next_hrtimer);
+ 
+ /**
+  * tick_nohz_get_sleep_length - return the expected length of the current sleep
+diff --git a/kernel/sched/ems/main.c b/kernel/sched/ems/main.c
+--- a/kernel/sched/ems/main.c
++++ b/kernel/sched/ems/main.c
+@@ -433,10 +433,12 @@ int ems_get_cpu_domain(int cpu)
+ 	return max(idx, 0);
+ }
+ 
++#if !defined(CONFIG_GENERIC_ARCH_TOPOLOGY) || defined(CONFIG_SCHED_EMS_MODULE)
+ const struct cpumask *cpu_coregroup_mask(int cpu)
+ {
+ 	return &cpu_topology[cpu].core_sibling;
+ }
++#endif
+ 
+ struct cpumask slowest_mask;
+ struct cpumask fastest_mask;

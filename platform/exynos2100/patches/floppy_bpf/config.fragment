@@ -1,1 +1,15 @@
+CONFIG_BPF=y
+CONFIG_BPF_SYSCALL=y
+CONFIG_CGROUP_BPF=y
+CONFIG_DEBUG_INFO=y
+CONFIG_DEBUG_INFO_DWARF4=y
 CONFIG_DEBUG_INFO_BTF=y
+CONFIG_KSU=y
+CONFIG_KSU_SUSFS=y
+
+# These are modules in the public Floppy 5.10 source profile. Keeping callers
+# modular avoids built-in references to provider modules.
+CONFIG_SCHED_EMS=m
+CONFIG_SEC_DEBUG_DTASK=m
+CONFIG_USB_LINK_LAYER_TEST=m
+# CONFIG_DEBUG_SNAPSHOT_BUILT_IN is not set
