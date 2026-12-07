@@ -1,0 +1,12 @@
+diff --git a/drivers/ksunext/kernel/feature/susfs.c b/drivers/ksunext/kernel/feature/susfs.c
+index ab8cd8db4153..ec0030693e31 100644
+--- a/drivers/ksunext/kernel/feature/susfs.c
++++ b/drivers/ksunext/kernel/feature/susfs.c
+@@ -130,6 +130,7 @@ int ksu_susfs_handle_cmd(unsigned int cmd, void __user **arg)
+ 	return 0;
+ }
+ 
++struct user_arg_ptr;
+ #ifdef KSU_NO_PREINIT
+ int ksu_setup_preinit_file(struct filename **filename_ptr, struct user_arg_ptr *argv_user)
+ {

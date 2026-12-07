@@ -1,49 +1,43 @@
 # Floppy 5.10 One UI 9.5 kernel work
 
-The public source baseline is FlopKernel-Series floppy-5.10 at
-cb0e44cdd7b6507e1f58ba203629cc43ae7f13a1.
+## t2s source and patches
 
-## Included source changes
+Use FlopKernel-Series/flop_exynos2100_kernel-5.10, branch floppy-rebound,
+at commit 7c147c75ee118173aca4e357a949d2043c574154. This is the source
+revision named by the Floppy v2.0.0 KernelSU Next ZIP from 2026-12-06. It
+contains t2s DTBO sources, KernelSU Next and SUSFS, and the unified config.
 
-- 0001-Backport-OneUI-bind-permission-flags.patch adds the bind return flags
-  used by Android's cgroup BPF bind programs. It preserves the existing
-  four-argument sockaddr runner ABI and keeps the normal privileged-port
-  checks unless a bind program explicitly requests the capability override.
-- 0002-Fix-public-5.10-source-compatibility.patch updates the procfs callback
-  table, fixes the Exynos EMS tick API mismatch, exports the tick helper used
-  by the EMS module, and avoids the duplicate coregroup symbol when EMS is
-  built in while retaining the module implementation.
-- susfs/kernel_patches/ contains the pinned SUSFS v2.4.0 kernel patch and
-  source headers, plus the namespace include-context fix needed by this tree.
-  These files come from simonpunk/susfs4ksu commit
-  088fd87d11809bc732c9d3d11f16b05af2c26b85.
+Apply 0001-Backport-OneUI-bind-permission-flags.patch and
+0003-Declare-KSUNext-preinit-argument-type.patch to this revision. The first
+patch accepts cgroup BPF bind return flags while preserving the original
+four-argument exported runner and privileged-port checks. The second declares
+the pointer type used by the KernelSU Next preinit stub so Clang 23 can build
+it with warnings treated as errors.
 
-The BakaSU submodule is pinned by the source repository at
-44011d7bfb16c2a1fce585c4614128b8f10e780b. Keep its Git metadata when building
-from a clone. Apply the two numbered patches, then the SUSFS 50_...patch.
-That upstream patch has one expected include-context rejection in
-fs/namespace.c on this source; it still applies its other hunks. Apply
-51_fix_susfs_namespace_header.patch afterward, then copy susfs.c, susfs.h,
-and susfs_def.h into their matching kernel paths.
+Build with the source tree's vendor/exynos2100-perf_defconfig,
+vendor/unified.config, ksunext.config and droidspaces.config. Run
+kernel_build/ckbuild.sh exynos2100 kq to build the Image, all modules,
+vendor_boot and all device DTBOs. The exynos2100 target includes t2s. The
+source's mkbootimg submodule and the floppy-unity-v2 AnyKernel3 branch are
+needed for ZIP packaging. The source config has BPF syscall and cgroup BPF
+enabled; it does not enable BTF.
 
-## Config
+The built ZIP passed its archive check. Its vendor_boot contains 292 modules
+with one matching 5.10.275 vermagic, and its module names, modules.load,
+fstab entries and DTB match the original Floppy v2.0.0 ZIP. The compiled
+vmlinux exports both the old BPF sockaddr runner and the new flags runner.
+This verifies build and package consistency; boot and root access still need
+testing on t2s. No device was flashed during this build.
 
-config.fragment enables BPF syscall/cgroup support, BTF, KernelSU and SUSFS.
-For this source, keep the EMS, SEC debug task, and USB link-layer test
-consumers modular as shown in the fragment. Promoting those consumers to
-built-in while their providers stay modular causes vmlinux link failures.
+The extracted S948B system and vendor BPF objects contain no call to helper
+174. A lock contention metrics object calls helper 158, which this source
+does not provide. That program is outside the bind backport and remains a
+runtime compatibility limit.
 
-## Verification status
+## Older cb0e44 experiment
 
-The patched source builds an Image with the supplied image-extracted config,
-BakaSU, SUSFS, BTF, and the bind changes. A full modules build still fails
-on unrelated public-source compile errors, including the missing
-debug-snapshot-local.h include and panel/UFS/Samsung driver API mismatches.
-The public branch contains only an r9s device tree, not a t2s tree. This
-candidate is therefore not a t2s boot image and must not be flashed.
-
-BPF helper 174 (get_attach_cookie) remains unimplemented. Upstream support
-was added in Linux 5.15 for kprobe/uprobe, tracepoint, and perf-event
-programs; this 5.10 backport would also need the matching attach-cookie
-plumbing and the actual target program type. Do not treat the bind patch as
-complete coverage of every One UI BPF program.
+0002-Fix-public-5.10-source-compatibility.patch, config.fragment and the
+susfs/ files target the older cb0e44cdd7b6507e1f58ba203629cc43ae7f13a1
+source experiment. That revision lacks a t2s tree, and its image-extracted
+config is a stale 5.4 config. Do not apply those files or use that build as
+a t2s flash image.
