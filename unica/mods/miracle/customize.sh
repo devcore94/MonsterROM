@@ -239,14 +239,35 @@ fi
 
 # Pet Detector in Galaxy AI
 if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
-    LOG "- Keeping the t2s vendor Pet Detector configuration"
+    PET_DETECTOR_TARGET="$WORK_DIR/vendor/etc/petdetector/studio_pd"
+    PET_DETECTOR_SOURCE_FW="$(cut -d "/" -f 1 -s <<< "$SOURCE_FIRMWARE")_$(cut -d "/" -f 2 -s <<< "$SOURCE_FIRMWARE")"
+    PET_DETECTOR_SOURCE="$FW_DIR/$PET_DETECTOR_SOURCE_FW/vendor/etc/petdetector/studio_pd"
+    if [ -f "$PET_DETECTOR_TARGET/config_thresholds.json" ] && \
+            [ -f "$PET_DETECTOR_TARGET/studio_pd_cnn.info" ] && \
+            [ -f "$PET_DETECTOR_TARGET/studio_pd_cnn.tflite" ]; then
+        LOG "- Keeping the complete target vendor Pet Detector configuration"
+    elif [ -f "$PET_DETECTOR_SOURCE/config_thresholds.json" ] && \
+            [ -f "$PET_DETECTOR_SOURCE/studio_pd_cnn.info" ] && \
+            [ -f "$PET_DETECTOR_SOURCE/studio_pd_cnn.tflite" ] && \
+            grep -Eq '"model_type"[[:space:]]*:[[:space:]]*"cpu"' "$PET_DETECTOR_SOURCE/studio_pd_cnn.info"; then
+        LOG_STEP_IN "- Porting the source CPU Pet Detector model into target vendor"
+        if [ -d "$PET_DETECTOR_TARGET" ]; then
+            DELETE_FROM_WORK_DIR "vendor" "etc/petdetector/studio_pd"
+        fi
+        ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "vendor" \
+            "etc/petdetector/studio_pd" 0 2000 755 "u:object_r:vendor_configs_file:s0"
+        LOG_STEP_OUT
+    else
+        LOG "- Source firmware has no complete CPU Pet Detector model; preserving target vendor data"
+    fi
 else
-LOG_STEP_IN "- Adding Pet Detector support in Galaxy AI features"
-if [ -d "$WORK_DIR/vendor/etc/petdetector/studio_pd" ]; then
-    DELETE_FROM_WORK_DIR "vendor" "etc/petdetector/studio_pd"
+    LOG_STEP_IN "- Adding Pet Detector support in Galaxy AI features"
+    if [ -d "$WORK_DIR/vendor/etc/petdetector/studio_pd" ]; then
+        DELETE_FROM_WORK_DIR "vendor" "etc/petdetector/studio_pd"
+    fi
+    ADD_TO_WORK_DIR "pa2qxxx" "vendor" "etc/petdetector/studio_pd/config_thresholds.json" 0 0 644 "u:object_r:vendor_configs_file:s0"
+    ADD_TO_WORK_DIR "pa2qxxx" "vendor" "etc/petdetector/studio_pd/studio_pd_cnn.info" 0 0 644 "u:object_r:vendor_configs_file:s0"
+    ADD_TO_WORK_DIR "pa2qxxx" "vendor" "etc/petdetector/studio_pd/studio_pd_cnn.tflite" 0 0 644 "u:object_r:vendor_configs_file:s0"
+    LOG_STEP_OUT
 fi
-ADD_TO_WORK_DIR "pa2qxxx" "vendor" "etc/petdetector/studio_pd/config_thresholds.json" 0 0 644 "u:object_r:vendor_configs_file:s0"
-ADD_TO_WORK_DIR "pa2qxxx" "vendor" "etc/petdetector/studio_pd/studio_pd_cnn.info" 0 0 644 "u:object_r:vendor_configs_file:s0"
-ADD_TO_WORK_DIR "pa2qxxx" "vendor" "etc/petdetector/studio_pd/studio_pd_cnn.tflite" 0 0 644 "u:object_r:vendor_configs_file:s0"
-LOG_STEP_OUT
-fi
+unset PET_DETECTOR_TARGET PET_DETECTOR_SOURCE PET_DETECTOR_SOURCE_FW
