@@ -1,0 +1,4 @@
+id=p3s_vaultkeeper
+name=p3s VaultKeeper client
+author=MonsterROM_NEXT
+description=Connects One UI 9 system clients to the target HIDL VaultKeeper service.
