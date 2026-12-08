@@ -1,0 +1,4 @@
+id=system_props
+name=System properties
+author=MonsterROM_NEXT
+description=Sets the target system, system_ext and product identity used by Samsung framework services.
