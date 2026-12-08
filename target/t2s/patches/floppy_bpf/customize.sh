@@ -27,6 +27,7 @@ fi
 # Keep unrelated Floppy defaults while replacing stale or duplicate BPF modes.
 sed -i "/uname_bpf_spoof=/d" "$FKDEF_FILE" || return 1
 printf "%s\n" uname_bpf_spoof=2 >> "$FKDEF_FILE" || return 1
+SET_METADATA "vendor" "etc/fkdef" 0 0 644 "u:object_r:vendor_configs_file:s0"
 
 LOG "- Selecting Floppy full BPF mode 2 for the SDK 37 donor"
 unset FKDEF_FILE
