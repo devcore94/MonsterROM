@@ -1,0 +1,12 @@
+diff --git a/bpf_spoof.conf b/bpf_spoof.conf
+index f337b7d..cea2c69 100644
+--- a/bpf_spoof.conf
++++ b/bpf_spoof.conf
+@@ -8,5 +8,5 @@
+ #   ire:    => treat as extended regex, case-insensitive (grep -Ei)
+ #   if:     => treat as fixed string, case-insensitive (grep -Fi)
+ 
+-# Android 16+ autodetection (disabled: spoof base is now 5.15)
+-# both~re:ro\.build\.version\.(release=(1[6-9]|[2-9][0-9])|sdk=(3[6-9]|[4-9][0-9]))~auto~2~Detected Android 16+! Automatically enabling full uname spoofing.
++# Android 16+ autodetection for One UI 8.5+
++both~re:ro\.build\.version\.(release=(1[6-9]|[2-9][0-9])|sdk=(3[6-9]|[4-9][0-9]))~auto~2~Detected Android 16+! Automatically enabling full uname spoofing.

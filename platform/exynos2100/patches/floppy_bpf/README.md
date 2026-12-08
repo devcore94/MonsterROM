@@ -22,12 +22,29 @@ source's mkbootimg submodule and the floppy-unity-v2 AnyKernel3 branch are
 needed for ZIP packaging. The source config has BPF syscall and cgroup BPF
 enabled; it does not enable BTF.
 
-The built ZIP passed its archive check. Its vendor_boot contains 292 modules
+The first built ZIP passed its archive check. Its vendor_boot contains 292 modules
 with one matching 5.10.275 vermagic, and its module names, modules.load,
 fstab entries and DTB match the original Floppy v2.0.0 ZIP. The compiled
 vmlinux exports both the old BPF sockaddr runner and the new flags runner.
-This verifies build and package consistency; boot and root access still need
-testing on t2s. No device was flashed during this build.
+The first t2s flash reached Android init, but netbpfload rejected the visible
+5.10 kernel version and init rebooted with bpfloader-failed.
+
+## Android 17 BPF loader gate
+
+The saved t2s logcat says "Android 26Q3 requires kernel 5.15" before any BPF
+program load. The installed ROM has no /vendor/etc/fkdef or /cache/fk_feat,
+and the floppy-unity-v2 AnyKernel3 branch leaves its BPF autodetection rule
+commented out. Thus the Image retains uname_bpf_spoof=0 even though the
+source config enables CONFIG_FAKE_UNAME_5_15.
+
+Apply anykernel3/0001-Enable-OneUI-BPF-compatibility-mode.patch to that
+AnyKernel3 branch before packaging. It activates the installer's existing
+One UI 8.5+ detection and selects mode 2 on this Android 17/One UI 9.5 ROM.
+The kernel then reports 5.15.200 only to the selected root BPF loader
+processes. This passes the version gate; it does not add missing 5.15 BPF
+features. The revised ZIP's Image, vendor_boot, DTBO and installer script
+are byte-identical to the first ZIP. Runtime BPF loading and boot still need
+testing after the revised ZIP is flashed.
 
 The extracted S948B system and vendor BPF objects contain no call to helper
 174. A lock contention metrics object calls helper 158, which this source
