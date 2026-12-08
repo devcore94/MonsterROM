@@ -1,0 +1,4 @@
+id=p3s_emergency_signal
+name=p3s Emergency Signal Bars
+author=MonsterROM_NEXT
+description=Preserves real emergency signal levels with no SIM on the SDK 37 donor.
