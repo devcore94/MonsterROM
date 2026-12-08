@@ -55,13 +55,20 @@ fi
 # SEC_PRODUCT_FEATURE_BUILD_MAINLINE_API_LEVEL
 if [[ "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" != "$TARGET_PRODUCT_SHIPPING_API_LEVEL" ]]; then
     if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
-        if [ "$TARGET_CODENAME" != "t2s" ] || [ "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" != "36" ] || \
-                [ "$TARGET_PRODUCT_SHIPPING_API_LEVEL" != "30" ]; then
+        if { [ "$TARGET_CODENAME" != "t2s" ] && [ "$TARGET_CODENAME" != "p3s" ]; } || \
+                [ "$TARGET_PLATFORM" != "exynos2100" ] || \
+                [ "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" != "36" ] || \
+                [ "$TARGET_PRODUCT_SHIPPING_API_LEVEL" != "30" ] || \
+                [ ! -f "$WORK_DIR/vendor/bin/hw/android.hardware.secure_element@1.2-service" ]; then
             ABORT "Unreviewed One UI 9 EsecommAdapter contract"
             return 1
         fi
+        ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" \
+            "system/lib64/libucm_tlc_hidl_api.so" 0 0 644 "u:object_r:system_lib_file:s0"
+        ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" \
+            "system/lib64/vendor.samsung.hardware.tlc.ucm@2.0.so" 0 0 644 "u:object_r:system_lib_file:s0"
         APPLY_PATCH "system" "system/framework/esecomm.jar" \
-            "$MODPATH/esecomm/esecomm.jar/0001-Select-HIDL-on-t2s.patch"
+            "$MODPATH/esecomm/esecomm.jar/0001-Select-HIDL-on-Exynos-2100.patch"
     else
         SMALI_PATCH "system" "system/framework/esecomm.jar" \
             "smali/com/sec/esecomm/EsecommAdapter.smali" "replace" \
@@ -120,7 +127,8 @@ fi
 if [[ "$SOURCE_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" != "$TARGET_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" ]]; then
     if [[ "$SOURCE_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" != "none" ]]; then
         if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
-            if [ "$TARGET_CODENAME" != "t2s" ] || \
+            if { [ "$TARGET_CODENAME" != "t2s" ] && [ "$TARGET_CODENAME" != "p3s" ]; } || \
+                    [ "$TARGET_PLATFORM" != "exynos2100" ] || \
                     [ "$SOURCE_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" != "08030" ] || \
                     [ "$TARGET_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" != "08020" ]; then
                 ABORT "Unreviewed One UI 9 multi-mic capability transition"
@@ -150,7 +158,8 @@ fi
 if $SOURCE_AUDIO_SUPPORT_ACH_RINGTONE; then
     if ! $TARGET_AUDIO_SUPPORT_ACH_RINGTONE; then
         if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
-            if [ "$TARGET_CODENAME" != "t2s" ]; then
+            if { [ "$TARGET_CODENAME" != "t2s" ] && [ "$TARGET_CODENAME" != "p3s" ]; } || \
+                    [ "$TARGET_PLATFORM" != "exynos2100" ]; then
                 ABORT "Unreviewed SDK 37 ACH ringtone target"
                 return 1
             fi
@@ -189,7 +198,8 @@ fi
 if $SOURCE_AUDIO_SUPPORT_VIRTUAL_VIBRATION_SOUND; then
     if ! $TARGET_AUDIO_SUPPORT_VIRTUAL_VIBRATION_SOUND; then
         if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
-            if [ "$TARGET_CODENAME" != "t2s" ]; then
+            if { [ "$TARGET_CODENAME" != "t2s" ] && [ "$TARGET_CODENAME" != "p3s" ]; } || \
+                    [ "$TARGET_PLATFORM" != "exynos2100" ]; then
                 ABORT "Unreviewed SDK 37 virtual-vibration target"
                 return 1
             fi

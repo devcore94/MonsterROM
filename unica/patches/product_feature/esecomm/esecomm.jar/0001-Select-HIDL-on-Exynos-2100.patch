@@ -1,21 +1,21 @@
 From 5139f90000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Codex <codex@openai.com>
 Date: Fri, 4 Dec 2026 10:00:00 +0100
-Subject: [PATCH] Select target HIDL eSE stack on t2s
+Subject: [PATCH] Select target HIDL eSE stack on Exynos 2100
 
 ---
- .../sec/esecomm/EsecommAdapter.smali            | 4 +++-
- 1 file changed, 3 insertions(+), 1 deletion(-)
+ .../sec/esecomm/EsecommAdapter.smali            | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
 
 diff --git a/smali/com/sec/esecomm/EsecommAdapter.smali b/smali/com/sec/esecomm/EsecommAdapter.smali
 --- a/smali/com/sec/esecomm/EsecommAdapter.smali
 +++ b/smali/com/sec/esecomm/EsecommAdapter.smali
-@@ -21,13 +21,15 @@
+@@ -21,13 +21,17 @@
  
  # direct methods
  .method static constructor <clinit>()V
 -    .locals 2
-+    .locals 3
++    .locals 4
  
      const-string v0, "gta4xls"
  
@@ -24,7 +24,12 @@ diff --git a/smali/com/sec/esecomm/EsecommAdapter.smali b/smali/com/sec/esecomm/
 -    filled-new-array {v0, v1}, [Ljava/lang/String;
 +    const-string v2, "t2s"
 +
-+    filled-new-array {v0, v1, v2}, [Ljava/lang/String;
++    const-string v3, "p3s"
++
++    filled-new-array {v0, v1, v2, v3}, [Ljava/lang/String;
  
      move-result-object v0
  
+-- 
+2.55.0
+
