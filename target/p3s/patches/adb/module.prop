@@ -1,0 +1,4 @@
+id=p3s_adb
+name=Authenticated ADB
+author=MonsterROM_NEXT
+description=Enables authenticated USB ADB on p3s for first-boot diagnostics.
