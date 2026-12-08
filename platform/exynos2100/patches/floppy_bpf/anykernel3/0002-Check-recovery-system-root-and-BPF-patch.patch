@@ -1,0 +1,23 @@
+diff --git a/anykernel.sh b/anykernel.sh
+index 6e8e91b..5b2da0f 100755
+--- a/anykernel.sh
++++ b/anykernel.sh
+@@ -641,7 +641,7 @@ check_bpf_spoofing() {
+     if [ "$best_action" = "auto" ]; then
+       # Gate auto uname spoofing on One UI version
+       oneui_ver=""
+-      for _bp in /system/system/build.prop /system/build.prop; do
++      for _bp in /system_root/system/build.prop /system/system/build.prop /system/build.prop; do
+         if [ -f "$_bp" ]; then
+           _v=$(grep -m1 '^ro\.build\.version\.oneui=' "$_bp" 2>/dev/null | cut -d= -f2 | tr -d '[:space:]')
+           if [ -n "$_v" ]; then
+@@ -658,6 +658,9 @@ check_bpf_spoofing() {
+         log_feat "$best_message"
+         log_feat "BPF spoof: auto-enabled for One UI 8.5+ (ver=$oneui_ver, mode $best_mode)"
+         apply_bpf_spoof "$best_mode"
++        if ! grep -Fq "uname_bpf_spoof=$best_mode" "$AKHOME/Image"; then
++          abort "BPF spoof: Image patch failed. Aborting before flashing."
++        fi
+       fi
+       # oneui_ver <= 80000 (or any other lower value): skip
+     else

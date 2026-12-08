@@ -40,11 +40,19 @@ source config enables CONFIG_FAKE_UNAME_5_15.
 Apply anykernel3/0001-Enable-OneUI-BPF-compatibility-mode.patch to that
 AnyKernel3 branch before packaging. It activates the installer's existing
 One UI 8.5+ detection and selects mode 2 on this Android 17/One UI 9.5 ROM.
+Also apply anykernel3/0002-Check-recovery-system-root-and-BPF-patch.patch.
+Recovery mounts the ROM at /system_root and may bind it at /system. The
+second patch includes /system_root/system/build.prop in the One UI gate and
+aborts before flashing if the Image did not receive the selected mode.
 The kernel then reports 5.15.200 only to the selected root BPF loader
-processes. This passes the version gate; it does not add missing 5.15 BPF
-features. The revised ZIP's Image, vendor_boot, DTBO and installer script
-are byte-identical to the first ZIP. Runtime BPF loading and boot still need
-testing after the revised ZIP is flashed.
+processes. This should clear the observed version gate; it does not add
+missing 5.15 BPF features. Runtime BPF loading and boot still need testing.
+
+The S948B Tethering APEX (373040320) includes 5.10 and 5.15 program
+variants. Its dscpPolicy@funcs.o 5.15 variant calls helper 164, which this
+kernel does not provide; dscpPolicy.o has a same-name variant without that
+helper. Program selection and pinning order need runtime confirmation. Treat
+the revised ZIP as a boot test until netbpfload completes on t2s.
 
 The extracted S948B system and vendor BPF objects contain no call to helper
 174. A lock contention metrics object calls helper 158, which this source
