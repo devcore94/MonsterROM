@@ -1,0 +1,4 @@
+id=floppy_bpf
+name=p3s Floppy BPF compatibility
+author=MonsterROM_NEXT
+description=Selects Floppy full BPF uname mode for the One UI 9 donor.
