@@ -9,7 +9,8 @@ contains t2s DTBO sources, KernelSU Next and SUSFS, and the unified config.
 
 Apply 0001-Backport-OneUI-bind-permission-flags.patch,
 0003-Declare-KSUNext-preinit-argument-type.patch, and
-0004-Allow-netns-cookie-for-sockops.patch to this revision. The first
+0004-Allow-netns-cookie-for-sockops.patch, followed by
+0005-Allow-netns-cookie-for-cgroup-sockopt.patch to this revision. The first
 patch accepts cgroup BPF bind return flags while preserving the original
 four-argument exported runner and privileged-port checks. The second declares
 the pointer type used by the KernelSU Next preinit stub so Clang 23 can build
@@ -67,7 +68,17 @@ helper for socket and socket-address programs, so 0004 adds the sock-ops
 callback and registers it with the sock-ops helper selector, matching the
 upstream implementation. The verifier also logs a BTF context warning; it
 continues to instruction validation, so the helper failure is the immediate
-cause. Test the rebuilt kernel before treating the BTF warning as harmless.
+cause.
+
+## Third t2s boot result
+
+After the sock-ops patch, netd.o's sockops_prog_5_15 loads. Its
+getsockopt_prog_5_15_v then fails on the same helper 122 for cgroup socket
+option programs; the setsockopt variant also calls helper 122. The 5.10
+source's cgroup socket option helper selector lacks it. Patch 0005 adds the
+upstream socket-option callback, reading the existing atomic network
+namespace cookie and handling a null context as the initial namespace.
+Runtime loading and boot remain to be tested after rebuilding.
 
 The extracted S948B system and vendor BPF objects contain no call to helper
 174. A lock contention metrics object calls helper 158, which this source
