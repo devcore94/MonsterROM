@@ -7,12 +7,14 @@ at commit 7c147c75ee118173aca4e357a949d2043c574154. This is the source
 revision named by the Floppy v2.0.0 KernelSU Next ZIP from 2026-12-06. It
 contains t2s DTBO sources, KernelSU Next and SUSFS, and the unified config.
 
-Apply 0001-Backport-OneUI-bind-permission-flags.patch and
-0003-Declare-KSUNext-preinit-argument-type.patch to this revision. The first
+Apply 0001-Backport-OneUI-bind-permission-flags.patch,
+0003-Declare-KSUNext-preinit-argument-type.patch, and
+0004-Allow-netns-cookie-for-sockops.patch to this revision. The first
 patch accepts cgroup BPF bind return flags while preserving the original
 four-argument exported runner and privileged-port checks. The second declares
 the pointer type used by the KernelSU Next preinit stub so Clang 23 can build
-it with warnings treated as errors.
+it with warnings treated as errors. The last exposes the kernel's existing
+network namespace cookie implementation to sock-ops BPF programs.
 
 Build with the source tree's vendor/exynos2100-perf_defconfig,
 vendor/unified.config, ksunext.config and droidspaces.config. Run
@@ -53,6 +55,19 @@ variants. Its dscpPolicy@funcs.o 5.15 variant calls helper 164, which this
 kernel does not provide; dscpPolicy.o has a same-name variant without that
 helper. Program selection and pinning order need runtime confirmation. Treat
 the revised ZIP as a boot test until netbpfload completes on t2s.
+
+## Second t2s boot result
+
+The BPF mode 2 ZIP cleared the kernel-version gate. The next logcat shows
+netbpfload loading several S948B objects, then failing on netd.o's
+sockops_prog_5_15: the verifier rejects bpf_get_netns_cookie (helper 122)
+for sock-ops programs. netbpfload reports a critical BPF load failure and
+init again reboots with bpfloader-failed. This source already implements the
+helper for socket and socket-address programs, so 0004 adds the sock-ops
+callback and registers it with the sock-ops helper selector, matching the
+upstream implementation. The verifier also logs a BTF context warning; it
+continues to instruction validation, so the helper failure is the immediate
+cause. Test the rebuilt kernel before treating the BTF warning as harmless.
 
 The extracted S948B system and vendor BPF objects contain no call to helper
 174. A lock contention metrics object calls helper 158, which this source
