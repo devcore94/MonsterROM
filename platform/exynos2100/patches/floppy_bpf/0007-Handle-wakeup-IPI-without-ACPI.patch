@@ -1,0 +1,20 @@
+diff --git a/arch/arm64/kernel/smp.c b/arch/arm64/kernel/smp.c
+index 6156d6448f66..5c89b6012474 100644
+--- a/arch/arm64/kernel/smp.c
++++ b/arch/arm64/kernel/smp.c
+@@ -950,13 +950,13 @@ static void do_handle_IPI(int ipinr)
+ 		break;
+ #endif
+ 
+-#ifdef CONFIG_ARM64_ACPI_PARKING_PROTOCOL
+ 	case IPI_WAKEUP:
++#ifdef CONFIG_ARM64_ACPI_PARKING_PROTOCOL
+ 		WARN_ONCE(!acpi_parking_protocol_valid(cpu),
+ 			  "CPU%u: Wake-up IPI outside the ACPI parking protocol\n",
+ 			  cpu);
+-		break;
+ #endif
++		break;
+ 
+ 	default:
+ 		pr_crit("CPU%u: Unknown IPI message 0x%x\n", cpu, ipinr);

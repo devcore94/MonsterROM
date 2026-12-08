@@ -11,14 +11,16 @@ Apply 0001-Backport-OneUI-bind-permission-flags.patch,
 0003-Declare-KSUNext-preinit-argument-type.patch,
 0004-Allow-netns-cookie-for-sockops.patch,
 0005-Allow-netns-cookie-for-cgroup-sockopt.patch, and
-0006-Defer-ABOX-firmware-controls-outside-runtime-resume.patch to this
-revision. Patch 0001 accepts cgroup BPF bind return flags while preserving
+0006-Defer-ABOX-firmware-controls-outside-runtime-resume.patch, followed by
+0007-Handle-wakeup-IPI-without-ACPI.patch to this revision. Patch 0001
+accepts cgroup BPF bind return flags while preserving
 the four-argument exported runner and privileged-port checks. Patch 0003
 declares the pointer type used by the KernelSU Next preinit stub so Clang 23
 can build it with warnings treated as errors. Patches 0004 and 0005 expose
 the network namespace cookie helper to sock-ops and cgroup socket-option
 programs. Patch 0006 defers ABOX control registration to avoid a boot-time
 ALSA lock inversion.
+Patch 0007 handles wakeup IPIs on t2s without an ACPI parking protocol.
 
 Build with the source tree's vendor/exynos2100-perf_defconfig,
 vendor/unified.config, ksunext.config and droidspaces.config. Run
@@ -106,6 +108,15 @@ component work item after firmware loading. The resume callback can then
 complete and release the HAL ioctl without waiting for the controls write
 lock. It retains the t2s vendor HAL and ABOX firmware. The patch has yet to
 be confirmed by a device boot.
+
+## Wakeup IPI logging
+
+The fourth boot trace also contains thousands of `Unknown IPI message 0x6`
+lines from CPU0. The arm64 IPI table identifies 0x6 as `IPI_WAKEUP`, but this
+build handles that IPI only when the ACPI parking protocol is enabled. Patch
+0007 makes the wakeup handler a no-op on non-ACPI t2s, while keeping the ACPI
+validity check when configured. This removes the critical-log flood. It is
+not the observed cause of the AudioService watchdog and needs device testing.
 
 ## Older cb0e44 experiment
 
