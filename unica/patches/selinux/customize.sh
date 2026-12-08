@@ -143,7 +143,8 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] && [ "$CIL_NAME" = "30.0" ] && [ "$
 
     # S948B ZZKU does not contain IORap; avoid removing these grants from
     # another donor or if the executable has been added to the work directory.
-    if [ "$TARGET_CODENAME" = "t2s" ] && [[ "$SOURCE_FIRMWARE" == SM-S948B/EUX/* ]] &&
+    if { [ "$TARGET_CODENAME" = "t2s" ] || [ "$TARGET_CODENAME" = "p3s" ]; } &&
+            [[ "$SOURCE_FIRMWARE" == SM-S948B/EUX/* ]] &&
             grep -Fqx "ro.build.version.incremental=S948BXXU6ZZKU" "$FW_DIR/SM-S948B_EUX/system/system/build.prop"; then
         IORAP_PRESENT=false
         for IORAP_PARTITION in system/system "$(GET_SYSTEM_EXT)" vendor odm; do
@@ -170,12 +171,23 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] && [ "$CIL_NAME" = "30.0" ] && [ "$
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0015-Align-init-sysfs-assertion.patch" || return 1
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0016-Scope-iorap-service-check.patch" || return 1
 
-    # This vendor build has no healthd process; leave its grant untouched
-    # for any other firmware or if a healthd executable is present.
-    if [ "$TARGET_CODENAME" = "t2s" ] && [[ "$SOURCE_FIRMWARE" == SM-S948B/EUX/* ]] &&
-            [[ "$TARGET_FIRMWARE" == SM-G996B/AUT/* ]] &&
+    # These pinned vendor builds have no healthd process; leave its grant
+    # untouched for any other firmware or if a healthd executable is present.
+    HEALTHD_TARGET_PROP=""
+    HEALTHD_TARGET_INCREMENTAL=""
+    case "$TARGET_CODENAME:$TARGET_FIRMWARE" in
+        t2s:SM-G996B/AUT/*)
+            HEALTHD_TARGET_PROP="$FW_DIR/SM-G996B_AUT/vendor/build.prop"
+            HEALTHD_TARGET_INCREMENTAL="G996BXXSJHZC2"
+            ;;
+        p3s:SM-G998B/AUT/*)
+            HEALTHD_TARGET_PROP="$FW_DIR/SM-G998B_AUT/vendor/build.prop"
+            HEALTHD_TARGET_INCREMENTAL="G998BXXSJHZC2"
+            ;;
+    esac
+    if [ -n "$HEALTHD_TARGET_PROP" ] && [[ "$SOURCE_FIRMWARE" == SM-S948B/EUX/* ]] &&
             grep -Fqx "ro.build.version.incremental=S948BXXU6ZZKU" "$FW_DIR/SM-S948B_EUX/system/system/build.prop" &&
-            grep -Fqx "ro.vendor.build.version.incremental=G996BXXSJHZC2" "$FW_DIR/SM-G996B_AUT/vendor/build.prop"; then
+            grep -Fqx "ro.vendor.build.version.incremental=$HEALTHD_TARGET_INCREMENTAL" "$HEALTHD_TARGET_PROP"; then
         HEALTHD_PRESENT=false
         for HEALTHD_PARTITION in system/system "$(GET_SYSTEM_EXT)" product vendor odm; do
             for HEALTHD_BINARY in bin/healthd bin/hw/healthd; do
@@ -191,6 +203,7 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] && [ "$CIL_NAME" = "30.0" ] && [ "$
         fi
         unset HEALTHD_PRESENT HEALTHD_PARTITION HEALTHD_BINARY
     fi
+    unset HEALTHD_TARGET_PROP HEALTHD_TARGET_INCREMENTAL
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0018-Align-config-property-readers.patch" || return 1
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0019-Align-artd-shell-data-check.patch" || return 1
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0020-Align-debugfs-link-check.patch" || return 1

@@ -1,19 +1,36 @@
 # These assertion-only patches target the assembled S948B ZZKU system and
-# SM-G996B JHZC2 vendor policy. Apply after Prophide has added its domain.
-if [ "$SOURCE_PLATFORM_SDK_VERSION" -ne 37 ] || [ "$TARGET_CODENAME" != "t2s" ] ||
-        [ "$TARGET_PLATFORM" != "exynos2100" ]; then
+# the pinned Exynos 2100 JHZC2 vendor policies. Apply after Prophide has added
+# its domain.
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ne 37 ] ||
+        [ "$TARGET_PLATFORM" != "exynos2100" ] ||
+        { [ "$TARGET_CODENAME" != "t2s" ] && [ "$TARGET_CODENAME" != "p3s" ]; }; then
     return 0
 fi
 
+case "$TARGET_CODENAME:$TARGET_FIRMWARE" in
+    t2s:SM-G996B/AUT/*)
+        TARGET_POLICY_PROP="$FW_DIR/SM-G996B_AUT/vendor/build.prop"
+        TARGET_POLICY_INCREMENTAL="G996BXXSJHZC2"
+        ;;
+    p3s:SM-G998B/AUT/*)
+        TARGET_POLICY_PROP="$FW_DIR/SM-G998B_AUT/vendor/build.prop"
+        TARGET_POLICY_INCREMENTAL="G998BXXSJHZC2"
+        ;;
+    *)
+        ABORT "Strict SELinux assertion patches require a pinned Exynos 2100 vendor policy"
+        return 1
+        ;;
+esac
+
 if [[ "$SOURCE_FIRMWARE" != SM-S948B/EUX/* ]] ||
-        [[ "$TARGET_FIRMWARE" != SM-G996B/AUT/* ]] ||
         ! grep -Fqx "ro.build.version.incremental=S948BXXU6ZZKU" \
             "$FW_DIR/SM-S948B_EUX/system/system/build.prop" ||
-        ! grep -Fqx "ro.vendor.build.version.incremental=G996BXXSJHZC2" \
-            "$FW_DIR/SM-G996B_AUT/vendor/build.prop"; then
-    ABORT "Strict SELinux assertion patches require the verified S948B ZZKU / G996B JHZC2 policy"
+        ! grep -Fqx "ro.vendor.build.version.incremental=$TARGET_POLICY_INCREMENTAL" \
+            "$TARGET_POLICY_PROP"; then
+    ABORT "Strict SELinux assertion patches require the verified S948B ZZKU / $TARGET_CODENAME JHZC2 policy"
     return 1
 fi
+unset TARGET_POLICY_PROP TARGET_POLICY_INCREMENTAL
 
 APPLY_ASSERTION_PATCH()
 {
