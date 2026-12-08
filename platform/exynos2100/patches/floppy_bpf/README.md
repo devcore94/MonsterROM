@@ -8,14 +8,17 @@ revision named by the Floppy v2.0.0 KernelSU Next ZIP from 2026-12-06. It
 contains t2s DTBO sources, KernelSU Next and SUSFS, and the unified config.
 
 Apply 0001-Backport-OneUI-bind-permission-flags.patch,
-0003-Declare-KSUNext-preinit-argument-type.patch, and
-0004-Allow-netns-cookie-for-sockops.patch, followed by
-0005-Allow-netns-cookie-for-cgroup-sockopt.patch to this revision. The first
-patch accepts cgroup BPF bind return flags while preserving the original
-four-argument exported runner and privileged-port checks. The second declares
-the pointer type used by the KernelSU Next preinit stub so Clang 23 can build
-it with warnings treated as errors. The last exposes the kernel's existing
-network namespace cookie implementation to sock-ops BPF programs.
+0003-Declare-KSUNext-preinit-argument-type.patch,
+0004-Allow-netns-cookie-for-sockops.patch,
+0005-Allow-netns-cookie-for-cgroup-sockopt.patch, and
+0006-Defer-ABOX-firmware-controls-outside-runtime-resume.patch to this
+revision. Patch 0001 accepts cgroup BPF bind return flags while preserving
+the four-argument exported runner and privileged-port checks. Patch 0003
+declares the pointer type used by the KernelSU Next preinit stub so Clang 23
+can build it with warnings treated as errors. Patches 0004 and 0005 expose
+the network namespace cookie helper to sock-ops and cgroup socket-option
+programs. Patch 0006 defers ABOX control registration to avoid a boot-time
+ALSA lock inversion.
 
 Build with the source tree's vendor/exynos2100-perf_defconfig,
 vendor/unified.config, ksunext.config and droidspaces.config. Run
@@ -78,12 +81,31 @@ option programs; the setsockopt variant also calls helper 122. The 5.10
 source's cgroup socket option helper selector lacks it. Patch 0005 adds the
 upstream socket-option callback, reading the existing atomic network
 namespace cookie and handling a null context as the initial namespace.
-Runtime loading and boot remain to be tested after rebuilding.
+The next t2s boot confirmed that netbpfload passed this stage.
 
 The extracted S948B system and vendor BPF objects contain no call to helper
 174. A lock contention metrics object calls helper 158, which this source
 does not provide. That program is outside the bind backport and remains a
 runtime compatibility limit.
+
+## Fourth t2s boot result
+
+The sockopt ZIP passed netbpfload and reached system_server. At 14:29 and
+14:31 UTC on 2026-12-08, the platform watchdog reported that system_server's
+main thread had been blocked for 70 seconds. Bootchecker then requested
+`reboot,rescueparty_by_bootchecker R2`. The ANR traces show system_server
+waiting for AudioFlinger and AudioPolicyService. Audioserver is waiting on
+the t2s 32-bit vendor audio HAL. The HAL is in `abox_ctl_get`, waiting for
+ABOX runtime resume. At the same time the resume worker is in `snd_ctl_add`,
+waiting for the ALSA controls write lock held for reading by that HAL ioctl.
+Disassembly of the built ABOX module maps the blocked
+`abox_runtime_resume+0x678` call to `abox_ext_bin_add_controls`.
+
+Patch 0006 schedules extra-firmware ALSA control registration on the existing
+component work item after firmware loading. The resume callback can then
+complete and release the HAL ioctl without waiting for the controls write
+lock. It retains the t2s vendor HAL and ABOX firmware. The patch has yet to
+be confirmed by a device boot.
 
 ## Older cb0e44 experiment
 

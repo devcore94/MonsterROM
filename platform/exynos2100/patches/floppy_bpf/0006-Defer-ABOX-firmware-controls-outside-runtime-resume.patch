@@ -1,0 +1,66 @@
+diff --git a/sound/soc/samsung/abox/abox.c b/sound/soc/samsung/abox/abox.c
+index c6f64ed5640b..5878cd51f58c 100644
+--- a/sound/soc/samsung/abox/abox.c
++++ b/sound/soc/samsung/abox/abox.c
+@@ -1592,12 +1592,16 @@ static int abox_register_void_component(struct abox_data *data,
+ 	return ret;
+ }
+ 
++static int abox_ext_bin_add_controls(struct snd_soc_component *cmpnt,
++		struct abox_extra_firmware *efw);
++
+ static void abox_register_component_work_func(struct work_struct *work)
+ {
+ 	struct abox_data *data = container_of(work, struct abox_data,
+ 			register_component_work);
+ 	struct device *dev = data->dev;
+ 	struct abox_component *com;
++	struct abox_extra_firmware *efw;
+ 	size_t len = ARRAY_SIZE(data->components);
+ 	int ret;
+ 
+@@ -1635,6 +1639,25 @@ static void abox_register_component_work_func(struct work_struct *work)
+ 		WRITE_ONCE(com->registered, true);
+ 		abox_info(dev, "%s: %s registered\n", __func__, desc->name);
+ 	}
++
++	if (!data->cmpnt || !data->cmpnt->card)
++		return;
++
++	/* Adding ALSA controls can wait on controls_rwsem. Keep it out of
++	 * runtime resume, which may be requested by a control read holding
++	 * that semaphore for reading.
++	 */
++	list_for_each_entry(efw, &data->firmware_extra, list) {
++		if (!efw->changeable || efw->controls_added)
++			continue;
++
++		ret = abox_ext_bin_add_controls(data->cmpnt, efw);
++		if (ret < 0)
++			abox_err(dev, "%s: %s controls failed (%d)\n",
++					__func__, efw->name, ret);
++		else
++			efw->controls_added = true;
++	}
+ }
+ 
+ static int abox_register_component(struct device *dev,
+@@ -2932,10 +2955,6 @@ static bool abox_request_extra_firmware(struct abox_data *data)
+ 
+ 		if (abox_ext_bin_request(dev, efw) == -EAGAIN)
+ 			complete = false;
+-		if (efw->changeable && !efw->controls_added) {
+-			abox_ext_bin_add_controls(data->cmpnt, efw);
+-			efw->controls_added = true;
+-		}
+ 	}
+ 
+ 	return complete;
+@@ -3030,6 +3049,7 @@ static int abox_download_firmware(struct device *dev)
+ 	if (!requested)
+ 		requested = abox_request_extra_firmware(data);
+ 	abox_download_extra_firmware(data);
++	schedule_work(&data->register_component_work);
+ 
+ 	return 0;
+ }
