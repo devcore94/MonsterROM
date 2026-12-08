@@ -1,0 +1,32 @@
+Subject: [PATCH] Restore p3s SPU block device access
+
+Label only the SPU partition, preserve its existing core device rights,
+and let fsck access it without changing access to other block devices.
+
+--- a/vendor_sepolicy.cil
++++ b/vendor_sepolicy.cil
+@@ -1565,6 +1565,14 @@
+ (roletype object_r debug_block_device)
+ (type cpefs_block_device)
+ (roletype object_r cpefs_block_device)
++; Preserve existing core access and grant fsck access only to SPU.
++(type vendor_spu_block_device)
++(roletype object_r vendor_spu_block_device)
++(typeattributeset dev_type (vendor_spu_block_device))
++(allow init_30_0 vendor_spu_block_device (blk_file (append create unlink write)))
++(allow kernel_30_0 vendor_spu_block_device (blk_file (relabelto)))
++(allow fastbootd vendor_spu_block_device (blk_file (getattr)))
++(allow fsck_30_0 vendor_spu_block_device (blk_file (ioctl read write getattr lock append map open watch watch_reads)))
+ (type cp_debug_block_device)
+ (roletype object_r cp_debug_block_device)
+ (type steady_block_device)
+--- a/vendor_file_contexts
++++ b/vendor_file_contexts
+@@ -658,6 +658,7 @@
+ /dev/block/platform/.+/by-name/(debug|DEBUG)?                         u:object_r:debug_block_device:s0
+ /dev/block/platform/.+/by-name/config                                 u:object_r:frp_block_device:s0
+ /dev/block/platform/.+/by-name/(cpefs|CPEFS)?                         u:object_r:cpefs_block_device:s0
++/dev/block/platform/.+/by-name/(spu|SPU)                              u:object_r:vendor_spu_block_device:s0
+ /dev/block/platform/.+/by-name/(cp_debug|CP_DEBUG)?                   u:object_r:cp_debug_block_device:s0
+ /dev/block/platform/.+/by-name/(cp2_debug|CP2_DEBUG)?                 u:object_r:cp_debug_block_device:s0
+ /dev/block/platform/.+/by-name/(persdata|PERSDATA)?                   u:object_r:persdatablk_device:s0
