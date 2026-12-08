@@ -270,4 +270,7 @@ else
     ADD_TO_WORK_DIR "pa2qxxx" "vendor" "etc/petdetector/studio_pd/studio_pd_cnn.tflite" 0 0 644 "u:object_r:vendor_configs_file:s0"
     LOG_STEP_OUT
 fi
+if [ -d "$WORK_DIR/vendor/etc/petdetector" ]; then
+    SET_METADATA "vendor" "etc/petdetector" 0 2000 755 "u:object_r:vendor_configs_file:s0"
+fi
 unset PET_DETECTOR_TARGET PET_DETECTOR_SOURCE PET_DETECTOR_SOURCE_FW
