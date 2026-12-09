@@ -5,17 +5,17 @@ Subject: [PATCH] Select target HIDL eSE stack on Exynos 2100
 
 ---
  .../sec/esecomm/EsecommAdapter.smali            | 10 ++++++++--
- 1 file changed, 8 insertions(+), 2 deletions(-)
+ 1 file changed, 10 insertions(+), 2 deletions(-)
 
 diff --git a/smali/com/sec/esecomm/EsecommAdapter.smali b/smali/com/sec/esecomm/EsecommAdapter.smali
 --- a/smali/com/sec/esecomm/EsecommAdapter.smali
 +++ b/smali/com/sec/esecomm/EsecommAdapter.smali
-@@ -21,13 +21,19 @@
+@@ -21,13 +21,21 @@
  
  # direct methods
  .method static constructor <clinit>()V
 -    .locals 2
-+    .locals 5
++    .locals 6
  
      const-string v0, "gta4xls"
  
@@ -28,7 +28,9 @@ diff --git a/smali/com/sec/esecomm/EsecommAdapter.smali b/smali/com/sec/esecomm/
 +
 +    const-string v4, "o1s"
 +
-+    filled-new-array {v0, v1, v2, v3, v4}, [Ljava/lang/String;
++    const-string v5, "r9s"
++
++    filled-new-array/range {v0 .. v5}, [Ljava/lang/String;
  
      move-result-object v0
  
