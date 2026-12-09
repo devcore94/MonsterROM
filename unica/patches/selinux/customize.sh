@@ -77,6 +77,24 @@ APPLY_POLICY_PATCH()
     LC_ALL=C git apply --unidiff-zero --verbose --directory="$POLICY_DIR" --unsafe-paths "$POLICY_PATCH" || return 1
 }
 CIL_NAME="$(head -n 1 "$WORK_DIR/vendor/etc/selinux/plat_sepolicy_vers.txt")"
+
+# SDK 37 system images no longer ship the API 30 compatibility maps that
+# legacy API 30 vendor policy still needs. Restore them from the target firmware.
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ] && [ "$CIL_NAME" = "30.0" ]; then
+    for FILE in 30.0.cil 30.0.compat.cil; do
+        if [ ! -s "$WORK_DIR/system/system/etc/selinux/mapping/$FILE" ]; then
+            LOG "- Restoring target API 30 system SELinux mapping: $FILE"
+            ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" \
+                "system/etc/selinux/mapping/$FILE" || return 1
+        fi
+        if [ ! -s "$WORK_DIR/$(GET_SYSTEM_EXT)/etc/selinux/mapping/$FILE" ]; then
+            LOG "- Restoring target API 30 system_ext SELinux mapping: $FILE"
+            ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system_ext" \
+                "etc/selinux/mapping/$FILE" || return 1
+        fi
+    done
+    unset FILE
+fi
 PATCHED=false
 VENDOR_API_LIST="$(find "$WORK_DIR/$(GET_SYSTEM_EXT)/etc/selinux/mapping" -type f -printf "%f\n" | \
                     sed '/.compat./d' | sed 's/.cil//' | sed 's/\./_/' | sort)"
