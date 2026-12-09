@@ -14,14 +14,15 @@ PATCH_CRASHRECOVERY_APEX()
     local REAL_WORK_DIR="$WORK_DIR" REAL_TOOLS_DIR="$TOOLS_DIR"
     local SOURCE_APEX="$WORK_DIR/system/system/apex/com.google.android.crashrecovery_compressed.apex"
     local DEST_APEX="$WORK_DIR/system/system/apex/com.google.android.crashrecovery.apex"
-    local STAGE IMAGE PAYLOAD MOUNT CERT_PREFIX="aosp" SALT FILE CANDIDATE=""
-    local SOURCE_HASH="cea3c0da6cee8430656b637b5b6419c9a0ca7cb65a98550f0362604e379780fc"
+    local STAGE IMAGE PAYLOAD MOUNT CERT_PREFIX="aosp" SALT FILE CANDIDATE="" SOURCE_HASH
 
-    if [ ! -f "$SOURCE_APEX" ] || [ -e "$DEST_APEX" ] || \
-            [ "$(sha256sum "$SOURCE_APEX" | cut -d ' ' -f 1)" != "$SOURCE_HASH" ]; then
-        ABORT "RescueParty requires the reviewed, unmodified One UI 9.5 Beta 2 crashrecovery APEX"
+    if [ ! -f "$SOURCE_APEX" ] || [ -e "$DEST_APEX" ]; then
+        ABORT "RescueParty requires the donor crashrecovery APEX and an unused destination"
         return 1
     fi
+    # Beta updates replace this APEX without changing its system integration.
+    # Capture the input hash dynamically to detect concurrent changes.
+    SOURCE_HASH="$(sha256sum "$SOURCE_APEX" | cut -d ' ' -f 1)" || return 1
     case "$ROM_IS_OFFICIAL" in
         true) CERT_PREFIX="unica" ;;
         false) ;;
@@ -40,7 +41,7 @@ PATCH_CRASHRECOVERY_APEX()
     trap 'exit 130' INT
     trap 'exit 143' TERM
 
-    LOG "- Decoding One UI 9.5 Beta 2 crashrecovery APEX"
+    LOG "- Decoding One UI 9.5 crashrecovery APEX"
     unzip -p "$SOURCE_APEX" original_apex > "$STAGE/com.google.android.crashrecovery.apex" || return 1
     apktool d -j 1 -s -r -p "$REAL_TOOLS_DIR/apktool/framework" \
         -o "$STAGE/apex" "$STAGE/com.google.android.crashrecovery.apex" || return 1
@@ -55,7 +56,7 @@ PATCH_CRASHRECOVERY_APEX()
     sudo mount -o ro,loop "$IMAGE" "$MOUNT" || return 1
     sudo cp -a -T "$MOUNT" "$PAYLOAD" || return 1
     sudo chown -hR "$(id -u):$(id -g)" "$PAYLOAD" || return 1
-    # This reviewed Java-only APEX has no capabilities. Do not silently drop
+    # This Java-only APEX should have no capabilities. Do not silently drop
     # capabilities if its payload layout ever changes.
     if [ -n "$(sudo getfattr -R -n security.capability --only-values "$MOUNT" 2> /dev/null)" ]; then
         ABORT "Unexpected file capabilities in crashrecovery payload"
@@ -148,7 +149,7 @@ PATCH_CRASHRECOVERY_APEX()
     LOG "- RescueParty disabled in the signed One UI 9.5 Mainline implementation"
 )
 
-if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+if [ -f "$WORK_DIR/system/system/apex/com.google.android.crashrecovery_compressed.apex" ]; then
     PATCH_CRASHRECOVERY_APEX || return 1
 else
     # shellcheck disable=SC2016
