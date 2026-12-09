@@ -1,6 +1,5 @@
-# These assertion-only patches target the assembled S948B ZZKU system and
-# the pinned Exynos 2100 JHZC2 vendor policies. Apply after Prophide has added
-# its domain.
+# These assertion-only patches target the S948B system and pinned
+# Exynos 2100 JHZC2 vendor policies. Apply after Prophide has added its domain.
 if [ "$SOURCE_PLATFORM_SDK_VERSION" -ne 37 ] ||
         [ "$TARGET_PLATFORM" != "exynos2100" ] ||
         { [ "$TARGET_CODENAME" != "t2s" ] && [ "$TARGET_CODENAME" != "p3s" ]; }; then
@@ -23,11 +22,9 @@ case "$TARGET_CODENAME:$TARGET_FIRMWARE" in
 esac
 
 if [[ "$SOURCE_FIRMWARE" != SM-S948B/EUX/* ]] ||
-        ! grep -Fqx "ro.build.version.incremental=S948BXXU6ZZKU" \
-            "$FW_DIR/SM-S948B_EUX/system/system/build.prop" ||
         ! grep -Fqx "ro.vendor.build.version.incremental=$TARGET_POLICY_INCREMENTAL" \
             "$TARGET_POLICY_PROP"; then
-    ABORT "Strict SELinux assertion patches require the verified S948B ZZKU / $TARGET_CODENAME JHZC2 policy"
+    ABORT "Strict SELinux assertion patches require the S948B EUX donor and verified $TARGET_CODENAME JHZC2 policy"
     return 1
 fi
 unset TARGET_POLICY_PROP TARGET_POLICY_INCREMENTAL

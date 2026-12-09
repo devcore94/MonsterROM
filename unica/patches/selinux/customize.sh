@@ -159,11 +159,9 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] && [ "$CIL_NAME" = "30.0" ] && [ "$
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0005-Align-legacy-type-assertions.patch" || return 1
     APPLY_POLICY_PATCH "$WORK_DIR/vendor/etc/selinux" "$MODPATH/policy_patches/vendor/0006-Align-legacy-runtime-assertions.patch" || return 1
 
-    # S948B ZZKU does not contain IORap; avoid removing these grants from
-    # another donor or if the executable has been added to the work directory.
+    # Only remove IORap grants for S948B when no IORap executable is staged.
     if { [ "$TARGET_CODENAME" = "t2s" ] || [ "$TARGET_CODENAME" = "p3s" ]; } &&
-            [[ "$SOURCE_FIRMWARE" == SM-S948B/EUX/* ]] &&
-            grep -Fqx "ro.build.version.incremental=S948BXXU6ZZKU" "$FW_DIR/SM-S948B_EUX/system/system/build.prop"; then
+            [[ "$SOURCE_FIRMWARE" == SM-S948B/EUX/* ]]; then
         IORAP_PRESENT=false
         for IORAP_PARTITION in system/system "$(GET_SYSTEM_EXT)" vendor odm; do
             for IORAP_BINARY in iorapd iorap.prefetcherd iorap.inode2filename; do
@@ -204,7 +202,6 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] && [ "$CIL_NAME" = "30.0" ] && [ "$
             ;;
     esac
     if [ -n "$HEALTHD_TARGET_PROP" ] && [[ "$SOURCE_FIRMWARE" == SM-S948B/EUX/* ]] &&
-            grep -Fqx "ro.build.version.incremental=S948BXXU6ZZKU" "$FW_DIR/SM-S948B_EUX/system/system/build.prop" &&
             grep -Fqx "ro.vendor.build.version.incremental=$HEALTHD_TARGET_INCREMENTAL" "$HEALTHD_TARGET_PROP"; then
         HEALTHD_PRESENT=false
         for HEALTHD_PARTITION in system/system "$(GET_SYSTEM_EXT)" product vendor odm; do
