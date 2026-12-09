@@ -39,30 +39,11 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
     PRODUCT_REFRESH_DUMP_METHOD="dumpProductFeature(Ljava/io/PrintWriter;Ljava/lang/String;Z)V"
 fi
 
-if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] && \
-        [[ "$SOURCE_COMMON_SUPPORT_DYN_RESOLUTION_CONTROL" != "$TARGET_COMMON_SUPPORT_DYN_RESOLUTION_CONTROL" ]]; then
-    if { [ "$TARGET_CODENAME" != "t2s" ] && [ "$TARGET_CODENAME" != "o1s" ]; } || \
-            [ "$TARGET_PLATFORM" != "exynos2100" ] || [ "$TARGET_PLATFORM_SDK_VERSION" -ne 35 ] || \
-            [ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" != "essi" ] || \
-            [ "$SOURCE_COMMON_SUPPORT_DYN_RESOLUTION_CONTROL" != "true" ] || \
-            [ "$TARGET_COMMON_SUPPORT_DYN_RESOLUTION_CONTROL" != "false" ] || \
-            [ "$SOURCE_FINGERPRINT_CONFIG_SENSOR" != "google_touch_display_ultrasonic" ] || \
-            [ "$TARGET_FINGERPRINT_CONFIG_SENSOR" != "google_touch_display_ultrasonic" ]; then
-        ABORT "Unreviewed One UI 9 dynamic-resolution capability transition"
-        return 1
-    fi
-fi
-
 # SEC_PRODUCT_FEATURE_BUILD_MAINLINE_API_LEVEL
 if [[ "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" != "$TARGET_PRODUCT_SHIPPING_API_LEVEL" ]]; then
     if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
-        if { [ "$TARGET_CODENAME" != "t2s" ] && [ "$TARGET_CODENAME" != "p3s" ] && \
-                [ "$TARGET_CODENAME" != "o1s" ]; } || \
-                [ "$TARGET_PLATFORM" != "exynos2100" ] || \
-                [ "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" != "36" ] || \
-                [ "$TARGET_PRODUCT_SHIPPING_API_LEVEL" != "30" ] || \
-                [ ! -f "$WORK_DIR/vendor/bin/hw/android.hardware.secure_element@1.2-service" ]; then
-            ABORT "Unreviewed One UI 9 EsecommAdapter contract"
+        if [ ! -f "$WORK_DIR/vendor/bin/hw/android.hardware.secure_element@1.2-service" ]; then
+            ABORT "Target lacks the HIDL 1.2 eSE service required by One UI 9 EsecommAdapter"
             return 1
         fi
         ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" \
@@ -129,13 +110,6 @@ fi
 if [[ "$SOURCE_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" != "$TARGET_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" ]]; then
     if [[ "$SOURCE_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" != "none" ]]; then
         if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
-            if { [ "$TARGET_CODENAME" != "t2s" ] && [ "$TARGET_CODENAME" != "p3s" ]; } || \
-                    [ "$TARGET_PLATFORM" != "exynos2100" ] || \
-                    [ "$SOURCE_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" != "08030" ] || \
-                    [ "$TARGET_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" != "08020" ]; then
-                ABORT "Unreviewed One UI 9 multi-mic capability transition"
-                return 1
-            fi
             APPLY_PATCH "system" "system/framework/framework.jar" \
                 "$MODPATH/recordalive/framework.jar/0001-Limit-multi-mic-modes.patch"
         else
@@ -160,11 +134,6 @@ fi
 if $SOURCE_AUDIO_SUPPORT_ACH_RINGTONE; then
     if ! $TARGET_AUDIO_SUPPORT_ACH_RINGTONE; then
         if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
-            if { [ "$TARGET_CODENAME" != "t2s" ] && [ "$TARGET_CODENAME" != "p3s" ]; } || \
-                    [ "$TARGET_PLATFORM" != "exynos2100" ]; then
-                ABORT "Unreviewed SDK 37 ACH ringtone target"
-                return 1
-            fi
             APPLY_PATCH "system" "system/framework/framework.jar" \
                 "$MODPATH/audio/ach/framework.jar/0002-Disable-ACH-ringtone-support-sdk37.patch"
         else
@@ -200,11 +169,6 @@ fi
 if $SOURCE_AUDIO_SUPPORT_VIRTUAL_VIBRATION_SOUND; then
     if ! $TARGET_AUDIO_SUPPORT_VIRTUAL_VIBRATION_SOUND; then
         if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
-            if { [ "$TARGET_CODENAME" != "t2s" ] && [ "$TARGET_CODENAME" != "p3s" ]; } || \
-                    [ "$TARGET_PLATFORM" != "exynos2100" ]; then
-                ABORT "Unreviewed SDK 37 virtual-vibration target"
-                return 1
-            fi
             APPLY_PATCH "system" "system/framework/framework.jar" \
                 "$MODPATH/audio/virtual_vib/framework.jar/0002-Disable-virtual-vibration-support-sdk37.patch"
             APPLY_PATCH "system" "system/framework/services.jar" \
@@ -337,10 +301,9 @@ if ! $SOURCE_COMMON_SUPPORT_DYN_RESOLUTION_CONTROL; then
     fi
 else
     if ! $TARGET_COMMON_SUPPORT_DYN_RESOLUTION_CONTROL; then
-        if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] && \
-                { [ "$TARGET_CODENAME" = "t2s" ] || [ "$TARGET_CODENAME" = "o1s" ]; }; then
-            # t2s and o1s have fixed FHD panels. Let the donor Settings UI
-            # follow the target floating feature and keep resolution control disabled.
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+            # The target does not expose resolution switching; let the donor UI
+            # follow the target floating-feature configuration.
             SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_COMMON_CONFIG_DYN_RESOLUTION_CONTROL" --delete
         else
             # TODO handle this condition
