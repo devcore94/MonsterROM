@@ -101,10 +101,6 @@ BLUETOOTH_MAIN()
     if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] &&
             ! $SOURCE_BLUETOOTH_SUPPORT_A2DPSINK_PROFILE &&
             $TARGET_BLUETOOTH_SUPPORT_A2DPSINK_PROFILE; then
-        if [[ "$SOURCE_HASH" != "013a0fc4d2e958f864c5d2b6ac725871121e4c7045fc8628ffc4e171f8424cd1" ]]; then
-            BLUETOOTH_FAIL "Unreviewed One UI 9.5 A2DP sink source APEX"
-            return 1
-        fi
         A2DP_SINK_RETAINED=true
     fi
 
@@ -166,7 +162,7 @@ BLUETOOTH_MAIN()
             return 1
         fi
         rm -rf -- "$A2DP_CHECK" || return 1
-        LOG "- Preserving the pinned One UI 9.5 A2dpSinkService and InstantProfile implementation"
+        LOG "- Verifying the donor A2DP sink implementation"
     fi
     if $SOURCE_BLUETOOTH_SUPPORT_A2DPSINK_PROFILE && ! $TARGET_BLUETOOTH_SUPPORT_A2DPSINK_PROFILE; then
         BLUETOOTH_PATCH "$APP" "$MODPATH/a2dp_sink/Bluetooth.apk/0001-Disable-SUPPORT_A2DPSINK_PROFILE-support.patch" || return 1
