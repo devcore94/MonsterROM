@@ -1,5 +1,4 @@
-if [[ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 && "$TARGET_PLATFORM" == "exynos2100" && \
-        ( "$TARGET_CODENAME" == "t2s" || "$TARGET_CODENAME" == "p3s" ) ]]; then
+if [[ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 && "$TARGET_PLATFORM" == "exynos2100" ]]; then
     source "$MODPATH/customize_sdk37.sh" || return 1
     return 0
 fi
