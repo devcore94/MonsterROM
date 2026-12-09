@@ -46,7 +46,16 @@ if ! $SOURCE_HAS_UWB; then
     fi
 else
     if ! $TARGET_HAS_UWB; then
-        ABORT "Missing patch for condition (SOURCE_HAS_UWB: [$SOURCE_HAS_UWB], TARGET_HAS_UWB: [$TARGET_HAS_UWB]). Aborting"
+        # The target vendor does not expose UWB hardware or its HAL. Keep
+        # PackageManager feature reporting tied to that vendor manifest and
+        # remove donor-only setup and diagnostics.
+        LOG "- Target has no UWB HAL; removing donor-only UWB setup"
+        DELETE_FROM_WORK_DIR "system" "system/app/UwbTest" || return 1
+        DELETE_FROM_WORK_DIR "system" \
+            "system/etc/permissions/privapp-permissions-com.sec.android.app.uwbtest.xml" || return 1
+        DELETE_FROM_WORK_DIR "system" "system/etc/init/init.system.uwb.rc" || return 1
+        DELETE_FROM_WORK_DIR "system" "system/etc/libuwb-cal.conf" || return 1
+        DELETE_FROM_WORK_DIR "product" "overlay/UwbRROverlay.apk" || return 1
     fi
 fi
 
