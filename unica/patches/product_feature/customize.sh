@@ -56,7 +56,8 @@ fi
 # SEC_PRODUCT_FEATURE_BUILD_MAINLINE_API_LEVEL
 if [[ "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" != "$TARGET_PRODUCT_SHIPPING_API_LEVEL" ]]; then
     if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
-        if { [ "$TARGET_CODENAME" != "t2s" ] && [ "$TARGET_CODENAME" != "p3s" ]; } || \
+        if { [ "$TARGET_CODENAME" != "t2s" ] && [ "$TARGET_CODENAME" != "p3s" ] && \
+                [ "$TARGET_CODENAME" != "o1s" ]; } || \
                 [ "$TARGET_PLATFORM" != "exynos2100" ] || \
                 [ "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" != "36" ] || \
                 [ "$TARGET_PRODUCT_SHIPPING_API_LEVEL" != "30" ] || \
