@@ -41,7 +41,8 @@ fi
 
 if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] && \
         [[ "$SOURCE_COMMON_SUPPORT_DYN_RESOLUTION_CONTROL" != "$TARGET_COMMON_SUPPORT_DYN_RESOLUTION_CONTROL" ]]; then
-    if [ "$TARGET_CODENAME" != "t2s" ] || [ "$TARGET_PLATFORM_SDK_VERSION" -ne 35 ] || \
+    if { [ "$TARGET_CODENAME" != "t2s" ] && [ "$TARGET_CODENAME" != "o1s" ]; } || \
+            [ "$TARGET_PLATFORM" != "exynos2100" ] || [ "$TARGET_PLATFORM_SDK_VERSION" -ne 35 ] || \
             [ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" != "essi" ] || \
             [ "$SOURCE_COMMON_SUPPORT_DYN_RESOLUTION_CONTROL" != "true" ] || \
             [ "$TARGET_COMMON_SUPPORT_DYN_RESOLUTION_CONTROL" != "false" ] || \
@@ -335,9 +336,10 @@ if ! $SOURCE_COMMON_SUPPORT_DYN_RESOLUTION_CONTROL; then
     fi
 else
     if ! $TARGET_COMMON_SUPPORT_DYN_RESOLUTION_CONTROL; then
-        if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] && [ "$TARGET_CODENAME" = "t2s" ]; then
-            # t2s is a fixed FHD panel. Let the donor Settings UI follow the
-            # target floating feature and keep the target resolution disabled.
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ] && \
+                { [ "$TARGET_CODENAME" = "t2s" ] || [ "$TARGET_CODENAME" = "o1s" ]; }; then
+            # t2s and o1s have fixed FHD panels. Let the donor Settings UI
+            # follow the target floating feature and keep resolution control disabled.
             SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_COMMON_CONFIG_DYN_RESOLUTION_CONTROL" --delete
         else
             # TODO handle this condition
