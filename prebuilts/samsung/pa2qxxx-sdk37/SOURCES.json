@@ -2,7 +2,7 @@
   "schema": 1,
   "model": "SM-S936B",
   "csc": "EUX",
-  "firmware": "S936BXXSDDZJ1/S936BOXMDDZJ1/S936BXXSDDZJ1",
+  "firmware": "S936BXXSEDZL1/S936BOXMEDZL1/S936BXXSEDZL1",
   "sdk": 37,
   "oneui": "90000",
   "package": {
@@ -12,7 +12,7 @@
     "min_sdk": 37,
     "target_sdk": 37
   },
-  "apk_sha256": "f73364c780069aac95568363496d1ad7a23bf3d6dddc950ca62d559d0d191227",
+  "apk_sha256": "204e17e6cb544a847fd776188248988eb08403f3f8ba1faf1b6d80f202ec4c7f",
   "chunk_bytes": 52428800,
   "parts": [
     {
@@ -103,10 +103,10 @@
     {
       "path": "system/priv-app/wallpaper-res/wallpaper-res.apk.17",
       "bytes": 36338505,
-      "sha256": "0130caae17e11f404b50f31c901310e133badd439c236c5ca283b6d0d3b81815"
+      "sha256": "569e5e62258ed0470d3c70181254c4f9f27cf29313a7d7cb745f2cacf3843635"
     }
   ],
-  "build_prop_sha256": "6120a9cefc684a7f6982e66e263d6131f0d351522d81afa1071458b57a1da331",
+  "build_prop_sha256": "5bd280d5c2bddf299f483cbc69cc6cc43e4005e56cbe6dcf9be67e52d950b46e",
   "transformed": false,
   "re_signed": false
 }
