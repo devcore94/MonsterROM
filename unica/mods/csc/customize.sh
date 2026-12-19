@@ -24,3 +24,12 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ]; then
         "smali_classes4/com/samsung/android/settings/homepage/TopLevelRemoteSupportPreferenceController.smali" "return" \
         'getAvailabilityStatus()I' '3'
 fi
+
+# Enable Smart View in tile visibility settings. One UI 9.5 moved QpRune to smali_classes4.
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    APPLY_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
+        "$MODPATH/smali_sdk37/system_ext/priv-app/SystemUI/SystemUI.apk/0002-Enable-Smart-View-tile-visibility-settings.patch"
+else
+    APPLY_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
+        "$MODPATH/smali_sdk36/system_ext/priv-app/SystemUI/SystemUI.apk/0002-Enable-Smart-View-tile-visibility-settings.patch"
+fi
