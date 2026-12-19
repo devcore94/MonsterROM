@@ -1,0 +1,21 @@
+From cd9f56675bd1c394c1a07bf1c760ccef485d10cb Mon Sep 17 00:00:00 2001
+From: Salvo Giangreco <giangrecosalvo9@gmail.com>
+Subject: [PATCH] Enable quick switch to Secure Folder feature
+
+---
+diff --git a/smali_classes4/com/samsung/android/settings/usefulfeature/functionkey/item/SecureFolderAction.smali b/smali_classes4/com/samsung/android/settings/usefulfeature/functionkey/item/SecureFolderAction.smali
+--- a/smali_classes4/com/samsung/android/settings/usefulfeature/functionkey/item/SecureFolderAction.smali
++++ b/smali_classes4/com/samsung/android/settings/usefulfeature/functionkey/item/SecureFolderAction.smali
+@@ -139,9 +139,7 @@
+ 
+     invoke-virtual {v6}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+ 
+-    invoke-static {p0, v0}, Lcom/android/settings/Utils;->hasPackage(Landroid/content/Context;Ljava/lang/String;)Z
+-
+-    move-result v0
++    const/4 v0, 0x1
+ 
+     if-nez v0, :cond_1
+ 
+-- 
+2.51.2

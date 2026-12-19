@@ -33,3 +33,12 @@ else
     APPLY_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
         "$MODPATH/smali_sdk36/system_ext/priv-app/SystemUI/SystemUI.apk/0002-Enable-Smart-View-tile-visibility-settings.patch"
 fi
+
+# One UI 9.5 already indexes Function Key unconditionally; keep Secure Folder available as a side-key action.
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    APPLY_PATCH "system" "priv-app/SecSettings/SecSettings.apk" \
+        "$MODPATH/smali_sdk37/system/priv-app/SecSettings/SecSettings.apk/0003-Enable-quick-switch-to-Secure-Folder-feature.patch"
+else
+    APPLY_PATCH "system" "priv-app/SecSettings/SecSettings.apk" \
+        "$MODPATH/smali_sdk36/system/priv-app/SecSettings/SecSettings.apk/0003-Enable-quick-switch-to-Secure-Folder-feature.patch"
+fi
