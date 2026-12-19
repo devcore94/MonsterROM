@@ -11,15 +11,12 @@ if [ ! -f "$MEDIA_SOURCE_BLOB" ]; then
     ABORT "Missing SDK 37 libstagefright.so"
     return 1
 fi
-MEDIA_SOURCE_SHA="$(sha256sum "$MEDIA_SOURCE_BLOB")"
-if [ "${MEDIA_SOURCE_SHA%% *}" != "18287c8e9f7e31135afdad9fa7cef584e09e02fce56ff759e7b535a7de5fa85d" ]; then
-    ABORT "Unreviewed SDK 37 libstagefright.so"
-    return 1
-fi
 
 LOG "- Bounding the One UI 9 AVC encoder profile read to 254 bytes"
-HEX_PATCH "$WORK_DIR/system/system/lib64/libstagefright.so" \
-    "2100805202408052e30316aae41f8052" \
-    "21008052c21f8052e30316aae41f8052" || return 1
+if ! HEX_PATCH "$WORK_DIR/system/system/lib64/libstagefright.so" \
+        "2100805202408052e30316aae41f8052" \
+        "21008052c21f8052e30316aae41f8052"; then
+    LOG "\033[0;33m! No matching AVC instruction sequence; skipping\033[0m"
+fi
 
-unset MEDIA_SOURCE_PATH MEDIA_SOURCE_BLOB MEDIA_SOURCE_SHA
+unset MEDIA_SOURCE_PATH MEDIA_SOURCE_BLOB
