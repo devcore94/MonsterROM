@@ -421,11 +421,19 @@ if [ ! "$(find "$WORK_DIR/product/overlay" -maxdepth 1 -type f -name "SystemUI*"
     fi
 fi
 
-# Keep the Samsung Camera processor check compatible with the One UI 9.5 donor.
-# The APK already defines V9_5 (90500) in its native version enum.
+# Apply the processor wait fix using the APK dex bucket.
 if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
-    APPLY_PATCH "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" \
-        "$MODPATH/SamsungCamera.apk/0001-Recheck-processor-state-after-timed-wait.patch"
+    CAMERA_PROCESSOR_SMALI_ROOT="$APKTOOL_DIR/system/priv-app/SamsungCamera/SamsungCamera.apk"
+    if [ -f "$CAMERA_PROCESSOR_SMALI_ROOT/smali_classes2/com/samsung/android/camera/core2/processor/PictureProcessorManager.smali" ]; then
+        APPLY_PATCH "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" \
+            "$MODPATH/SamsungCamera.apk/0001-Recheck-processor-state-after-timed-wait.patch"
+    elif [ -f "$CAMERA_PROCESSOR_SMALI_ROOT/smali_classes3/com/samsung/android/camera/core2/processor/PictureProcessorManager.smali" ]; then
+        APPLY_PATCH "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" \
+            "$MODPATH/SamsungCamera.apk/0002-Recheck-processor-state-after-timed-wait-classes3.patch"
+    else
+        LOG "- PictureProcessorManager is absent; preserving the target camera implementation"
+    fi
+    unset CAMERA_PROCESSOR_SMALI_ROOT
 fi
 
 unset SOURCE_FIRMWARE_PATH TARGET_FIRMWARE_PATH \
