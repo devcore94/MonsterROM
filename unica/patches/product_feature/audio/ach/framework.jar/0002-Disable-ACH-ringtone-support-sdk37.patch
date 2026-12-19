@@ -4,40 +4,27 @@ Date: Fri, 4 Dec 2026 10:00:00 +0100
 Subject: [PATCH] Disable ACH ringtone support on SDK 37
 
 ---
- .../samsung/android/audio/Rune.smali               | 2 +-
- .../samsung/android/vibrator/VibRune.smali         | 2 +-
+ smali_classes3/com/samsung/android/audio/Rune.smali      | 2 +-
+ smali_classes3/com/samsung/android/vibrator/VibRune.smali | 2 +-
  2 files changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/smali_classes3/com/samsung/android/audio/Rune.smali b/smali_classes3/com/samsung/android/audio/Rune.smali
 --- a/smali_classes3/com/samsung/android/audio/Rune.smali
 +++ b/smali_classes3/com/samsung/android/audio/Rune.smali
-@@ -464,11 +464,11 @@
-     sput-boolean v1, Lcom/samsung/android/audio/Rune;->SEC_AUDIO_SCREEN_MIRRORING:Z
- 
-     sput-boolean v1, Lcom/samsung/android/audio/Rune;->SEC_AUDIO_SUPPORT_SOUND_THEME:Z
- 
-     sput-boolean v3, Lcom/samsung/android/audio/Rune;->SEC_AUDIO_PERMISSION_UPDATE_DELAY_FOR_SEP_LITE:Z
+@@ -476,5 +476,5 @@
+     sput-boolean v2, Lcom/samsung/android/audio/Rune;->SEC_AUDIO_LAPTOP_DEVICE:Z
  
 -    sput-boolean v1, Lcom/samsung/android/audio/Rune;->SEC_AUDIO_SUPPORT_ACH_RINGTONE:Z
 +    sput-boolean v3, Lcom/samsung/android/audio/Rune;->SEC_AUDIO_SUPPORT_ACH_RINGTONE:Z
  
      sput-boolean v3, Lcom/samsung/android/audio/Rune;->SEC_AUDIO_EXTRA_RINGTONES_ALGERIA:Z
- 
-     sput-boolean v3, Lcom/samsung/android/audio/Rune;->SEC_AUDIO_SAR_RCV_CONTROL_FOR_FLIP:Z
- 
-     sput-boolean v1, Lcom/samsung/android/audio/Rune;->SEC_AUDIO_KARAOKE_LISTENBACK:Z
 diff --git a/smali_classes3/com/samsung/android/vibrator/VibRune.smali b/smali_classes3/com/samsung/android/vibrator/VibRune.smali
 --- a/smali_classes3/com/samsung/android/vibrator/VibRune.smali
 +++ b/smali_classes3/com/samsung/android/vibrator/VibRune.smali
-@@ -7,9 +7,9 @@
- .field public static final blacklist DND_EXCEPTION_PACKAGES:Ljava/lang/String;
- 
+@@ -8,5 +8,5 @@
  .field public static final blacklist SUPPORT_4D_VIBRATION:Z = true
  
 -.field public static final blacklist SUPPORT_ACH:Z = true
 +.field public static final blacklist SUPPORT_ACH:Z = false
  
  .field public static final blacklist SUPPORT_AIDL_SEH_VIBRATOR:Z = true
- 
- .field public static final blacklist SUPPORT_ALWAYS_VIBRATE:Z
- 

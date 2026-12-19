@@ -134,8 +134,10 @@ fi
 if $SOURCE_AUDIO_SUPPORT_ACH_RINGTONE; then
     if ! $TARGET_AUDIO_SUPPORT_ACH_RINGTONE; then
         if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
-            APPLY_PATCH "system" "system/framework/framework.jar" \
-                "$MODPATH/audio/ach/framework.jar/0002-Disable-ACH-ringtone-support-sdk37.patch"
+            if ! APPLY_PATCH "system" "system/framework/framework.jar" \
+                "$MODPATH/audio/ach/framework.jar/0002-Disable-ACH-ringtone-support-sdk37.patch"; then
+                LOG "\033[0;33m! Nothing to do\033[0m"
+            fi
         else
             APPLY_PATCH "system" "system/framework/framework.jar" \
                 "$MODPATH/audio/ach/framework.jar/0001-Disable-ACH-ringtone-support.patch"
