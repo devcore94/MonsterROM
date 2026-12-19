@@ -210,12 +210,28 @@ fi
 # SEC_PRODUCT_FEATURE_COMMON_CONFIG_MDNIE_MODE
 if [[ "$SOURCE_COMMON_CONFIG_MDNIE_MODE" != "$TARGET_COMMON_CONFIG_MDNIE_MODE" ]]; then
     SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_COMMON_CONFIG_MDNIE_MODE" "$TARGET_COMMON_CONFIG_MDNIE_MODE"
+    if ! [[ "$SOURCE_COMMON_CONFIG_MDNIE_MODE" =~ ^[0-9]+$ && "$TARGET_COMMON_CONFIG_MDNIE_MODE" =~ ^[0-9]+$ ]]; then
+        ABORT "Unexpected nonnumeric SEC_FLOATING_FEATURE_COMMON_CONFIG_MDNIE_MODE"
+        return 1
+    fi
+    SOURCE_MDNIE_MODE_HEX="$(printf '0x%x' "$SOURCE_COMMON_CONFIG_MDNIE_MODE")" || return 1
+    TARGET_MDNIE_MODE_HEX="$(printf '0x%x' "$TARGET_COMMON_CONFIG_MDNIE_MODE")" || return 1
 
+    SERVICES_MDNIE_SMALI_ROOT="$APKTOOL_DIR/system/framework/services.jar"
+    if [ -f "$SERVICES_MDNIE_SMALI_ROOT/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService.smali" ]; then
+        SERVICES_MDNIE_SMALI="smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService.smali"
+    elif [ -f "$SERVICES_MDNIE_SMALI_ROOT/smali/com/samsung/android/hardware/display/SemMdnieManagerService.smali" ]; then
+        SERVICES_MDNIE_SMALI="smali/com/samsung/android/hardware/display/SemMdnieManagerService.smali"
+    else
+        ABORT "SemMdnieManagerService smali is missing from services.jar"
+        return 1
+    fi
     SMALI_PATCH "system" "system/framework/services.jar" \
-        "smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService.smali" "replace" \
+        "$SERVICES_MDNIE_SMALI" "replace" \
         "<init>(Landroid/content/Context;)V" \
-        "$SOURCE_COMMON_CONFIG_MDNIE_MODE" \
-        "$TARGET_COMMON_CONFIG_MDNIE_MODE"
+        "const v4, $SOURCE_MDNIE_MODE_HEX" \
+        "const v4, $TARGET_MDNIE_MODE_HEX"
+    unset SOURCE_MDNIE_MODE_HEX TARGET_MDNIE_MODE_HEX SERVICES_MDNIE_SMALI SERVICES_MDNIE_SMALI_ROOT
 fi
 
 # SEC_PRODUCT_FEATURE_COMMON_CONFIG_DYN_RESOLUTION_CONTROL
@@ -329,10 +345,16 @@ if $SOURCE_COMMON_SUPPORT_HDR_EFFECT; then
     if ! $TARGET_COMMON_SUPPORT_HDR_EFFECT; then
         SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_COMMON_SUPPORT_HDR_EFFECT" --delete
 
-        APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-            "$MODPATH/mdnie/hdr/SecSettings.apk/0001-Disable-HDR-Settings.patch"
-        APPLY_PATCH "system" "system/priv-app/SettingsProvider/SettingsProvider.apk" \
-            "$MODPATH/mdnie/hdr/SettingsProvider.apk/0001-Disable-HDR-Settings.patch"
+        # These patches were authored against the pre-One UI 9 Settings APKs.
+        # One UI 9 no longer initializes hdr_effect in SettingsProvider, and
+        # its SecSettings dex layout and HDR reset flow have changed. The
+        # floating feature gate above is sufficient for those releases.
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ]; then
+            APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+                "$MODPATH/mdnie/hdr/SecSettings.apk/0001-Disable-HDR-Settings.patch"
+            APPLY_PATCH "system" "system/priv-app/SettingsProvider/SettingsProvider.apk" \
+                "$MODPATH/mdnie/hdr/SettingsProvider.apk/0001-Disable-HDR-Settings.patch"
+        fi
     else
         if [ ! "$(GET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_COMMON_SUPPORT_HDR_EFFECT")" ]; then
             SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_COMMON_SUPPORT_HDR_EFFECT" "TRUE"
@@ -401,10 +423,21 @@ if [[ "$SOURCE_FINGERPRINT_CONFIG_SENSOR" != "$TARGET_FINGERPRINT_CONFIG_SENSOR"
                     "$MODPATH/fingerprint/optical_fod/framework.jar/0001-Add-optical-FOD-support.patch"
                 APPLY_PATCH "system" "system/framework/services.jar" \
                     "$MODPATH/fingerprint/optical_fod/services.jar/0001-Add-optical-FOD-support.patch"
-                APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-                    "$MODPATH/fingerprint/optical_fod/SecSettings.apk/0001-Add-optical-FOD-support.patch"
-                APPLY_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
-                    "$MODPATH/fingerprint/optical_fod/SystemUI.apk/0001-Add-optical-FOD-support.patch"
+                # The SecSettings rewrite targets the pre-One UI 9 smali
+                # layout. One UI 9 already uses BiometricPrompt for fingerprint
+                # enrollment, so retain that implementation and the target's
+                # optical BiometricSetting app instead of rebasing the old
+                # 900-line dialog rewrite onto a different UI flow.
+                if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ]; then
+                    APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+                        "$MODPATH/fingerprint/optical_fod/SecSettings.apk/0001-Add-optical-FOD-support.patch"
+                fi
+                # The One UI 9 SystemUI has a different UDFPS implementation
+                # and dex layout; keep its native in-display sensor handling.
+                if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ]; then
+                    APPLY_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
+                        "$MODPATH/fingerprint/optical_fod/SystemUI.apk/0001-Add-optical-FOD-support.patch"
+                fi
 
                 if [[ "$TARGET_FINGERPRINT_CONFIG_SENSOR" == *"no_delay_in_screen_off"* ]]; then
                     APPLY_PATCH "system" "system/priv-app/BiometricSetting/BiometricSetting.apk" \
@@ -778,14 +811,19 @@ if $SOURCE_LCD_SUPPORT_MDNIE_HW && [[ "$SOURCE_LCD_CONFIG_COLOR_WEAKNESS_SOLUTIO
     if ! $TARGET_LCD_SUPPORT_MDNIE_HW; then
         SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_LCD_SUPPORT_MDNIE_HW" --delete
 
-        APPLY_PATCH "system" "system/framework/framework.jar" \
-            "$MODPATH/mdnie/hw/framework.jar/0001-Disable-HW-mDNIe.patch"
-        if [[ "$TARGET_LCD_CONFIG_COLOR_WEAKNESS_SOLUTION" == "0" ]]; then
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ]; then
             APPLY_PATCH "system" "system/framework/framework.jar" \
-                "$MODPATH/mdnie/hw/framework.jar/0002-Disable-A11Y_COLOR_BOOL_SUPPORT_DMC_COLORWEAKNESS.patch"
+                "$MODPATH/mdnie/hw/framework.jar/0001-Disable-HW-mDNIe.patch"
+            if [[ "$TARGET_LCD_CONFIG_COLOR_WEAKNESS_SOLUTION" == "0" ]]; then
+                APPLY_PATCH "system" "system/framework/framework.jar" \
+                    "$MODPATH/mdnie/hw/framework.jar/0002-Disable-A11Y_COLOR_BOOL_SUPPORT_DMC_COLORWEAKNESS.patch"
+            fi
+            APPLY_PATCH "system" "system/framework/services.jar" \
+                "$MODPATH/mdnie/hw/services.jar/0001-Disable-HW-mDNIe.patch"
+        else
+            APPLY_PATCH "system" "system/framework/framework.jar" \
+                "$MODPATH/mdnie/hw/framework.jar/0003-Disable-HW-mDNIe-One-UI-9.patch"
         fi
-        APPLY_PATCH "system" "system/framework/services.jar" \
-            "$MODPATH/mdnie/hw/services.jar/0001-Disable-HW-mDNIe.patch"
     fi
 elif $SOURCE_LCD_SUPPORT_MDNIE_HW && [[ "$SOURCE_LCD_CONFIG_COLOR_WEAKNESS_SOLUTION" == "0" ]]; then
     # TODO handle these conditions

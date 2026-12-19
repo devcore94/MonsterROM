@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] Disable unsupported hardware mDNIe flags on One UI 9
+
+---
+ a/smali_classes3/android/view/accessibility/A11yRune.smali | 13 +++----------
+ 1 file changed, 3 insertions(+), 10 deletions(-)
+
+diff --git a/smali_classes3/android/view/accessibility/A11yRune.smali b/smali_classes3/android/view/accessibility/A11yRune.smali
+--- a/smali_classes3/android/view/accessibility/A11yRune.smali
++++ b/smali_classes3/android/view/accessibility/A11yRune.smali
+@@ -21,5 +21,5 @@
+ .field public static final blacklist A11Y_COLOR_BOOL_SUPPORT_DMC_COLORWEAKNESS:Z
+ 
+-.field public static final blacklist A11Y_COLOR_BOOL_SUPPORT_MDNIE_HW:Z = true
++.field public static final blacklist A11Y_COLOR_BOOL_SUPPORT_MDNIE_HW:Z = false
+ 
+ .field public static final blacklist A11Y_COLOR_BOOL_SUPPORT_MDNIE_SW:Z = false
+@@ -172,17 +172,5 @@
+     sput-boolean v1, Landroid/view/accessibility/A11yRune;->A11Y_COLOR_BOOL_SUPPORT_DMC_COLORWEAKNESS:Z
+ 
+-    const/16 v2, 0x23
+-
+-    const/4 v3, 0x1
+-
+-    if-ge v0, v2, :cond_0
+-
+-    move v0, v3
+-
+-    goto :goto_0
+-
+-    :cond_0
+-    move v0, v1
+-
+-    :goto_0
++    const/4 v0, 0x0
++
+     sput-boolean v0, Landroid/view/accessibility/A11yRune;->A11Y_COLOR_BOOL_SUPPORT_COLOR_FILTER_MDNIE_HW:Z
