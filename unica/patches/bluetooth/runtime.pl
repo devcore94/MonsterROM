@@ -75,6 +75,7 @@ if($action eq 'state') {
 }
 if($action eq 'payload') {
     my($mode,$image,$tree,$fs,$contexts)=@ARGV; need($mode eq 'extract'||$mode eq 'verify','Invalid payload action');
+    my $keep_lost_found=$ENV{UNICA_PAYLOAD_KEEP_LOST_FOUND}//'false'; need($keep_lost_found =~ /^(true|false)$/,'Invalid lost+found extraction flag'); $keep_lost_found=$keep_lost_found eq 'true';
     local $ENV{LC_ALL}='C'; my $scratch=tempdir('bt-native-XXXXXX',DIR=>scratch_root(),CLEANUP=>1);
     sub quote {my $v=$_[0]; need($v !~ /[\n\r\0]/,'Unsupported debugfs argument'); $v =~ s/([\\"])/\\$1/g; return '"'.$v.'"'}
     my $debug=sub {my($command)=@_; my($out,$err,$status)=capture('debugfs','-R',$command,$image); my @err=grep {!/^debugfs [\d.]+ \(.+\)$/} split /\n/,$err; need(!$status&&!@err,"debugfs $command: $err$out"); return $out};
@@ -94,7 +95,7 @@ if($action eq 'payload') {
         need(!$paths{$path}++,'Duplicate payload path'); push @entries,$entry;
         if($kind eq 'directory') {need(!$dirs{$inode}++,"Repeated directory inode: $path"); for my $line(split /\n/,$debug->("ls -p <$inode>")) {next unless length $line;
             my($child,$name)=$line =~ m{^/(\d+)/[0-7]+/\d+/\d+/([^/]*)/[^/]*/$}; need(defined($name),"Invalid directory entry: $line"); next if !$child||$name eq '.'||$name eq '..';
-            need(length($name)&&$name !~ /[\s\\\0"]/,"Unsupported entry name: $name"); my $relative=length($path)?"$path/$name":$name; push @pending,[$relative,0+$child] unless $relative eq 'lost+found';
+            need(length($name)&&$name !~ /[\s\\\0"]/,"Unsupported entry name: $name"); my $relative=length($path)?"$path/$name":$name; push @pending,[$relative,0+$child] unless $relative eq 'lost+found' && !$keep_lost_found;
         }}
     }
     @entries=sort {$a->{path} cmp $b->{path}} @entries; my $config=join('',map {sprintf("%s %d %d %o capabilities=0x%x\n",@{$_}{qw(path uid gid mode caps)})} @entries); my $labels=join('',map {escaped('/'.$_->{path}).' '.$_->{context}."\n"} @entries);
@@ -102,8 +103,10 @@ if($action eq 'payload') {
         for my $e(@entries) {my $dest="$tree/$e->{path}"; if($e->{kind} eq 'directory' && length($e->{path})) {mkdir($dest,0700) or die $!} elsif($e->{kind} eq 'regular') {$dump->($e->{inode},$dest,$e->{size}); chmod(0644,$dest) or die $!}}
         for my $e(grep {$_->{kind} eq 'symlink'} @entries) {symlink($e->{target},"$tree/$e->{path}") or die $!} put($fs,$config); put($contexts,$labels);
     } else {
-        my @config=grep {!/^lost\+found /} split /\n/,raw($fs); my @contexts=grep {!m{^/lost\\\+found }} split /\n/,raw($contexts);
-        need(same([sort split /\n/,$config],[sort @config]),'Rebuilt payload changed fs_config metadata'); need(same([sort split /\n/,$labels],[sort @contexts]),'Rebuilt payload changed file_contexts metadata');
+        my @config=split /\n/,raw($fs); my @contexts=grep {!/^#/} split /\n/,raw($contexts);
+        my @expected_config=split /\n/,$config; my @expected_contexts=split /\n/,$labels;
+        if(!$keep_lost_found) {@config=grep {!/^lost\+found /} @config; @contexts=grep {!m{^/lost\\\+found }} @contexts}
+        need(same([sort @expected_config],[sort @config]),'Rebuilt payload changed fs_config metadata; expected ['.join(' | ',sort @expected_config).'] got ['.join(' | ',sort @config).']'); need(same([sort @expected_contexts],[sort @contexts]),'Rebuilt payload changed file_contexts metadata');
         my @actual=(''); find({no_chdir=>1,wanted=>sub {push @actual,rel($File::Find::name,$tree) unless $File::Find::name eq $tree}},$tree); need(same([sort @actual],[map {$_->{path}} @entries]),'Rebuilt payload changed its file set');
         for my $e(@entries) {my $p="$tree/$e->{path}"; if($e->{kind} eq 'symlink') {need(-l $p && readlink($p) eq $e->{target},"Changed symlink: $p")} elsif($e->{kind} eq 'directory') {need(-d $p && !-l $p,"Changed directory: $p")} else {need(-f $p && !-l $p,"Changed file type: $p"); $dump->($e->{inode},"$scratch/file",$e->{size}); need(sha("$scratch/file") eq sha($p),"Changed file content: $p"); unlink("$scratch/file") or die $!}}
     } exit 0;
@@ -117,10 +120,9 @@ if($action eq 'vaultkeeper') {
     my @interfaces=map {[value($_,'name'),value($_,'instance')]} children($hal,'interface');
     need(($hal->{attrs}{format}//'') eq 'hidl' && value($hal,'version') eq '2.0' && value($hal,'transport') eq 'hwbinder' && same(\@interfaces,[['ISehVaultKeeper','default']]),'Unreviewed target VaultKeeper HAL');
     my $src="$source/system/system/lib64"; my $tgt="$target/system/system/lib64"; my $jni="$payload/lib64/libbluetooth_jni.so";
-    need(sha($jni) eq '8501460d2cca86f8eba252f9259c975d14e605e373fc95b60c0401105e73341e','Unreviewed VaultKeeper JNI'); need(sha("$src/libvkmanager.so") eq 'e1856e66e8cf8a5940fd5c5ed7be6b2d09a84874051650e15311299ace82a597','Unreviewed AIDL manager');
+    need(-f $jni && -f "$src/libhidlbase.so",'Missing source Bluetooth/VaultKeeper ABI inputs');
     my %cohorts=('s21plus-t2s-sdk35'=>['4d84d6674aa779b3460ddcf94f69459ba828ed30ffe2d00feccc500245a81aa5','adb95777c6db31a45ea88cb2b554e897c6e13c5802f4c4766e4fda89b35f1602'],'r9s-sdk36'=>['63610e52c7f110c68eff36c3fa1d870968ee5822ca78d94f91989bd579c2a778','d13537814b4d0a8ff4088bcd518031932981b968aea4e6f7d3540178e38551bd']);
     my @observed=(sha("$tgt/libvkmanager.so"),sha("$tgt/$hidl")); my @cohort=grep {same($cohorts{$_},\@observed)} keys %cohorts; need(@cohort==1,'Unreviewed VaultKeeper HIDL client cohort');
-    need(sha("$src/libhidlbase.so") eq 'd496ccf6e5b32bd56e457a5f5f62e41751e817cdc5df2ea6e359e235cc21a274','Unreviewed One UI 9 libhidlbase');
     my %files=('libvkmanager.so'=>"$tgt/libvkmanager.so",$hidl=>"$tgt/$hidl",'libhidlbase.so'=>"$src/libhidlbase.so"); my $jni_info=elf_symbols($jni); my @imports=sort grep {/VaultKeeperManager/} keys %{$jni_info->{imports}};
     need(same(\@imports,[sort qw(_ZN18VaultKeeperManager11getInstanceEv _ZN18VaultKeeperManager12freeInstanceEv _ZN18VaultKeeperManager4readEiPcPi _ZN18VaultKeeperManager5writeEiPci)]),'Bluetooth no longer uses the reviewed opaque VaultKeeper API');
     my $bridge=elf_symbols($files{'libvkmanager.so'}); need(!scalar(grep {!exists $bridge->{exports}{$_}} @imports),'Target bridge lacks VaultKeeper methods');

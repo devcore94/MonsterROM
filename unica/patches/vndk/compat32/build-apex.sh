@@ -4,12 +4,10 @@ set -euo pipefail
 KIND="${1:?Expected runtime or i18n}"
 case "$KIND" in
     runtime)
-        SOURCE_SHA=bbbee7f0da4bedfe96c1be27449c9c387bb4dcc0a9618c69cd7523296deafc8f
         ARM32_SHA=eee04f2edd349d93ee9a6288f2cdc0edd180a35d726b16a32aec690e9642def8
         CACHE_ROOT="$OUT_DIR/compat32-cache"
         ;;
     i18n)
-        SOURCE_SHA=df3984bceb9ce6923817c0ae8bfd7ed4818aa01bd8f057b625ec039bad3a0d7c
         ARM32_SHA=425a2bcfdd941f137c7ccb67ffb06241b5a84beadda489da69e9baf7c9309927
         CACHE_ROOT="$OUT_DIR/compat32-i18n-cache"
         ;;
@@ -19,25 +17,19 @@ NAME="com.android.$KIND.apex"
 SOURCE_ROOT="$FW_DIR/${SOURCE_FIRMWARE%%/*}_$(cut -d / -f 2 <<< "$SOURCE_FIRMWARE")"
 SOURCE_APEX="$SOURCE_ROOT/system/system/apex/$NAME"
 ARM32_APEX="$FW_DIR/SM-G990E_THL/system/system/apex/$NAME"
-[ "$(sha256sum "$SOURCE_APEX" | cut -d ' ' -f 1)" = "$SOURCE_SHA" ]
 [ "$(sha256sum "$ARM32_APEX" | cut -d ' ' -f 1)" = "$ARM32_SHA" ]
 cmp -s "$SOURCE_APEX" "$WORK_DIR/system/system/apex/$NAME"
+unzip -t "$SOURCE_APEX" > /dev/null
+unzip -t "$ARM32_APEX" > /dev/null
 
 CERT=aosp
 $ROM_IS_OFFICIAL && CERT=unica
 TEMP="$(mktemp -d "$OUT_DIR/compat32-$KIND.XXXXXX")"
 cleanup_compat32()
 {
-    local FAILED=false
-    for POINT in output source arm32; do
-        if mountpoint -q "$TEMP/$POINT"; then
-            sudo umount "$TEMP/$POINT" || FAILED=true
-        fi
-    done
-    if ! $FAILED; then
-        # TEMP is an owned mktemp directory, never a caller-supplied tree.
-        sudo rm -rf -- "$TEMP"
-    fi
+    # TEMP is an owned mktemp directory and all payloads are extracted with
+    # debugfs, so cleanup never needs an interactive root mount/unmount.
+    rm -rf -- "$TEMP"
 }
 trap cleanup_compat32 EXIT
 
@@ -54,22 +46,28 @@ sha256sum "$SOURCE_APEX" "$ARM32_APEX" "$SOURCE_ROOT/.extracted" "$FW_DIR/SM-G99
     "$(command -v apktool)" "$(command -v signapk)" "$(command -v avbtool)" \
     "$(command -v mkuserimg_mke2fs)" "$TOOLS_DIR/bin/mkuserimg_mke2fs.py" \
     "$(command -v mke2fs)" "$(command -v e2fsdroid)" "$(command -v java)" \
-    "$(command -v python3)" "$(command -v perl)" "$(command -v getfattr)" \
+    "$(command -v python3)" "$(command -v perl)" \
     "$(command -v openssl)" "$(command -v jarsigner)" "$(command -v debugfs)" \
-    "$(command -v unzip)" > "$TEMP/inputs.sha256"
+    "$(command -v unzip)" "$SRC_DIR/unica/patches/bluetooth/runtime.pl" > "$TEMP/inputs.sha256"
 KEY="$(sha256sum "$TEMP/inputs.sha256" | cut -d ' ' -f 1)"
 CACHE="$CACHE_ROOT/$KEY"
-mkdir -p "$CACHE_ROOT" "$TEMP/source" "$TEMP/arm32" "$TEMP/output"
+mkdir -p "$CACHE_ROOT"
 
 unzip -p "$SOURCE_APEX" apex_payload.img > "$TEMP/source.img"
 unzip -p "$ARM32_APEX" apex_payload.img > "$TEMP/arm32.img"
-sudo mount -o ro "$TEMP/source.img" "$TEMP/source"
-sudo mount -o ro "$TEMP/arm32.img" "$TEMP/arm32"
+# Verify both extracted payload filesystems directly; dynamic source hashes are
+# recorded in the cache seal below so a Beta update rebuilds instead of failing
+# an obsolete archive pin.
+avbtool verify_image --image "$TEMP/source.img"
+avbtool verify_image --image "$TEMP/arm32.img"
+UNICA_PAYLOAD_KEEP_LOST_FOUND=true perl "$SRC_DIR/unica/patches/bluetooth/runtime.pl" payload extract \
+    "$TEMP/source.img" "$TEMP/source" "$TEMP/source.fs_config" "$TEMP/source.file_context"
+UNICA_PAYLOAD_KEEP_LOST_FOUND=true perl "$SRC_DIR/unica/patches/bluetooth/runtime.pl" payload extract \
+    "$TEMP/arm32.img" "$TEMP/arm32" "$TEMP/arm32.fs_config" "$TEMP/arm32.file_context"
 
-# Inventory exact source/addition bytes, symlinks, ownership, modes and labels.
-# Runtime additions (including crash_dump32/linker) must be sealed too, not just
-# the original ARM64 files. ICU's old data is added beside the untouched new data.
-sudo perl - "$KIND" "$TEMP" <<'PERL'
+# Inventory source and additions from debugfs-extracted trees. The helper also
+# captures exact uid/gid/mode/capability and SELinux metadata without a mount.
+perl - "$KIND" "$TEMP" <<'PERL'
 use strict;
 use warnings;
 use Digest::SHA;
@@ -78,66 +76,91 @@ use Fcntl ':mode';
 use JSON::PP;
 sub need { die "$_[1]\n" unless $_[0] }
 sub sha { open my $f,'<:raw',$_[0] or die "$!: $_[0]\n"; return Digest::SHA->new(256)->addfile($f)->hexdigest }
+sub raw { open my $f,'<:raw',$_[0] or die "$!: $_[0]\n"; local $/; return <$f>//'' }
 sub save { open my $f,'>:raw',$_[0] or die "$!: $_[0]\n"; print $f $_[1]; close $f or die "$!: $_[0]\n" }
+sub metadata {
+    my($config,$contexts)=@_; my(%meta,%labels);
+    for my $line(split /\n/,raw($config)) {
+        next unless length $line;
+        my($path,$uid,$gid,$mode,$caps)=$line =~ /^(\S*) (\d+) (\d+) ([0-7]+) capabilities=0x([0-9a-f]+)$/;
+        need(defined $caps,"Invalid fs_config entry: $line"); need(!exists $meta{$path},"Duplicate fs_config path: $path");
+        $meta{$path}={uid=>0+$uid,gid=>0+$gid,mode=>oct($mode),caps=>hex($caps)};
+    }
+    for my $line(split /\n/,raw($contexts)) {
+        next unless length $line;
+        my($path,$label)=$line =~ m{^(/\S*) (u:object_r:[^\s]+)$};
+        need(defined $label,"Invalid file_context entry: $line"); $path =~ s{^/}{}; $path =~ s/\\(.)/$1/g; $path='' if $path eq '';
+        need(!exists $labels{$path},"Duplicate file_context path: $path"); $labels{$path}=$label;
+    }
+    return(\%meta,\%labels);
+}
 sub inventory {
-    my($root)=@_; my %nodes;
+    my($root,$config,$contexts)=@_; my($meta,$labels)=metadata($config,$contexts); my %nodes;
     need(-d $root,"Missing APEX directory: $root");
     find({no_chdir=>1,wanted=>sub {
         my $p=$File::Find::name; my $n=substr($p,length($root)); $n =~ s{^/}{};
-        need($n !~ /[\s\\]/,"Unsupported APEX path: $n"); $nodes{$n}=$p;
+        need($n !~ /[\s\\]/,"Unsupported APEX path: $n"); need(exists $meta->{$n} && exists $labels->{$n},"Missing APEX metadata: $n");
+        my @s=lstat($p); need(@s,"Cannot stat APEX node: $p"); my $d={%{$meta->{$n}},label=>$labels->{$n}};
+        if(S_ISREG($s[2])) { $d->{type}='file'; $d->{sha256}=sha($p) }
+        elsif(S_ISLNK($s[2])) { $d->{type}='symlink'; $d->{target}=readlink($p) }
+        elsif(S_ISDIR($s[2])) { $d->{type}='directory' }
+        else { die "Unsupported APEX node: $p\n" }
+        $nodes{$n}={path=>$p,description=>$d};
     }},$root);
+    need(join("\0",sort keys %$meta) eq join("\0",sort keys %nodes),"APEX metadata/tree inventory mismatch: $root");
     return \%nodes;
 }
-sub describe {
-    my($p)=@_; my @s=lstat($p); need(@s,"Cannot stat APEX node: $p");
-    open my $x,'-|','getfattr','-h','--absolute-names','-n','security.selinux','--only-values','--',$p or die "$!\n";
-    local $/; my $label=<$x>//''; close $x or die "Missing APEX label: $p\n";
-    $label =~ s/\0+$//; need($label =~ /^u:object_r:[^\s\0]+$/,"Invalid APEX label: $p");
-    my $d={uid=>$s[4],gid=>$s[5],mode=>$s[2]&07777,label=>$label};
-    if(S_ISREG($s[2])) { $d->{type}='file'; $d->{sha256}=sha($p) }
-    elsif(S_ISLNK($s[2])) { $d->{type}='symlink'; $d->{target}=readlink($p) }
-    elsif(S_ISDIR($s[2])) { $d->{type}='directory' }
-    else { die "Unsupported APEX node: $p\n" }
-    return $d;
-}
-my($kind,$temp)=@ARGV; my($source,$donor)=("$temp/source","$temp/arm32");
-my $origins=inventory($source); my %original=map {$_=>describe($origins->{$_})} keys %$origins;
+my($kind,$temp)=@ARGV; my $source="$temp/source"; my $donor="$temp/arm32";
+my $origins=inventory($source,"$temp/source.fs_config","$temp/source.file_context");
+my %original=map {$_=>$origins->{$_}{description}} keys %$origins;
 need(!exists($original{lib}) && !exists($original{'bin/linker'}),'Source already has ARM32 providers; review the graft');
-my $libs=inventory("$donor/lib"); my %adds=map {('lib'.(length($_)?"/$_":''))=>$libs->{$_}} keys %$libs;
-my $json=JSON::PP->new->canonical->pretty;
-if($kind eq 'runtime') { $adds{"bin/$_"}="$donor/bin/$_" for qw(linker crash_dump32) }
+my $donors=inventory($donor,"$temp/arm32.fs_config","$temp/arm32.file_context"); my %adds;
+for my $n(keys %$donors) {
+    if($n eq 'lib' || $n =~ m{^lib/}) {$adds{$n}=$donors->{$n}}
+}
+if($kind eq 'runtime') { $adds{"bin/$_"}=$donors->{"bin/$_"} for qw(linker crash_dump32); need($adds{'bin/linker'} && $adds{'bin/crash_dump32'},'Missing ARM32 runtime executables') }
 else {
-    need(-f "$donor/lib/libandroidicu.so",'Missing ARM32 ICU');
-    my $icu=inventory("$donor/etc/icu");
-    for my $n(keys %$icu) {
-        my $name='etc/icu'.(length($n)?"/$n":'');
-        if(exists $original{$name}) {
-            need($json->encode(describe($icu->{$n})) eq $json->encode($original{$name}),"Conflicting ICU data/metadata: $name");
-        } else { $adds{$name}=$icu->{$n} }
+    need(exists $donors->{'lib/libandroidicu.so'},'Missing ARM32 ICU');
+    for my $n(keys %$donors) {
+        next unless $n eq 'etc/icu' || $n =~ m{^etc/icu/};
+        if(exists $original{$n}) {
+            need(JSON::PP->new->canonical->encode($donors->{$n}{description}) eq JSON::PP->new->canonical->encode($original{$n}),"Conflicting ICU data/metadata: $n");
+        } else { $adds{$n}=$donors->{$n} }
     }
 }
-my %added;
+my(%added,%all);
 for my $n(keys %adds) {
-    need(!exists($original{$n}),'Graft overwrites a One UI 9 provider');
-    $added{$n}=describe($adds{$n});
-    if($added{$n}{type} eq 'file') {
-        open my $f,'<:raw',$adds{$n} or die "$!\n"; read($f,my $head,20);
+    my $entry=$adds{$n}; need($entry,'Missing ARM32 graft: '.$n); need(!exists($original{$n}),'Graft overwrites a One UI 9 provider');
+    my $d=$entry->{description}; $added{$n}=$d;
+    if($d->{type} eq 'file') {
+        open my $f,'<:raw',$entry->{path} or die "$!\n"; read($f,my $head,20);
         need(substr($head,0,4) ne "\x7fELF" || (substr($head,4,2) eq "\x01\x01" && substr($head,18,2) eq "\x28\x00"),"Not ARM32: $n");
     }
 }
+%all=(%original,%added);
+my $json=JSON::PP->new->canonical->pretty;
 save("$temp/baseline.json",$json->encode({source=>\%original,added=>\%added}));
-my %all=(%original,%added); my($fs,$contexts)=('','');
+my($fs,$contexts)=('','');
 for my $n(sort keys %all) {
-    my $d=$all{$n}; $fs.=sprintf("%s %d %d %o capabilities=0x0\n",$n,@$d{qw(uid gid mode)});
-    # Do not escape '/' (libselabel extracts literal directory stems).
-    my $escaped=$n; $escaped =~ s/([.\\+*?()\[\]{}^$|])/\\$1/g;
-    $contexts.="/$escaped $d->{label}\n";
+    my $d=$all{$n}; $fs.=sprintf("%s %d %d %o capabilities=0x%x\n",$n,@$d{qw(uid gid mode caps)});
+    my $escaped=$n; $escaped =~ s/([.\^\$*+?{}\[\]\\|()#-])/\\$1/g;
+    $contexts.='/'.$escaped." $d->{label}\n";
 }
-# build_fs_image.sh checks the literal lost+found before adding a default label.
+# build_fs_image.sh checks for the literal lost+found, while file_contexts
+# correctly escapes the plus as a regex metacharacter.
 $contexts.="# lost+found metadata retained above\n" if exists $all{'lost+found'};
 save("$temp/fs_config",$fs); save("$temp/file_context",$contexts);
 PERL
-sudo chown "$(id -u):$(id -g)" "$TEMP/baseline.json" "$TEMP/fs_config" "$TEMP/file_context"
+
+# Build the exact merged tree unprivileged; fs_config/file_context carry the
+# image's reviewed ownership, modes, capabilities and SELinux labels.
+cp -a -T "$TEMP/source" "$TEMP/payload"
+cp -a "$TEMP/arm32/lib" "$TEMP/payload/lib"
+if [ "$KIND" = runtime ]; then
+    cp -a "$TEMP/arm32/bin/linker" "$TEMP/arm32/bin/crash_dump32" "$TEMP/payload/bin/"
+else
+    cp -a --update=none "$TEMP/arm32/etc/icu/." "$TEMP/payload/etc/icu/"
+fi
 
 if [ -e "$CACHE" ]; then
     # A partial/old-format seal is an error, not permission to trust flags in a
@@ -148,14 +171,6 @@ if [ -e "$CACHE" ]; then
     OUTPUT="$CACHE/$NAME"
 else
     apktool d -j 4 -r -p "$TEMP/framework" -o "$TEMP/apex" "$SOURCE_APEX" > /dev/null
-    sudo cp -a -T "$TEMP/source" "$TEMP/payload"
-    sudo cp -a "$TEMP/arm32/lib" "$TEMP/payload/lib"
-    if [ "$KIND" = runtime ]; then
-        sudo cp -a "$TEMP/arm32/bin/linker" "$TEMP/arm32/bin/crash_dump32" "$TEMP/payload/bin/"
-    else
-        sudo cp -a --update=none "$TEMP/arm32/etc/icu/." "$TEMP/payload/etc/icu/"
-    fi
-    sudo chown -hR "$(id -u):$(id -g)" "$TEMP/payload"
     "$SRC_DIR/scripts/build_fs_image.sh" ext4 --no-avb --force -p system \
         -o "$TEMP/apex/unknown/apex_payload.img" "$TEMP/payload" \
         "$TEMP/file_context" "$TEMP/fs_config" > /dev/null
@@ -193,35 +208,19 @@ unzip -p "$OUTPUT" apex_pubkey > "$TEMP/output.pubkey"
 cmp "$TEMP/output.pubkey" "$TEMP/expected.pubkey"
 unzip -p "$OUTPUT" apex_payload.img > "$TEMP/output.img"
 avbtool verify_image --image "$TEMP/output.img" --key "$SRC_DIR/security/avb/testkey_rsa4096.pem"
-sudo mount -o ro "$TEMP/output.img" "$TEMP/output"
-sudo perl - "$KIND" "$TEMP" "$OUTPUT" "$SOURCE_APEX" "$ARM32_APEX" <<'PERL'
+UNICA_PAYLOAD_KEEP_LOST_FOUND=true perl "$SRC_DIR/unica/patches/bluetooth/runtime.pl" payload verify \
+    "$TEMP/output.img" "$TEMP/payload" "$TEMP/fs_config" "$TEMP/file_context"
+perl - "$KIND" "$TEMP" "$OUTPUT" "$SOURCE_APEX" "$ARM32_APEX" <<'PERL'
 use strict;
 use warnings;
 use Digest::SHA;
-use File::Find;
-use Fcntl ':mode';
 use JSON::PP;
 use MIME::Base64 qw(encode_base64);
 sub need { die "$_[1]\n" unless $_[0] }
 sub raw { open my $f,'<:raw',$_[0] or die "$!: $_[0]\n"; local $/; return <$f>//'' }
 sub sha { open my $f,'<:raw',$_[0] or die "$!: $_[0]\n"; return Digest::SHA->new(256)->addfile($f)->hexdigest }
 my($kind,$temp,$archive,$source,$donor)=@ARGV;
-my $baseline=decode_json(raw("$temp/baseline.json")); my %expected=(%{$baseline->{source}},%{$baseline->{added}}); my %actual;
-my $root="$temp/output";
-find({no_chdir=>1,wanted=>sub {
-    my $p=$File::Find::name; my $n=substr($p,length($root)); $n =~ s{^/}{}; $actual{$n}=$p;
-}},$root);
-need(join("\0",sort keys %actual) eq join("\0",sort keys %expected),'APEX node inventory changed');
-for my $n(sort keys %actual) {
-    my $p=$actual{$n}; my $d=$expected{$n}; my @s=lstat($p); need(@s,"Cannot stat APEX node: $n");
-    open my $x,'-|','getfattr','-h','--absolute-names','-n','security.selinux','--only-values','--',$p or die "$!\n";
-    my $label=do {local $/; <$x>//''}; close $x or die "Missing APEX label: $n\n"; $label =~ s/\0+$//;
-    need($s[4]==$d->{uid} && $s[5]==$d->{gid} && ($s[2]&07777)==$d->{mode} && $label eq $d->{label},"APEX metadata changed: $n");
-    my $valid=($d->{type} eq 'directory' && S_ISDIR($s[2])) ||
-        ($d->{type} eq 'symlink' && S_ISLNK($s[2]) && readlink($p) eq $d->{target}) ||
-        ($d->{type} eq 'file' && S_ISREG($s[2]) && sha($p) eq $d->{sha256});
-    need($valid,"APEX provider changed: $n");
-}
+my $baseline=decode_json(raw("$temp/baseline.json"));
 sub members {
     my($path)=@_; my(%hash,%text);
     # Read the central-directory inventory through the existing ZIP tool. APEX
@@ -264,7 +263,7 @@ my $receipt={schema=>2,kind=>$kind,inputs_sha256=>sha("$temp/inputs.sha256"),
     scope=>'native ARM32 only; no ARM32 app ABI or ART',hardware_execution_verified=>JSON::PP::false};
 open my $f,'>:raw',"$temp/receipt.json" or die "$!\n"; print $f JSON::PP->new->canonical->pretty->encode($receipt); close $f or die "$!\n";
 PERL
-sudo chown "$(id -u):$(id -g)" "$TEMP/receipt.json"
+
 if [ -e "$CACHE" ]; then
     cmp "$TEMP/receipt.json" "$CACHE/receipt.json"
 else

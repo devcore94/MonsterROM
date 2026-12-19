@@ -8,13 +8,13 @@ SET_PROP_IF_DIFF "vendor" "ro.oem_unlock_supported" "0" || return 1
 
 # The One UI 9.5 implementation lives in Mainline, not SecRescueParty. Reuse the
 # original APEX packaging pattern (target/a53x/patches/bluetooth): apktool,
-# read-only payload mount, build_fs_image.sh, AVB, and platform signapk.
+# rootless payload extraction, build_fs_image.sh, AVB, and platform signapk.
 PATCH_CRASHRECOVERY_APEX()
 (
     local REAL_WORK_DIR="$WORK_DIR" REAL_TOOLS_DIR="$TOOLS_DIR"
     local SOURCE_APEX="$WORK_DIR/system/system/apex/com.google.android.crashrecovery_compressed.apex"
     local DEST_APEX="$WORK_DIR/system/system/apex/com.google.android.crashrecovery.apex"
-    local STAGE IMAGE PAYLOAD MOUNT CERT_PREFIX="aosp" SALT FILE CANDIDATE="" SOURCE_HASH
+    local STAGE IMAGE PAYLOAD CERT_PREFIX="aosp" SALT FILE CANDIDATE="" SOURCE_HASH LOST_FOUND_CONFIG LOST_FOUND_CONTEXT
 
     if [ ! -f "$SOURCE_APEX" ] || [ -e "$DEST_APEX" ]; then
         ABORT "RescueParty requires the donor crashrecovery APEX and an unused destination"
@@ -35,9 +35,7 @@ PATCH_CRASHRECOVERY_APEX()
 
     mkdir -p "$TMP_DIR" || return 1
     STAGE="$(mktemp -d "$TMP_DIR/rescueparty.XXXXXXXX")" || return 1
-    MOUNT="$STAGE/mount"
-    # Never remove a mounted payload, including on an interrupted build.
-    trap 'if mountpoint -q "$MOUNT"; then sudo umount "$MOUNT" || exit 1; fi; [ -z "$CANDIDATE" ] || rm -f -- "$CANDIDATE"; rm -rf -- "$STAGE"' EXIT
+    trap '[ -z "$CANDIDATE" ] || rm -f -- "$CANDIDATE"; rm -rf -- "$STAGE"' EXIT
     trap 'exit 130' INT
     trap 'exit 143' TERM
 
@@ -48,41 +46,24 @@ PATCH_CRASHRECOVERY_APEX()
     IMAGE="$STAGE/apex/unknown/apex_payload.img"
     PAYLOAD="$STAGE/payload"
     avbtool verify_image --image "$IMAGE" || return 1
-    mkdir -p "$MOUNT" "$PAYLOAD" || return 1
-    if ! sudo -n -v > /dev/null 2>&1; then
-        LOG "! Root permissions are required for the original read-only APEX extraction"
-        sudo -v || return 1
-    fi
-    sudo mount -o ro,loop "$IMAGE" "$MOUNT" || return 1
-    sudo cp -a -T "$MOUNT" "$PAYLOAD" || return 1
-    sudo chown -hR "$(id -u):$(id -g)" "$PAYLOAD" || return 1
-    # This Java-only APEX should have no capabilities. Do not silently drop
-    # capabilities if its payload layout ever changes.
-    if [ -n "$(sudo getfattr -R -n security.capability --only-values "$MOUNT" 2> /dev/null)" ]; then
+    command -v debugfs > /dev/null || { ABORT "Rootless crashrecovery extraction requires debugfs (e2fsprogs)"; return 1; }
+    perl -MXML::Parser -MJSON::PP -MDigest::SHA -e 1 || { ABORT "Crashrecovery extraction requires Perl helper modules"; return 1; }
+    UNICA_PAYLOAD_KEEP_LOST_FOUND=true TMPDIR="$STAGE" perl "$SRC_DIR/unica/patches/bluetooth/runtime.pl" \
+        payload extract "$IMAGE" "$PAYLOAD" "$STAGE/fs_config" "$STAGE/file_contexts" || return 1
+    if grep -qv 'capabilities=0x0$' "$STAGE/fs_config"; then
         ABORT "Unexpected file capabilities in crashrecovery payload"
         return 1
     fi
-    # Redirects are intentionally owned by the invoking build user.
-    # shellcheck disable=SC2024
-    sudo find "$MOUNT" -exec stat -c '%n %u %g %a capabilities=0x0' '{}' \; > "$STAGE/fs_config" || return 1
-    # shellcheck disable=SC2024
-    sudo find "$MOUNT" -exec sh -c \
-        'LABEL="$(getfattr -n security.selinux --only-values -h --absolute-names "$1")" || exit 1; printf "%s %s\n" "$1" "$LABEL"' sh '{}' \; \
-        > "$STAGE/file_contexts" || return 1
     if grep -qvE '^.+ u:object_r:[A-Za-z0-9_]+:s0$' "$STAGE/file_contexts"; then
         ABORT "Missing or unexpected crashrecovery payload SELinux label"
         return 1
     fi
-    sed -i -e "s|$MOUNT | |" -e "s|$MOUNT/||" "$STAGE/fs_config" || return 1
-    sed -i -e "s|$MOUNT |/ |" -e "s|$MOUNT||" \
-        -e 's|\.|\\.|g' -e 's|+|\\+|g' "$STAGE/file_contexts" || return 1
     sort -o "$STAGE/fs_config" "$STAGE/fs_config" || return 1
     sort -o "$STAGE/file_contexts" "$STAGE/file_contexts" || return 1
-    # build_fs_image.sh detects lost+found with a literal grep, whereas a
-    # file_contexts path must escape '+'. Keep its real source label instead
-    # of triggering the builder's rootfs fallback; comments are valid here.
+    LOST_FOUND_CONFIG="$(grep -F "lost+found " "$STAGE/fs_config")" || return 1
+    LOST_FOUND_CONTEXT="$(grep -F "/lost\\+found " "$STAGE/file_contexts")" || return 1
+    # Preserve the source lost+found label; the image builder accepts comments here.
     echo '# lost+found: retain the original APEX context' >> "$STAGE/file_contexts" || return 1
-    sudo umount "$MOUNT" || return 1
     rm -rf -- "$PAYLOAD/lost+found" || return 1
     cmp "$PAYLOAD/apex_manifest.pb" "$STAGE/apex/unknown/apex_manifest.pb" || return 1
 
@@ -102,6 +83,13 @@ PATCH_CRASHRECOVERY_APEX()
     rm -f "$IMAGE" || return 1
     "$SRC_DIR/scripts/build_fs_image.sh" ext4 --no-avb -o "$IMAGE" -p system \
         "$PAYLOAD" "$STAGE/file_contexts" "$STAGE/fs_config" || return 1
+    grep -Fxq "$LOST_FOUND_CONFIG" "$STAGE/fs_config" &&
+        grep -Fxq "$LOST_FOUND_CONTEXT" "$STAGE/file_contexts" || {
+            ABORT "Crashrecovery lost+found metadata changed during image build"
+            return 1
+        }
+    TMPDIR="$STAGE" perl "$SRC_DIR/unica/patches/bluetooth/runtime.pl" \
+        payload verify "$IMAGE" "$PAYLOAD" "$STAGE/fs_config" "$STAGE/file_contexts" || return 1
     SALT="$(sha256sum "$STAGE/apex/unknown/apex_manifest.pb" | cut -d ' ' -f 1)" || return 1
     avbtool add_hashtree_footer --do_not_generate_fec --algorithm SHA256_RSA4096 --hash_algorithm sha256 \
         --key "$SRC_DIR/security/avb/testkey_rsa4096.pem" \
