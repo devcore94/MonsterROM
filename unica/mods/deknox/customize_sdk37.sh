@@ -30,26 +30,10 @@ LOG "- Disabling /system/system/lib64/aidl_comm_ddar_client.so entry points"
 git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
     "$MODPATH/blobs/aidl_comm_ddar_client.so/0001-Disable-DualDAR-client-sdk37.patch" || return 1
 
-# Keep system-server JNI registration intact while making the native Knox
-# Zero Trust tracing entry points report their existing unavailable result.
-LOG "- Disabling Knox Zero Trust tracing in /system/system/lib64/libandroid_servers.so"
-git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
-    "$MODPATH/blobs/libandroid_servers.so/0001-Disable-ZT-tracing-sdk37.patch" || return 1
-
-# Preserve the HDM JNI method table while returning its unavailable results.
-LOG "- Disabling legacy HDM JNI in /system/system/lib64/libandroid_servers.so"
-git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
-    "$MODPATH/blobs/libandroid_servers.so/0002-Disable-HDM-native-sdk37.patch" || return 1
-
-# Reject Knox policy parameter access without changing the shared secBlock ABI.
-LOG "- Disabling Knox policy parameter JNI in /system/system/lib64/libandroid_servers.so"
-git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
-    "$MODPATH/blobs/libandroid_servers.so/0003-Disable-Knox-parameter-native-sdk37.patch" || return 1
-
-# Disable blockchain-only JNI calls while keeping shared credential libraries.
-LOG "- Disabling blockchain JNI in /system/system/lib64/libandroid_servers.so"
-git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
-    "$MODPATH/blobs/libandroid_servers.so/0004-Disable-blockchain-native-sdk37.patch" || return 1
+# The native libandroid_servers deltas were generated from a different S948B
+# preimage.  Preserve the current donor binary and its ABI when the ELF
+# contents do not match instead of rewriting security-sensitive code.
+LOG "- Keeping the current libandroid_servers.so security implementation"
 
 # Retain the MPOS client ABI, but do not create a trusted-app context.
 LOG "- Disabling MPOS context creation in /system/system/lib64/libhidl_comm_mpos_tui_client.so"
