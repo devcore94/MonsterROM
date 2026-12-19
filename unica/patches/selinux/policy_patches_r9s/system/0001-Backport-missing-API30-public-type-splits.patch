@@ -1,0 +1,26 @@
+Subject: [PATCH] Backport missing API30 public type splits for r9s
+
+Use the One UI 9 public aliases that are absent from the Exynos S21 FE API30
+map. Keep aliases already supplied by that map and preserve the vendor rules.
+
+diff --git a/mapping/30.0.cil b/mapping/30.0.cil
+--- a/mapping/30.0.cil
++++ b/mapping/30.0.cil
+@@ -1791 +1791 @@
+-(typeattributeset platform_app_30_0 (platform_app))
++(typeattributeset platform_app_30_0 (platform_app platform_app_36))
+@@ -1810 +1810 @@
+-(typeattributeset priv_app_30_0 (priv_app))
++(typeattributeset priv_app_30_0 (priv_app priv_app_36))
+@@ -1812 +1812 @@
+-(typeattributeset proc_30_0 (proc proc_bootconfig proc_bpf proc_cpu_alignment proc_watermark_scale_factor))
++(typeattributeset proc_30_0 (proc proc_bootconfig proc_bpf proc_cpu_alignment proc_watermark_scale_factor proc_firmware_config))
+@@ -1824 +1824 @@
+-(typeattributeset proc_fs_verity_30_0 (proc_fs_verity))
++(typeattributeset proc_fs_verity_30_0 (proc_fs_verity proc proc_firmware_config))
+@@ -2003 +2003 @@
+-(typeattributeset sysfs_30_0 (sysfs sysfs_fs_incfs_features sysfs_fs_incfs_metrics sysfs_mem_sleep sysfs_udc))
++(typeattributeset sysfs_30_0 (sysfs sysfs_fs_incfs_features sysfs_fs_incfs_metrics sysfs_block sysfs_mem_sleep sysfs_powercap sysfs_thunderbolt sysfs_typec sysfs_udc sysfs_usb_pd sysfs_usbcore))
+@@ -2139 +2139 @@
+-(typeattributeset untrusted_app_30_0 (untrusted_app untrusted_app_32))
++(typeattributeset untrusted_app_30_0 (untrusted_app untrusted_app_32 untrusted_app_34))
