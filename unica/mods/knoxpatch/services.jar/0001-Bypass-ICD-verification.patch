@@ -98,9 +98,9 @@ diff --git a/smali_classes2/com/samsung/android/security/keystore/AttestParamete
  
      const/4 p0, 0x0
  
-diff --git a/smali/com/samsung/android/security/keystore/AttestParameterSpec.smali b/smali/com/samsung/android/security/keystore/AttestParameterSpec.smali
---- a/smali/com/samsung/android/security/keystore/AttestParameterSpec.smali
-+++ b/smali/com/samsung/android/security/keystore/AttestParameterSpec.smali
+diff --git a/smali_classes2/com/samsung/android/security/keystore/AttestParameterSpec.smali b/smali_classes2/com/samsung/android/security/keystore/AttestParameterSpec.smali
+--- a/smali_classes2/com/samsung/android/security/keystore/AttestParameterSpec.smali
++++ b/smali_classes2/com/samsung/android/security/keystore/AttestParameterSpec.smali
 @@ -12,4 +12,3 @@
  
  .field public mSpec:Landroid/security/keystore/KeyGenParameterSpec;
@@ -129,9 +129,9 @@ diff --git a/smali_classes2/com/samsung/android/security/keystore/AttestationUti
  
      iput-boolean p2, v0, Lcom/samsung/android/security/keystore/AttestParameterSpec;->mSAKUidRequired:Z
  
-diff --git a/smali/com/samsung/android/ssdid/SemSsdidManagerService.smali b/smali/com/samsung/android/ssdid/SemSsdidManagerService.smali
---- a/smali/com/samsung/android/ssdid/SemSsdidManagerService.smali
-+++ b/smali/com/samsung/android/ssdid/SemSsdidManagerService.smali
+diff --git a/smali_classes2/com/samsung/android/ssdid/SemSsdidManagerService.smali b/smali_classes2/com/samsung/android/ssdid/SemSsdidManagerService.smali
+--- a/smali_classes2/com/samsung/android/ssdid/SemSsdidManagerService.smali
++++ b/smali_classes2/com/samsung/android/ssdid/SemSsdidManagerService.smali
 @@ -189,7 +189,6 @@
  
      iput-object v0, v12, Lcom/samsung/android/security/keystore/AttestParameterSpec;->mChallenge:[B
