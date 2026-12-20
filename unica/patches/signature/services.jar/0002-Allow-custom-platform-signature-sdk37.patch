@@ -7,6 +7,7 @@ shared-UID reconciliation sees the donor platform certificate on fresh boots.
 
 ---
 diff --git a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali b/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
+index 9240c7f..c3c25af 100644
 --- a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
 +++ b/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
 @@ -16,6 +16,8 @@
@@ -22,13 +23,13 @@ diff --git a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali b/s
  
      iput-object p1, p0, Lcom/android/server/pm/InstallPackageHelper;->mUpdateOwnershipHelper:Lcom/android/server/pm/UpdateOwnershipHelper;
  
-+    const-string p1, "CONFIG_CUSTOM_PLATFORM_SIGNATURE"
++    const-string v0, "CONFIG_CUSTOM_PLATFORM_SIGNATURE"
 +
-+    filled-new-array {p1}, [Ljava/lang/String;
++    new-instance p1, Landroid/content/pm/Signature;
 +
-+    move-result-object p1
++    invoke-direct {p1, v0}, Landroid/content/pm/Signature;-><init>(Ljava/lang/String;)V
 +
-+    invoke-static {p1}, Lcom/android/server/pm/InstallPackageHelper;->createSignatures([Ljava/lang/String;)[Landroid/content/pm/Signature;
++    filled-new-array {p1}, [Landroid/content/pm/Signature;
 +
 +    move-result-object p1
 +
@@ -37,42 +38,7 @@ diff --git a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali b/s
      new-instance p1, Landroid/util/ArraySet;
  
      invoke-direct {p1}, Landroid/util/ArraySet;-><init>()V
-@@ -325,6 +339,34 @@
-     move-result p0
- 
-     return p0
-+.end method
-+
-+.method public static createSignatures([Ljava/lang/String;)[Landroid/content/pm/Signature;
-+    .locals 5
-+
-+    array-length v0, p0
-+
-+    new-array v1, v0, [Landroid/content/pm/Signature;
-+
-+    const/4 v2, 0x0
-+
-+    :goto_custom_signature
-+    if-ge v2, v0, :cond_custom_signatures_done
-+
-+    new-instance v3, Landroid/content/pm/Signature;
-+
-+    aget-object v4, p0, v2
-+
-+    invoke-direct {v3, v4}, Landroid/content/pm/Signature;-><init>(Ljava/lang/String;)V
-+
-+    aput-object v3, v1, v2
-+
-+    add-int/lit8 v2, v2, 0x1
-+
-+    goto :goto_custom_signature
-+
-+    :cond_custom_signatures_done
-+    return-object v1
- .end method
- 
- .method public static isAdminApplication(Lcom/android/server/pm/pkg/AndroidPackage;)Z
-@@ -16527,7 +16569,7 @@
+@@ -16533,7 +16547,7 @@
  .end method
  
  .method public final preparePackage(Lcom/android/server/pm/InstallRequest;)V
@@ -81,7 +47,8 @@ diff --git a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali b/s
  
      move-object/from16 v1, p0
  
-@@ -17259,3 +17301,17 @@
+@@ -17265,6 +17279,20 @@
+ 
      check-cast v15, Lcom/android/server/pm/PackageSetting;
  
 +    if-eqz v15, :cond_custom_no_old_setting
@@ -99,7 +66,9 @@ diff --git a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali b/s
 +    invoke-static/range {v42 .. v45}, Lcom/android/server/pm/ScanPackageUtils;->setCustomSignatures(Lcom/android/internal/pm/parsing/pkg/ParsedPackage;Lcom/android/server/pm/pkg/AndroidPackage;[Landroid/content/pm/Signature;[Landroid/content/pm/Signature;)V
 +    :cond_custom_no_old_setting
      if-eqz v0, :cond_29
-@@ -22917,7 +22980,7 @@
+ 
+     new-instance v15, Ljava/util/ArrayList;
+@@ -22923,7 +22951,7 @@
  .end method
  
  .method public final scanPackageForInitLI(Lcom/android/internal/pm/parsing/pkg/ParsedPackage;IILandroid/os/UserHandle;)Landroid/util/Pair;
@@ -108,7 +77,7 @@ diff --git a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali b/s
  
      move/from16 v2, p2
  
-@@ -23240,7 +23303,18 @@
+@@ -23246,7 +23274,18 @@
  
      const/4 v3, 0x1
  
@@ -121,14 +90,14 @@ diff --git a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali b/s
 +
 +    move/from16 v39, v3
 +
-+    iget-object v0, v15, Lcom/android/server/pm/InstallPackageHelper;->mCustomPlatformSignatures:[Landroid/content/pm/Signature;
-+    move-object/16 v40, v0
++    iget-object v2, v15, Lcom/android/server/pm/InstallPackageHelper;->mCustomPlatformSignatures:[Landroid/content/pm/Signature;
++    move-object/16 v40, v2
 +
 +    invoke-static/range {v36 .. v40}, Lcom/android/server/pm/ScanPackageUtils;->applyPolicy(Lcom/android/internal/pm/parsing/pkg/ParsedPackage;ILcom/android/server/pm/pkg/AndroidPackage;Z[Landroid/content/pm/Signature;)V
  
      iget-object v2, v15, Lcom/android/server/pm/InstallPackageHelper;->mPm:Lcom/android/server/pm/PackageManagerService;
  
-@@ -24428,7 +24501,7 @@
+@@ -24434,7 +24473,7 @@
  .end method
  
  .method public final scanPackageNew(Lcom/android/internal/pm/parsing/pkg/ParsedPackage;IIJLandroid/os/UserHandle;Ljava/lang/String;Lcom/android/server/pm/InstallSource;)Lcom/android/server/pm/ScanResult;
@@ -137,7 +106,7 @@ diff --git a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali b/s
  
      move-object/from16 v0, p0
  
-@@ -24755,7 +24828,18 @@
+@@ -24761,7 +24800,18 @@
  
      iget-object v2, v2, Lcom/android/server/pm/PackageManagerService;->mPlatformPackage:Lcom/android/server/pm/pkg/AndroidPackage;
  
@@ -150,15 +119,15 @@ diff --git a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali b/s
 +
 +    move/from16 v20, v5
 +
-+    iget-object v0, v15, Lcom/android/server/pm/InstallPackageHelper;->mCustomPlatformSignatures:[Landroid/content/pm/Signature;
-+    move-object/16 v21, v0
++    iget-object v2, v15, Lcom/android/server/pm/InstallPackageHelper;->mCustomPlatformSignatures:[Landroid/content/pm/Signature;
++    move-object/16 v21, v2
 +
 +    invoke-static/range {v17 .. v21}, Lcom/android/server/pm/ScanPackageUtils;->applyPolicy(Lcom/android/internal/pm/parsing/pkg/ParsedPackage;ILcom/android/server/pm/pkg/AndroidPackage;Z[Landroid/content/pm/Signature;)V
  
      iget-object v2, v15, Lcom/android/server/pm/InstallPackageHelper;->mPm:Lcom/android/server/pm/PackageManagerService;
  
-
 diff --git a/smali_classes2/com/android/server/pm/ScanPackageUtils.smali b/smali_classes2/com/android/server/pm/ScanPackageUtils.smali
+index 1e7de70..6f5500e 100644
 --- a/smali_classes2/com/android/server/pm/ScanPackageUtils.smali
 +++ b/smali_classes2/com/android/server/pm/ScanPackageUtils.smali
 @@ -159,7 +159,7 @@
@@ -175,34 +144,29 @@ diff --git a/smali_classes2/com/android/server/pm/ScanPackageUtils.smali b/smali
      move-result p1
  
 -    if-nez p1, :cond_b
--
--    if-eqz p2, :cond_c
 +    if-nez p1, :cond_custom_platform_key
-+
+ 
+-    if-eqz p2, :cond_c
 +    if-eqz p2, :cond_custom_check
  
      invoke-interface {p2}, Lcom/android/server/pm/pkg/AndroidPackage;->getSigningDetails()Landroid/content/pm/SigningDetails;
  
 @@ -377,18 +377,43 @@
--
-+
+ 
      invoke-interface {p0}, Lcom/android/internal/pm/parsing/pkg/ParsedPackage;->getSigningDetails()Landroid/content/pm/SigningDetails;
--
-+
+ 
 -    move-result-object p2
--
--    invoke-static {p1, p2}, Lcom/android/server/pm/PackageManagerServiceUtils;->compareSignatures(Landroid/content/pm/SigningDetails;Landroid/content/pm/SigningDetails;)I
 +    move-result-object v3
-+
+ 
+-    invoke-static {p1, p2}, Lcom/android/server/pm/PackageManagerServiceUtils;->compareSignatures(Landroid/content/pm/SigningDetails;Landroid/content/pm/SigningDetails;)I
 +    invoke-static {p1, v3}, Lcom/android/server/pm/PackageManagerServiceUtils;->compareSignatures(Landroid/content/pm/SigningDetails;Landroid/content/pm/SigningDetails;)I
  
      move-result p1
  
 -    if-nez p1, :cond_c
--
--    :cond_b
 +    if-nez p1, :cond_custom_check
-+
+ 
+-    :cond_b
 +    goto :cond_custom_platform_key
 +
 +    :cond_custom_check
