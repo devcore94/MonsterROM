@@ -71,7 +71,7 @@ Subject: [PATCH] Remove sensor confirmation dialog on SDK 37
 -
 -    iget-object v1, p0, Lcom/android/systemui/qs/tileimpl/QSTileImpl;->mContext:Landroid/content/Context;
 -
--    const v4, 0x7e131a32
+-    const v4, 0x7e131a44
 -
 -    invoke-virtual {v1, v4}, Landroid/content/Context;->getString(I)Ljava/lang/String;
 -
@@ -96,7 +96,7 @@ Subject: [PATCH] Remove sensor confirmation dialog on SDK 37
 -
 -    iget-object v1, p0, Lcom/android/systemui/qs/tileimpl/QSTileImpl;->mContext:Landroid/content/Context;
 -
--    const v4, 0x7e131a33
+-    const v4, 0x7e131a45
 -
 -    invoke-virtual {v1, v4}, Landroid/content/Context;->getString(I)Ljava/lang/String;
 -
