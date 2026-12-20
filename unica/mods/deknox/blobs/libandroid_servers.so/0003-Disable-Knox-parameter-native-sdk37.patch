@@ -1,30 +1,13 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: UN1CA <unica@localhost>
-Subject: [PATCH] Disable Knox policy parameter JNI on S948B
-
-Preserve RestrictionPolicy and PrivateKnoxCustom JNI registration, but
-return null for parameter reads and false for writes. These are the existing
-native failure results. The shared secBlock library remains unchanged.
-PrivateKnoxCustom's write wrapper is separately changed to handle that result.
-
-Keep the frame descriptors aligned with the replacement leaf functions.
-The binary delta expects the library after the preceding HDM patch.
-
----
 diff --git a/libandroid_servers.so b/libandroid_servers.so
-index 0d123b3a5d701db5c5c87bf9ced9afaf72b12d71..ea0b1b79b7d25de32b0c22ee642a77bb236dfb6c 100644
+index 8d93fd8f6fe583c6ecae3836d5e5287b0fde682b..90b7b597ab73cba99b61b791de1ec5071ed1280e 100644
 GIT binary patch
-delta 229
-zcmaEHJ@du&%!U@m7N!>F7M2#)7Pc+yftRO-vMKZGFfcGosAOc=@s*2V!_+`F<>^Z<
-zvpa&MrU%rqv2dzXF*2llhsdc<SGXj>((Z7D9f&!Am=lP(fS4PId4QM~i1~n+ABY9E
-zJ6sWT`7(V&4lfJG17>-x1I+Q)rcXE_v;<XXyTeJL7Dk?U73QmORToa7t7>mJEd<2E
-XKr8~pqChML#Nt3KvAyB6WX1vj2k==v
+delta 135
+zcmaEHJ@du&%!U@m7N!>F7M2#)7Pc1l7LFFq7OocV7M>Q~7QPn#7J(MQEkYe9I36&|
+zYaL*Yzczis3858m-gbwRLM@Cu@hZ$$;R-ICLQ>G)a9Rk6g@ITEh(&=|42Z>nSYms_
+IX~~QQ0L1k+vH$=8
 
-delta 209
-zcmaEHJ@du&%!U@m7N!>F7M2#)7Pc+yftRPJGO{ak>o71dOsHgJ*zuKX`hGnQ)#(%J
-z*jc8pxXf+~mY*Kr!Op_2QpL!S@||mXJR`eiyUi7LAm#vKP9Ww2Vs0Sj0b*Vt<^y7W
-zAQsqeb4AeO%k&9?d?M2ge0f-=&p9D9WBP`@A_CJVtl?(a?r~D6hH?6beOwaL@0<e4
-gz!kRloE8FNVIUR(Vo@L#17dL?me}5NS~6w<05s`P%K!iX
+delta 120
+zcmaEHJ@du&%!U@m7N!>F7M2#)7Pc1l7LFFq7OocV7M>Q~7QPn#7J(MQEkYe9rYrdJ
+zh)kbzLTJwP3)i`MrcYSI&9dF&q)-jx^bh;EB&Odv1(X4)Y415L1jNEX3}TA{u^14G
+N1F^*Rp3{;s3jitqG2H+F
 
---
-2.53.0

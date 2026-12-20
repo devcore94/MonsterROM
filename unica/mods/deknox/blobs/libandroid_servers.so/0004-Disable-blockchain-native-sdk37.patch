@@ -1,33 +1,13 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: UN1CA <unica@localhost>
-Subject: [PATCH] Disable blockchain service JNI on S948B
-
-Keep the BlockchainTZService native method registrations and return their
-existing unavailable results: false for credential writes, null for reads
-and error 1 for SSP initialization and exit. Leave the shared Hermes
-credential and eSE libraries unchanged.
-
-Update the changed leaf functions' unwind records. The binary delta expects
-the library after the preceding Knox parameter patch.
-
----
 diff --git a/libandroid_servers.so b/libandroid_servers.so
-index ea0b1b79b7d25de32b0c22ee642a77bb236dfb6c..9aa9a6115118021f61b11020601956c5f673b240 100644
+index 90b7b597ab73cba99b61b791de1ec5071ed1280e..a452703405d95577733c433362e80de0de97a5dc 100644
 GIT binary patch
-delta 245
-zcmaEHJ@du&%!U@m7N!>F7M2#)Eo`pyriQSY^Vu*kFwAgaU^pPf%Fx3+HIU6{`i6Qo
-z7S0<$F&;TqhMegW>)6yMPGFfHPzMwiaAja{kY{CZ01LNk%x42)b|B^eVoo6D+O9F5
-zTR?RBh8$iNjt9*0S_hcpuPt}k!p+JPuflv4CbB(XCwBugSV)1PAqb>s`<*@935?TZ
-zxLG)0LhT;=xPh1lh<SmS4~Y4JSOACxfmjHLg@ITEh(&=|42Z>nSYo@!KFI}Z0XWoC
-A761SM
+delta 155
+zcmaEHJ@du&%!U@m7N!>F7M2#)7Pc1l7LFFq7OpMa7F#$TFw1KlV2;1G-C+wi3oB2&
+z3iDOCP{2;^24=930z*R(Sk;|9+zE^vFmAicK5ii90b*Vt<^y7WAQk{(K_C_aVqqW_
+V0b)@g76W2&AePwfvQKi!S^$lzJ2L<P
 
-delta 295
-zcmaEHJ@du&%!U@m7N!>F7M2#)Eo`pyrY}_HkkQ~`W?<owpTHc!$8h<|)oa&p+_`tx
-zMc0L!fq}sWh-bJkFdUF#W$2lnIDuW9a}LiuzPSR-G0f8gtJuUjZvbU^<X9PUrYG)U
-zlag~`<dHY<ffxibg~0%5f`BUngM&OPgTr*iXf_Fc34|Jul6H;xY(UHo#2i4(3B+96
-zHRf{*h)!?VEX+DRHd$19d&Cy*H!RZ)SOg`v$L{1VW}aSfLyTj(!y9g%?N9b_M=(xb
-z@I#nm`iIs0JnaGdxPcf%^8zs+5c31E01yiTu@Ddo1F;AYivqD25Q_t`#P)!Fk~7u<
-E03kqSj{pDw
+delta 146
+zcmaEHJ@du&%!U@m7N!>F7M2#)7Pc1l7LFFq7OpMa7F(t_Y!+sn9-AyGy**+J_Zyb!
+z1}uV-+hccf7c);UxFN<d-Qf*4&-N#KxFZ;+FZdzMG5y18exCM#ecV6{qIrRs4~Y4J
+gSOACxfmjHLg@ITEh(&=|42Z>nSYms?KFJwt0duH2tN;K2
 
---
-2.53.0

@@ -30,10 +30,23 @@ LOG "- Disabling /system/system/lib64/aidl_comm_ddar_client.so entry points"
 git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
     "$MODPATH/blobs/aidl_comm_ddar_client.so/0001-Disable-DualDAR-client-sdk37.patch" || return 1
 
-# The native libandroid_servers deltas were generated from a different S948B
-# preimage.  Preserve the current donor binary and its ABI when the ELF
-# contents do not match instead of rewriting security-sensitive code.
-LOG "- Keeping the current libandroid_servers.so security implementation"
+# Preserve the donor JNI registrations and ELF exports while making the
+# native Knox/Zero Trust entry points return their existing unavailable results.
+LOG "- Disabling Knox Zero Trust tracing in /system/system/lib64/libandroid_servers.so"
+git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
+    "$MODPATH/blobs/libandroid_servers.so/0001-Disable-ZT-tracing-sdk37.patch" || return 1
+
+LOG "- Disabling legacy HDM JNI in /system/system/lib64/libandroid_servers.so"
+git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
+    "$MODPATH/blobs/libandroid_servers.so/0002-Disable-HDM-native-sdk37.patch" || return 1
+
+LOG "- Disabling Knox policy parameter JNI in /system/system/lib64/libandroid_servers.so"
+git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
+    "$MODPATH/blobs/libandroid_servers.so/0003-Disable-Knox-parameter-native-sdk37.patch" || return 1
+
+LOG "- Disabling blockchain JNI in /system/system/lib64/libandroid_servers.so"
+git apply --unsafe-paths --directory="$WORK_DIR/system/system/lib64" \
+    "$MODPATH/blobs/libandroid_servers.so/0004-Disable-blockchain-native-sdk37.patch" || return 1
 
 # Retain the MPOS client ABI, but do not create a trusted-app context.
 LOG "- Disabling MPOS context creation in /system/system/lib64/libhidl_comm_mpos_tui_client.so"
