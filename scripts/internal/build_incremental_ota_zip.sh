@@ -21,6 +21,125 @@ PUBLIC_KEY_PATH+=".x509.pem"
 
 trap 'rm -rf "$TMP_DIR"' EXIT INT
 
+_PRINT_PROGRESS()
+{
+    local LABEL="$1"
+    local PCT="$2"
+    local INDENT="${INDENT_LEVEL:=0}"
+
+    if [ -t 1 ]; then
+        printf "\r%*s%s (%d%%)\033[K" "$INDENT" "" "$LABEL" "$PCT"
+    fi
+}
+
+_FINISH_PROGRESS()
+{
+    local LABEL="$1"
+    local INDENT="${INDENT_LEVEL:=0}"
+
+    if [ -t 1 ]; then
+        printf "\r%*s%s (100%%)\033[K\n" "$INDENT" "" "$LABEL"
+    fi
+}
+
+RUN_7Z_WITH_PROGRESS()
+{
+    local LABEL="$1"
+    local START_PCT="$2"
+    local END_PCT="$3"
+    shift 3
+
+    local ERR_LOG
+    ERR_LOG="$(mktemp)"
+    local LAST_PCT="-1"
+    local RAW_PCT PCT
+
+    if [ -t 1 ]; then
+        _PRINT_PROGRESS "$LABEL" "$START_PCT"
+        LAST_PCT="$START_PCT"
+    elif [ "$START_PCT" -eq 0 ]; then
+        LOG "$LABEL"
+    fi
+
+    7z "$@" -bso0 -bsp1 2> "$ERR_LOG" | LC_ALL=C tr '\r' '\n' | while IFS= read -r line; do
+        if [[ "$line" =~ ([0-9]+)% ]]; then
+            RAW_PCT="${BASH_REMATCH[1]}"
+            PCT=$((START_PCT + (RAW_PCT * (END_PCT - START_PCT)) / 100))
+            if [ "$PCT" -ne "$LAST_PCT" ]; then
+                _PRINT_PROGRESS "$LABEL" "$PCT"
+                LAST_PCT="$PCT"
+            fi
+        fi
+    done
+
+    local RC="${PIPESTATUS[0]}"
+    if [ "$RC" -ne 0 ]; then
+        [ -t 1 ] && echo ""
+        LOGE "Command returned a non-zero exit code\n"
+        echo -e '\033[0;33m'"$(cat "$ERR_LOG")"'\033[0m' >&2
+        rm -f "$ERR_LOG"
+        return "$RC"
+    fi
+
+    rm -f "$ERR_LOG"
+    return 0
+}
+
+RUN_IMG2SDAT_WITH_PROGRESS()
+{
+    local LABEL="$1"
+    shift
+
+    local OUT_LOG
+    OUT_LOG="$(mktemp)"
+    local PCT=0
+    local LAST_PCT=0
+
+    if [ -t 1 ]; then
+        _PRINT_PROGRESS "$LABEL" 0
+    else
+        LOG "$LABEL"
+    fi
+
+    PYTHONUNBUFFERED=1 img2sdat "$@" 2>&1 | tee "$OUT_LOG" | while IFS= read -r line; do
+        case "$line" in
+            *"Finding transfers..."*) PCT=5 ;;
+            *"Generating digraph..."*) PCT=20 ;;
+            *"Finding vertex sequence..."*) PCT=30 ;;
+            *"Reversing backward edges..."*) PCT=40 ;;
+            *"Improving vertex order..."*) PCT=50 ;;
+            *"Reticulating splines..."*) PCT=60 ;;
+            *"Revising stash size..."*) PCT=65 ;;
+            *"Computing patches"*) PCT=70 ;;
+            *"Selecting diff commands"*) PCT=85 ;;
+            *"Converting "*" to new"*)
+                if [ "$PCT" -lt 98 ]; then
+                    PCT=$((PCT + 1))
+                fi
+                ;;
+            *"Done!"*) PCT=100 ;;
+        esac
+
+        if [ "$PCT" -gt "$LAST_PCT" ]; then
+            _PRINT_PROGRESS "$LABEL" "$PCT"
+            LAST_PCT="$PCT"
+        fi
+    done
+
+    local RC="${PIPESTATUS[0]}"
+    if [ "$RC" -ne 0 ]; then
+        [ -t 1 ] && echo ""
+        LOGE "Command returned a non-zero exit code\n"
+        echo -e '\033[0;33m'"$(cat "$OUT_LOG")"'\033[0m' >&2
+        rm -f "$OUT_LOG"
+        return "$RC"
+    fi
+
+    rm -f "$OUT_LOG"
+    _FINISH_PROGRESS "$LABEL"
+    return 0
+}
+
 CALCULATE_MIN_CACHE_SIZE()
 {
     local PRUNE_CACHE_FILES="$1"
@@ -455,11 +574,11 @@ fi
 mkdir -p "$TMP_DIR/META-INF/com/google/android"
 cp -a "$SRC_DIR/prebuilts/bootable/deprecated-ota/updater" "$TMP_DIR/META-INF/com/google/android/update-binary"
 
-LOG "- Extracting source files"
-EVAL "unzip -o \"$SOURCE_ZIP\" -d \"$TMP_DIR/source\"" || exit 1
+RUN_7Z_WITH_PROGRESS "- Extracting source files" 0 100 x -y -o"$TMP_DIR/source" "$SOURCE_ZIP" || exit 1
+_FINISH_PROGRESS "- Extracting source files"
 
-LOG "- Extracting target files"
-EVAL "unzip -o \"$TARGET_ZIP\" -d \"$TMP_DIR/target\"" || exit 1
+RUN_7Z_WITH_PROGRESS "- Extracting target files" 0 100 x -y -o"$TMP_DIR/target" "$TARGET_ZIP" || exit 1
+_FINISH_PROGRESS "- Extracting target files"
 
 SOURCE_BUILD_INFO="$(cat "$TMP_DIR/source/build_info.txt")"
 TARGET_BUILD_INFO="$(cat "$TMP_DIR/target/build_info.txt")"
@@ -487,14 +606,19 @@ for p in $PARTITIONS_LIST; do
     if [ -f "$TMP_DIR/source/$p.img" ]; then
         if [[ "$(sha1sum "$TMP_DIR/source/$p.img" | cut -d " " -f 1)" != "$(sha1sum "$TMP_DIR/target/$p.img" | cut -d " " -f 1)" ]]; then
             _CHECK_NON_EMPTY_PARAM "TARGET_CACHE_PARTITION_SIZE" "${TARGET_CACHE_PARTITION_SIZE//none/}" || exit 1
-            LOG "- Generating $p.img block diff"
-            EVAL "img2sdat -o \"$TMP_DIR\" -c \"$TARGET_CACHE_PARTITION_SIZE\" --src-image \"$TMP_DIR/source/$p.img\" --src-block-map \"$TMP_DIR/source/$p.map\" --tgt-block-map \"$TMP_DIR/target/$p.map\" \"$TMP_DIR/target/$p.img\"" || exit 1
+            RUN_IMG2SDAT_WITH_PROGRESS "- Generating $p.img block diff" \
+                -o "$TMP_DIR" -c "$TARGET_CACHE_PARTITION_SIZE" \
+                --src-image "$TMP_DIR/source/$p.img" \
+                --src-block-map "$TMP_DIR/source/$p.map" \
+                --tgt-block-map "$TMP_DIR/target/$p.map" \
+                "$TMP_DIR/target/$p.img" || exit 1
         fi
         rm -f "$TMP_DIR/source/$p.img" "$TMP_DIR/source/$p.map" \
             "$TMP_DIR/target/$p.img" "$TMP_DIR/target/$p.map"
     else
-        LOG "- Converting $p.img to $p.new.dat"
-        EVAL "img2sdat -o \"$TMP_DIR\" --tgt-block-map \"$TMP_DIR/target/$p.map\" \"$TMP_DIR/target/$p.img\"" || exit 1
+        RUN_IMG2SDAT_WITH_PROGRESS "- Converting $p.img to $p.new.dat" \
+            -o "$TMP_DIR" --tgt-block-map "$TMP_DIR/target/$p.map" \
+            "$TMP_DIR/target/$p.img" || exit 1
         rm -f "$TMP_DIR/target/$p.img" "$TMP_DIR/target/$p.map"
 
         if ! $DEBUG; then
@@ -540,14 +664,17 @@ if [ -f "$SRC_DIR/target/$TARGET_CODENAME/installer/customize.sh" ]; then
     LOG_STEP_OUT
 fi
 
-LOG "- Creating zip"
 EVAL "rm -f \"$TMP_DIR/rom.zip\"" || exit 1
 # https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/tools/releasetools/common.py#3601
 # https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/tools/releasetools/common.py#3609
 # https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/tools/releasetools/ota_utils.py#184
 # https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/tools/releasetools/ota_utils.py#186
-EVAL "cd \"$TMP_DIR\" && 7z a -tzip -mx=0 -mmt=$(nproc) $TMP_DIR/rom.zip -r *.patch.dat -ir!META-INF/com/android/* -i!*.new.dat.br" || exit 1
-EVAL "cd \"$TMP_DIR\" && 7z a -tzip -mx=3 -mmt=$(nproc) $TMP_DIR/rom.zip -r * -xr!META-INF/com/android/* -x!*.new.dat.br -x!*.patch.dat -x!rom.zip" || exit 1
+(
+    cd "$TMP_DIR" || exit 1
+    RUN_7Z_WITH_PROGRESS "- Creating zip" 0 50 a -tzip -mx=0 -mmt="$(nproc)" "$TMP_DIR/rom.zip" -r '*.patch.dat' '-ir!META-INF/com/android/*' '-i!*.new.dat.br' || exit 1
+    RUN_7Z_WITH_PROGRESS "- Creating zip" 50 100 a -tzip -mx=3 -mmt="$(nproc)" "$TMP_DIR/rom.zip" -r '*' '-xr!META-INF/com/android/*' '-x!*.new.dat.br' '-x!*.patch.dat' '-x!rom.zip' || exit 1
+) || exit 1
+_FINISH_PROGRESS "- Creating zip"
 
 if ! $DEBUG || $ROM_IS_OFFICIAL; then
     LOG "- Signing zip"

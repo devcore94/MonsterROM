@@ -3,19 +3,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 # [
-# Smoke staging only copies files and edits properties. Do not initialize
-# the signing/tool-building stack in either entry point.
-if [[ "${MONSTERROM_ULTRA:-false}" == true && "${MONSTERROM_ULTRA_SMOKE:-false}" == true ]]; then
-    source "$SRC_DIR/scripts/utils/common_utils.sh" || exit 1
-else
-    source "$SRC_DIR/scripts/utils/build_utils.sh" || exit 1
-fi
+source "$SRC_DIR/scripts/utils/build_utils.sh" || exit 1
 
 FORCE=false
 BUILD_ROM=false
 BUILD_TARGET_FILES=true
 BUILD_FLASHABLE_ZIP=false
-SMOKE_PATCHES=false
 
 START_TIME="$(date +%s)"
 
@@ -63,8 +56,6 @@ PREPARE_SCRIPT()
         elif [[ "$1" == "--no-target-files" ]] || [[ "$1" == "-x" ]]; then
             BUILD_TARGET_FILES=false
             BUILD_FLASHABLE_ZIP=false
-        elif [[ "$1" == "--smoke-patches" ]]; then
-            SMOKE_PATCHES=true
         elif [[ "$1" == "--build-rom-zip" ]] || [[ "$1" == "-z" ]]; then
             BUILD_TARGET_FILES=true
             BUILD_FLASHABLE_ZIP=true
@@ -103,68 +94,24 @@ PRINT_USAGE()
     echo "Usage: make_rom [options]" >&2
     echo " -f, --force : Force ROM build" >&2
     echo " -x, --no-target-files : Do not build target-files zip" >&2
-    echo " --smoke-patches : Apply only SELinux and document-scan in the Ultra smoke tree" >&2
     echo " -z, --build-rom-zip : Build flashable zip" >&2
 }
 # ]
 
 PREPARE_SCRIPT "$@"
 
-if $SMOKE_PATCHES && [[ "${MONSTERROM_ULTRA:-false}" != true ||
-                       "${MONSTERROM_ULTRA_SMOKE:-false}" != true ]]; then
-    LOGE "--smoke-patches requires source buildenv.sh --ultra-smoke t2s"
-    exit 1
+if [ -z "${ROM_DEVELOPER:-}" ]; then
+    DEFAULT_DEV="$(GET_PROP "system" "ro.unica.developer" 2>/dev/null || true)"
+    [ -z "$DEFAULT_DEV" ] && DEFAULT_DEV="$(git -C "$SRC_DIR" config user.name 2>/dev/null || true)"
+    [ -z "$DEFAULT_DEV" ] && DEFAULT_DEV="Unknown"
+    if [ -t 0 ]; then
+        read -r -p "Enter developer name [$DEFAULT_DEV]: " INPUT_DEV
+        ROM_DEVELOPER="${INPUT_DEV:-$DEFAULT_DEV}"
+    else
+        ROM_DEVELOPER="$DEFAULT_DEV"
+    fi
 fi
-
-if [[ "${MONSTERROM_ULTRA:-false}" == true ]]; then
-    if [[ "$TARGET_CODENAME" != t2s || "$SOURCE_FIRMWARE_PATH" != SM-S948B_EUX ||
-          "$TARGET_FIRMWARE_PATH" != SM-G996B_AUT || "$OUT_DIR" != "$SRC_DIR/out/ultra" ]]; then
-        LOGE "Invalid Ultra test profile. Run source buildenv.sh --ultra t2s."
-        exit 1
-    fi
-    if $BUILD_TARGET_FILES || $BUILD_FLASHABLE_ZIP; then
-        LOGE "Ultra is a work-tree test only. Use make_rom -x; packaging is not enabled."
-        exit 1
-    fi
-    python3 "$SRC_DIR/prebuilts/samsung/m3qxxx/audit-donor.py" \
-        --check-view "$FW_DIR/SM-S948B_EUX" || exit 1
-    INPUTS=(SM-G996B_AUT)
-    if [[ "${MONSTERROM_ULTRA_SMOKE:-false}" != true ]]; then
-        INPUTS+=(SM-G990E_THL)
-    fi
-    for INPUT in "${INPUTS[@]}"; do
-        LOCAL_INPUT="$SRC_DIR/out/fw/$INPUT"
-        if [[ "$INPUT" == SM-G990E_THL &&
-              "$FW_DIR/$INPUT" -ef "${LOCAL_INPUT}_arm32" &&
-              "$(cat "${LOCAL_INPUT}_arm32/.native32-subset" 2>/dev/null)" == system-native32-v1 ]]; then
-            LOCAL_INPUT+="_arm32"
-        fi
-        if [[ ! "$FW_DIR/$INPUT" -ef "$LOCAL_INPUT" || ! -s "$FW_DIR/$INPUT/.extracted" ]]; then
-            LOGE "Ultra test requires the prepared local $INPUT firmware; no automatic download."
-            exit 1
-        fi
-    done
-    if [[ "${MONSTERROM_ULTRA_SMOKE:-false}" == true ]]; then
-        if [[ "$WORK_DIR" != "$OUT_DIR/smoke/t2s/work_dir" || -L "$WORK_DIR" ||
-              "$(realpath -m -- "$WORK_DIR")" != "$WORK_DIR" ]]; then
-            LOGE "Invalid or redirected Ultra smoke work tree."
-            exit 1
-        fi
-        if ! rsync --help | grep -q -- --mkpath; then
-            LOGE "Ultra smoke test requires rsync with --mkpath support."
-            exit 1
-        fi
-        "$SRC_DIR/scripts/internal/create_work_dir.sh" || exit 1
-        if $SMOKE_PATCHES; then
-            bash "$SRC_DIR/scripts/internal/apply_ultra_smoke_patches.sh" || exit 1
-            LOG "ULTRA_SMOKE_PATCHES_OK: $WORK_DIR (not flashable)"
-            exit 0
-        fi
-        LOG "Ultra smoke work tree ready: $WORK_DIR (no ROM patches or flashable ZIP)"
-        exit 0
-    fi
-    FORCE=true
-fi
+export ROM_DEVELOPER="${ROM_DEVELOPER:-Unknown}"
 
 if $FORCE; then
     BUILD_ROM=true
@@ -229,6 +176,13 @@ if $BUILD_ROM; then
     BUILD_APKS
 
     echo -n "$(GET_WORK_DIR_HASH)" > "$WORK_DIR/.completed"
+fi
+
+if [ -f "$WORK_DIR/system/system/build.prop" ] && [[ "$(GET_PROP "system" "ro.unica.developer")" != "$ROM_DEVELOPER" ]]; then
+    SET_PROP "system" "ro.unica.developer" "$ROM_DEVELOPER"
+    if ! grep -q "^ro\.unica\.developer " "$WORK_DIR/system/system/etc/selinux/plat_property_contexts" 2>/dev/null; then
+        echo "ro.unica.developer u:object_r:build_prop:s0 exact string" >> "$WORK_DIR/system/system/etc/selinux/plat_property_contexts"
+    fi
 fi
 
 if $BUILD_TARGET_FILES || $BUILD_FLASHABLE_ZIP; then
