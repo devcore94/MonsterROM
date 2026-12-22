@@ -4,10 +4,10 @@ if [[ "$SOURCE_DVFSAPP_CONFIG_DVFS_POLICY_FILENAME" == "$TARGET_DVFSAPP_CONFIG_D
     return 0
 fi
 
-if [[ "$TARGET_CODENAME" == "t2s" ]]; then
+if [[ "$TARGET_CODENAME" == "t2s" || "$TARGET_CODENAME" == "o1s" ]]; then
     DVFS_CONFIG_CLASS="smali/d4/c.smali"
     DVFS_READER_CLASS="smali/l4/e.smali"
-    SIOP_CONFIG_CLASS="smali/o5/i0.smali"
+    SIOP_CONFIG_CLASS="smali/o5/j0.smali"
     SIOP_DEFAULT="$SRC_DIR/target/$TARGET_CODENAME/dvfs/siop_default.xml"
     SSRM_DEFAULT="$MODPATH/assets/ssrm_default.xml"
 else

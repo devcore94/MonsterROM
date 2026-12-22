@@ -29,8 +29,8 @@ diff --git a/smali_classes4/com/samsung/android/settings/wifi/mobileap/configure
  
      move-result-object p1
  
--    const v0, 0x7f030219
-+    const v0, 0x7f03021a
+-    const v0, 0x7f03021e
++    const v0, 0x7f03021f
  
      invoke-virtual {p1, v0}, Landroid/content/res/Resources;->getStringArray(I)[Ljava/lang/String;
  
@@ -47,8 +47,8 @@ diff --git a/smali_classes4/com/samsung/android/settings/wifi/mobileap/configure
  
      move-result-object p1
  
--    const v0, 0x7f030225
-+    const v0, 0x7f03022d
+-    const v0, 0x7f03022b
++    const v0, 0x7f030233
  
      invoke-virtual {p1, v0}, Landroid/content/res/Resources;->getStringArray(I)[Ljava/lang/String;
  
@@ -65,8 +65,8 @@ diff --git a/smali_classes4/com/samsung/android/settings/wifi/mobileap/configure
  
      move-result-object p1
  
--    const v0, 0x7f030224
-+    const v0, 0x7f030227
+-    const v0, 0x7f03022a
++    const v0, 0x7f03022d
  
      invoke-virtual {p1, v0}, Landroid/content/res/Resources;->getStringArray(I)[Ljava/lang/String;
  

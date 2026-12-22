@@ -4,7 +4,7 @@ Subject: [PATCH] Match the G996B physical vibrator
 diff --git a/smali_classes2/com/android/server/vibrator/VibratorManagerService.smali b/smali_classes2/com/android/server/vibrator/VibratorManagerService.smali
 --- a/smali_classes2/com/android/server/vibrator/VibratorManagerService.smali
 +++ b/smali_classes2/com/android/server/vibrator/VibratorManagerService.smali
-@@ -1728,95 +1728,7 @@
+@@ -1803,101 +1803,7 @@
  .end method
  
  .method public final bootCompleteReady()V
@@ -23,6 +23,12 @@ diff --git a/smali_classes2/com/android/server/vibrator/VibratorManagerService.s
 -    iget-object v2, p0, Lcom/android/server/vibrator/VibratorManagerService;->mVibrationSettings:Lcom/android/server/vibrator/VibrationSettings;
 -
 -    invoke-direct {v0}, Ljava/lang/Object;-><init>()V
+-
+-    new-instance v3, Ljava/lang/Object;
+-
+-    invoke-direct {v3}, Ljava/lang/Object;-><init>()V
+-
+-    iput-object v3, v0, Lcom/android/server/vibrator/VirtualVibSoundHelper;->mLock:Ljava/lang/Object;
 -
 -    iput-object v2, v0, Lcom/android/server/vibrator/VirtualVibSoundHelper;->mSettings:Lcom/android/server/vibrator/VibrationSettings;
 -

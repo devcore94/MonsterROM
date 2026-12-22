@@ -2,6 +2,10 @@
 SET_PROP "system" "ro.unica.version" "$ROM_VERSION"
 EVAL "echo \"ro.unica.version u:object_r:build_prop:s0 exact string\" >> \"$WORK_DIR/system/system/etc/selinux/plat_property_contexts\""
 
+# Property identifying the ROM developer
+SET_PROP "system" "ro.unica.developer" "${ROM_DEVELOPER:-Unknown}"
+EVAL "echo \"ro.unica.developer u:object_r:build_prop:s0 exact string\" >> \"$WORK_DIR/system/system/etc/selinux/plat_property_contexts\""
+
 # Property identifying the UN1CA build time
 SET_PROP "system" "ro.unica.timestamp" "$ROM_BUILD_TIMESTAMP"
 EVAL "echo \"ro.unica.timestamp u:object_r:build_prop:s0 exact string\" >> \"$WORK_DIR/system/system/etc/selinux/plat_property_contexts\""
@@ -15,7 +19,7 @@ EVAL "echo \"ro.unica.device u:object_r:build_prop:s0 exact string\" >> \"$WORK_
 # unica/<ro.unica.device>:<MAJOR.MINOR.PATCH from ro.unica.version>/<8-digit commit hash from ro.unica.version><.dirty>/<ro.unica.timestamp>:<user/userdebug>/<release/test>-keys
 
 # unica header + the target codename
-if [[ "$TARGET_CODENAME" == "t2s" ]]; then
+if [[ "$TARGET_CODENAME" == "t2s" || "$TARGET_CODENAME" == "o1s" ]]; then
     FINGERPRINT="monsterrom_next/${TARGET_CODENAME}:"
 else
     FINGERPRINT="unica/${TARGET_CODENAME}:"

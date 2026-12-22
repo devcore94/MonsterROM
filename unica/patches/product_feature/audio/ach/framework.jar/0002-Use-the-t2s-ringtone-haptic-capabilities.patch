@@ -4,9 +4,9 @@ Subject: [PATCH] Use the t2s ringtone haptic capabilities
 diff --git a/smali_classes3/com/samsung/android/audio/Rune.smali b/smali_classes3/com/samsung/android/audio/Rune.smali
 --- a/smali_classes3/com/samsung/android/audio/Rune.smali
 +++ b/smali_classes3/com/samsung/android/audio/Rune.smali
-@@ -463,7 +463,7 @@
+@@ -475,7 +475,7 @@
  
-     sput-boolean v3, Lcom/samsung/android/audio/Rune;->SEC_AUDIO_PERMISSION_UPDATE_DELAY_FOR_SEP_LITE:Z
+     sput-boolean v2, Lcom/samsung/android/audio/Rune;->SEC_AUDIO_LAPTOP_DEVICE:Z
  
 -    sput-boolean v1, Lcom/samsung/android/audio/Rune;->SEC_AUDIO_SUPPORT_ACH_RINGTONE:Z
 +    sput-boolean v3, Lcom/samsung/android/audio/Rune;->SEC_AUDIO_SUPPORT_ACH_RINGTONE:Z

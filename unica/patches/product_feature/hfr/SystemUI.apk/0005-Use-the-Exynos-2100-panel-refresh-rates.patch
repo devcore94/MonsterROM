@@ -11,7 +11,7 @@ diff --git a/smali_classes2/com/android/systemui/keyguard/KeyguardViewMediatorHe
 -    const-string p0, "1,60,120"
 +    const-string p0, "60,48,96,120"
  
-     invoke-static {p0, v4, v6}, Lkotlin/text/StringsKt__StringsKt;->contains(Ljava/lang/CharSequence;Ljava/lang/CharSequence;Z)Z
+     invoke-static {p0, v4, v5}, Lkotlin/text/StringsKt__StringsKt;->contains(Ljava/lang/CharSequence;Ljava/lang/CharSequence;Z)Z
  
 -- 
 2.51.0
