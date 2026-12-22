@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sec_dashboard_unica_color">#95b9db</color>
+    <color name="unica_settings_ic_extra_color">@color/sec_dashboard_about_phone_color</color>
+    <color name="unica_settings_ic_ui_color">@color/sec_dashboard_location_color</color>
+    <color name="unica_settings_ic_spoof_color">@color/sec_dashboard_wallpapers_color</color>
+    <color name="unica_settings_ic_about_color">#4285f4</color>
+</resources>

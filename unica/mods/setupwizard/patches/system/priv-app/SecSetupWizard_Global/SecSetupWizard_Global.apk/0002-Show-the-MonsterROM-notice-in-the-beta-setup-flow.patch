@@ -1,0 +1,141 @@
+From: MonsterROM_NEXT <monsterrom@localhost>
+Subject: [PATCH] Show the MonsterROM notice in the beta setup flow
+
+diff --git a/smali/k9/e.smali b/smali/k9/e.smali
+--- a/smali/k9/e.smali
++++ b/smali/k9/e.smali
+@@ -762,43 +762,6 @@
+ 
+     if-eqz v14, :cond_16
+ 
+-    const-string v10, "BTSPurple"
+-
+-    invoke-static {v10}, Lk9/s;->m(Ljava/lang/String;)Z
+-
+-    move-result v10
+-
+-    if-nez v10, :cond_15
+-
+-    const-string v10, "ThomBrowne"
+-
+-    invoke-static {v10}, Lk9/s;->m(Ljava/lang/String;)Z
+-
+-    move-result v10
+-
+-    if-nez v10, :cond_15
+-
+-    const-string v10, "blackpink"
+-
+-    invoke-static {v10}, Lk9/s;->m(Ljava/lang/String;)Z
+-
+-    move-result v10
+-
+-    if-nez v10, :cond_15
+-
+-    invoke-static {}, Lk9/e;->d()Z
+-
+-    move-result v10
+-
+-    if-nez v10, :cond_15
+-
+-    invoke-static {}, Lk9/e;->b()I
+-
+-    move-result v10
+-
+-    if-lez v10, :cond_40
+-
+-    :cond_15
+     invoke-virtual {v7, v9}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+ 
+     goto/16 :goto_c
+diff --git a/res/layout/disclaimer_activity.xml b/res/layout/disclaimer_activity.xml
+--- a/res/layout/disclaimer_activity.xml
++++ b/res/layout/disclaimer_activity.xml
+@@ -2,4 +2,5 @@
+ <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+   xmlns:android="http://schemas.android.com/apk/res/android">
+     <TextView android:id="@id/disclaimer_description" android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/ssw_text_description" />
++    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18.0dp" android:text="@string/monsterrom_setup_notice" style="@style/ssw_text_description" />
+ </LinearLayout>
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -1,5 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
++    <string name="monsterrom_setup_notice">You are setting up MonsterROM_NEXT for the @TARGET_NAME@. This community ROM ports One UI 9.5 from the Galaxy S26, based on UN1CA (Salvo Giangreco &amp; contributors). Some features may work differently on this device. For support, suggestions, or feedback, join the Telegram group https://t.me/MonsterROM_NEXT.</string>
+     <string name="I_agree_to_all">I agree to all.</string>
+     <string name="I_agree_to_diag">I agree to the sending of diagnostic data.</string>
+     <string name="I_agree_to_eula">I agree to End User License Agreement.</string>
+diff --git a/res/values-de/strings.xml b/res/values-de/strings.xml
+--- a/res/values-de/strings.xml
++++ b/res/values-de/strings.xml
+@@ -1,5 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
++    <string name="monsterrom_setup_notice">Du richtest MonsterROM_NEXT für das @TARGET_NAME@ ein. Diese Community-ROM portiert One UI 9.5 vom Galaxy S26 und basiert auf UN1CA (Salvo Giangreco &amp; Mitwirkende). Einige Funktionen können sich auf diesem Gerät anders verhalten. Für Support, Vorschläge oder Feedback tritt der Telegram-Gruppe https://t.me/MonsterROM_NEXT bei.</string>
+     <string name="I_agree_to_all">Ich stimme allem zu.</string>
+     <string name="I_agree_to_diag">Ich stimme dem Senden von Diagnosedaten zu.</string>
+     <string name="I_agree_to_eula">Ich stimme der Endbenutzer-Lizenzvereinbarung zu.</string>
+diff --git a/res/values-es/strings.xml b/res/values-es/strings.xml
+--- a/res/values-es/strings.xml
++++ b/res/values-es/strings.xml
+@@ -1,5 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
++    <string name="monsterrom_setup_notice">Estás configurando MonsterROM_NEXT para el @TARGET_NAME@. Esta ROM de la comunidad porta One UI 9.5 del Galaxy S26, basada en UN1CA (Salvo Giangreco y colaboradores). Algunas funciones pueden comportarse de forma diferente en este dispositivo. Para soporte, sugerencias o comentarios, únete al grupo de Telegram https://t.me/MonsterROM_NEXT.</string>
+     <string name="abc_action_bar_home_description">Ir a inicio</string>
+     <string name="abc_action_bar_up_description">Desplazarse hacia arriba</string>
+     <string name="abc_action_menu_overflow_description">Más opciones</string>
+diff --git a/res/values-fr/strings.xml b/res/values-fr/strings.xml
+--- a/res/values-fr/strings.xml
++++ b/res/values-fr/strings.xml
+@@ -1,5 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
++    <string name="monsterrom_setup_notice">Vous configurez MonsterROM_NEXT pour le @TARGET_NAME@. Cette ROM communautaire porte One UI 9.5 du Galaxy S26, basée sur UN1CA (Salvo Giangreco et contributeurs). Certaines fonctions peuvent se comporter différemment sur cet appareil. Pour obtenir de l’aide, faire des suggestions ou donner votre avis, rejoignez le groupe Telegram https://t.me/MonsterROM_NEXT.</string>
+     <string name="I_agree_to_all">"J'accepte l'ensemble des conditions."</string>
+     <string name="I_agree_to_diag">"J'accepte l'envoi des données de diagnostic."</string>
+     <string name="I_agree_to_eula">"J'accepte le contrat de licence utilisateur final."</string>
+diff --git a/res/values-it/strings.xml b/res/values-it/strings.xml
+--- a/res/values-it/strings.xml
++++ b/res/values-it/strings.xml
+@@ -1,5 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
++    <string name="monsterrom_setup_notice">Stai configurando MonsterROM_NEXT per il @TARGET_NAME@. Questa ROM della community porta One UI 9.5 dal Galaxy S26, basata su UN1CA (Salvo Giangreco e collaboratori). Alcune funzioni potrebbero comportarsi diversamente su questo dispositivo. Per supporto, suggerimenti o feedback, unisciti al gruppo Telegram https://t.me/MonsterROM_NEXT.</string>
+     <string name="I_agree_to_all">Accetto tutti i termini.</string>
+     <string name="I_agree_to_diag">Acconsento all’invio dei dati di diagnostica.</string>
+     <string name="I_agree_to_eula">Accetto il contratto di licenza con l’utente finale.</string>
+diff --git a/res/values-nl/strings.xml b/res/values-nl/strings.xml
+--- a/res/values-nl/strings.xml
++++ b/res/values-nl/strings.xml
+@@ -1,5 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
++    <string name="monsterrom_setup_notice">Je stelt MonsterROM_NEXT in voor de @TARGET_NAME@. Deze community-ROM port One UI 9.5 van de Galaxy S26, gebaseerd op UN1CA (Salvo Giangreco &amp; bijdragers). Sommige functies kunnen op dit apparaat anders werken. Word voor ondersteuning, suggesties of feedback lid van de Telegram-groep https://t.me/MonsterROM_NEXT.</string>
+     <string name="I_agree_to_all">Ik ga akkoord met alles.</string>
+     <string name="I_agree_to_diag">Ik ga akkoord met het verzenden van diagnostische gegevens.</string>
+     <string name="I_agree_to_eula">Ik ga akkoord met de Licentieovereenkomst voor eindgebruikers.</string>
+diff --git a/res/values-pl/strings.xml b/res/values-pl/strings.xml
+--- a/res/values-pl/strings.xml
++++ b/res/values-pl/strings.xml
+@@ -1,5 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
++    <string name="monsterrom_setup_notice">Konfigurujesz MonsterROM_NEXT na @TARGET_NAME@. Ten ROM społecznościowy przenosi One UI 9.5 z Galaxy S26 i bazuje na UN1CA (Salvo Giangreco i współtwórcy). Niektóre funkcje mogą działać inaczej na tym urządzeniu. Aby uzyskać wsparcie, zgłosić sugestie lub opinię, dołącz do grupy na Telegramie https://t.me/MonsterROM_NEXT.</string>
+     <string name="I_agree_to_all">Akceptuję wszystko.</string>
+     <string name="I_agree_to_diag">Zgadzam się na wysyłanie danych diagnostycznych.</string>
+     <string name="I_agree_to_eula">Akceptuję Umowę licencyjną użytkownika końcowego.</string>
+diff --git a/res/values-pt/strings.xml b/res/values-pt/strings.xml
+--- a/res/values-pt/strings.xml
++++ b/res/values-pt/strings.xml
+@@ -1,5 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
++    <string name="monsterrom_setup_notice">Você está configurando o MonsterROM_NEXT para o @TARGET_NAME@. Esta ROM da comunidade porta o One UI 9.5 do Galaxy S26, baseada no UN1CA (Salvo Giangreco e colaboradores). Alguns recursos podem funcionar de forma diferente neste dispositivo. Para suporte, sugestões ou feedback, entre no grupo do Telegram https://t.me/MonsterROM_NEXT.</string>
+     <string name="abc_action_bar_home_description">Navegar para a página inicial</string>
+     <string name="abc_action_bar_up_description">Navegar para cima</string>
+     <string name="abc_action_menu_overflow_description">Mais opções</string>
+-- 
+2.51.0

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="unica_dialog_reboot_msg">Для прымянення змяненняў неабходная перазагрузка.</string>
     <string name="unica_dialog_reboot_negative">Не зараз</string>
@@ -8,4 +8,33 @@
     <string name="unica_games_spoof_title">Разблакаваць настройку высокага FPS у гульнях</string>
     <string name="unica_hma_title">Схаваць устаноўленыя прыкладанні</string>
     <string name="unica_boot_sound_title">Гук уключэння прылады</string>
+    <string name="unica_vulkan_title">Уключыць рэндэрынг Vulkan</string>
+    <string name="unica_vulkan_summary">Выкарыстоўваць Vulkan для адлюстравання інтэрфейсу пасля перазапуску.</string>
+    <string name="monsterrom_hma_hint">Выберыце асабістыя праграмы, якія трэба схаваць ад звычайных запытаў праграм, калі гэты пераключальнік уключаны. Службы Android, лаўнчар, адміністратары прылады, усталёўшчыкі ўласных праграм і праграмы з поўным доступам да спіса пакетаў захоўваюць звычайную бачнасць.</string>
+    <string name="monsterrom_hma_save_error">Не ўдалося захаваць выбар бачнасці праграм.</string>
+    <string name="monsterrom_hma_load_error">Не ўдалося загрузіць усталяваныя праграмы.</string>
+    <string name="monsterrom_name">Налады Monster</string>
+    <string name="keywords_unica_settings">Налады MonsterROM</string>
+    <string name="unica_rom_version_title">Версія ROM</string>
+    <string name="unica_developer_name_title">Распрацоўшчык</string>
+    <string name="unica_ui_settings_title">Налады інтэрфейсу</string>
+    <string name="unica_spoof_settings_title">Налады падмены</string>
+    <string name="unica_extra_settings_title">Дадатковыя налады</string>
+    <string name="unica_hma_summary">Забараняе праграмам выяўляць іншыя ўсталяваныя праграмы.</string>
+    <string name="unica_menu_reboot_title">Параметры перазапуску</string>
+    <string name="unica_menu_item_reboot_title">Перазапусціць</string>
+    <string name="unica_menu_item_reboot_recovery_title">Перазапусціць у Recovery</string>
+    <string name="unica_menu_item_reboot_fastboot_title">Перазапусціць у Fastboot</string>
+    <string name="unica_menu_item_reboot_download_title">Перазапусціць у Download</string>
+    <string name="unica_updates_title">Абнаўленні MonsterROM</string>
+    <string name="monsterrom_changelog_title">Changelog</string>
+    <string name="monsterrom_changelog_body"><![CDATA[<b>MonsterROM_NEXT 9.5.2</b><br/>• One UI 9.5 / Android 17 QPR2 base from Galaxy S26 (SM-S942B)<br/>• Dual-signature platform patch in services.jar (fixes Routines &amp; system signature checks)<br/>• KernelSU Next: automatic detection of preloaded KernelSU_Next.apk on first boot + seccomp cache fix<br/>• Monster Settings: One UI creatures icon on purple badge, full 33-language translations, and changelog button<br/>• Setup Wizard: dynamic device/version notice, UN1CA credit, and Telegram group link<br/>• Exynos 2100: deduplicated shared platform patches for o1s &amp; t2s<br/><br/><b>MonsterROM_NEXT 9.5.1</b><br/>• Switched source firmware base to Galaxy S26 (SM-S942B ZZKV)<br/>• Camera: fixed PreviewAnimationLayerView PixelCopy snapshot callback<br/>• Monster Settings: adopted UN1CA multi-menu UI and MonsterROM branding<br/>• Setup Wizard &amp; Wallpaper: added MonsterROM branding and stock S21 wallpaper on o1s<br/>• Renamed output zip to MonsterROM and bumped version to 9.5.1<br/><br/><b>MonsterROM_NEXT 9.5.0</b><br/>• Initial release based on Galaxy S26+ (One UI 9.5 / UN1CA)<br/>• Added Galaxy S21 5G (o1s) support]]></string>
+    <string name="unica_allow_downgrade_title">Дазволіць паніжэнне версіі прыкладання</string>
+    <string name="unica_allow_sdkbypass_title">Адключыць блакіроўку нізкага мэтавага SDK</string>
+    <string name="unica_asks_title">Адключыць ASKS</string>
+    <string name="unica_secure_ss_title">Дазволіць рабіць здымак экрана, калі забаронена бяспекай</string>
+    <string name="unica_ss_detection_title">Адключыць выяўленне захопу экрана</string>
+    <string name="unica_gphotos_title">Неабмежаванае сховішча ў Google Фота</string>
+    <string name="monsterrom_build_codename">Кодавае імя зборкі</string>
 </resources>
+

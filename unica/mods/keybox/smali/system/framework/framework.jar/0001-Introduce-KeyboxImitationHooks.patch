@@ -44,14 +44,14 @@ Subject: [PATCH] Introduce KeyboxImitationHooks
  create mode 100644 smali_classes6/io/mesalabs/unica/KeyboxUtils$$ExternalSyntheticLambda0.smali
  create mode 100644 smali_classes6/io/mesalabs/unica/KeyboxUtils.smali
 
-diff --git a/smali_classes3/android/security/KeyStore2.smali b/smali_classes3/android/security/KeyStore2.smali
+diff --git a/smali_classes4/android/security/KeyStore2.smali b/smali_classes4/android/security/KeyStore2.smali
 index 80753521..217b4e3c 100644
---- a/smali_classes3/android/security/KeyStore2.smali
-+++ b/smali_classes3/android/security/KeyStore2.smali
+--- a/smali_classes4/android/security/KeyStore2.smali
++++ b/smali_classes4/android/security/KeyStore2.smali
 @@ -558,7 +558,7 @@
  .end method
  
- .method static synthetic blacklist lambda$getSecurityLevel$6(ILandroid/system/keystore2/IKeystoreService;)Landroid/security/KeyStoreSecurityLevel;
+ .method static synthetic blacklist lambda$getSecurityLevel$0(ILandroid/system/keystore2/IKeystoreService;)Landroid/security/KeyStoreSecurityLevel;
 -    .locals 1
 +    .locals 2
      .annotation system Ldalvik/annotation/Throws;
@@ -71,10 +71,10 @@ index 80753521..217b4e3c 100644
  
      return-object v0
  .end method
-diff --git a/smali_classes3/android/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy.smali b/smali_classes3/android/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy.smali
+diff --git a/smali_classes4/android/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy.smali b/smali_classes4/android/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy.smali
 index 3f9a0c3e..09d89d0b 100644
---- a/smali_classes3/android/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy.smali
-+++ b/smali_classes3/android/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy.smali
+--- a/smali_classes4/android/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy.smali
++++ b/smali_classes4/android/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy.smali
 @@ -145,6 +145,15 @@
          }
      .end annotation
@@ -211,10 +211,9 @@ index 3f9a0c3e..09d89d0b 100644
      :try_start_1
      new-instance p0, Landroid/os/RemoteException;
  
-diff --git a/smali_classes3/android/system/keystore2/IKeystoreService$Stub$Proxy.smali b/smali_classes3/android/system/keystore2/IKeystoreService$Stub$Proxy.smali
-index 2bf02c02..0526df77 100644
---- a/smali_classes3/android/system/keystore2/IKeystoreService$Stub$Proxy.smali
-+++ b/smali_classes3/android/system/keystore2/IKeystoreService$Stub$Proxy.smali
+diff --git a/smali_classes4/android/system/keystore2/IKeystoreService$Stub$Proxy.smali b/smali_classes4/android/system/keystore2/IKeystoreService$Stub$Proxy.smali
+--- a/smali_classes4/android/system/keystore2/IKeystoreService$Stub$Proxy.smali
++++ b/smali_classes4/android/system/keystore2/IKeystoreService$Stub$Proxy.smali
 @@ -62,6 +62,15 @@
          }
      .end annotation
@@ -355,8 +354,8 @@ index 2bf02c02..0526df77 100644
      :try_start_1
      new-instance p0, Landroid/os/RemoteException;
  
-@@ -700,6 +740,15 @@
-         }
+@@ -703,6 +743,15 @@
+     .annotation runtime Ljava/lang/Deprecated;
      .end annotation
  
 +    invoke-static {p1}, Lio/mesalabs/unica/KeyboxImitationHooks;->onListEntries(I)[Landroid/system/keystore2/KeyDescriptor;
@@ -371,7 +370,7 @@ index 2bf02c02..0526df77 100644
      invoke-virtual {p0}, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->asBinder()Landroid/os/IBinder;
  
      move-result-object v0
-@@ -731,7 +780,7 @@
+@@ -734,7 +783,7 @@
  
      move-result p0
  
@@ -380,7 +379,7 @@ index 2bf02c02..0526df77 100644
  
      invoke-virtual {v1}, Landroid/os/Parcel;->readException()V
  
-@@ -751,7 +800,7 @@
+@@ -754,7 +803,7 @@
  
      return-object p0
  
@@ -389,7 +388,7 @@ index 2bf02c02..0526df77 100644
      :try_start_1
      new-instance p0, Landroid/os/RemoteException;
  
-@@ -781,6 +830,15 @@
+@@ -784,6 +833,15 @@
          }
      .end annotation
  
@@ -405,7 +404,7 @@ index 2bf02c02..0526df77 100644
      invoke-virtual {p0}, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->asBinder()Landroid/os/IBinder;
  
      move-result-object v0
-@@ -814,7 +872,7 @@
+@@ -817,7 +875,7 @@
  
      move-result p0
  
@@ -414,7 +413,7 @@ index 2bf02c02..0526df77 100644
  
      invoke-virtual {v1}, Landroid/os/Parcel;->readException()V
  
-@@ -834,7 +892,7 @@
+@@ -837,7 +895,7 @@
  
      return-object p0
  
@@ -423,7 +422,7 @@ index 2bf02c02..0526df77 100644
      :try_start_1
      new-instance p0, Landroid/os/RemoteException;
  
-@@ -864,6 +922,15 @@
+@@ -867,6 +925,15 @@
          }
      .end annotation
  
@@ -439,7 +438,7 @@ index 2bf02c02..0526df77 100644
      invoke-virtual {p0}, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->asBinder()Landroid/os/IBinder;
  
      move-result-object v0
-@@ -895,7 +962,7 @@
+@@ -898,7 +965,7 @@
  
      move-result p0
  
@@ -448,7 +447,7 @@ index 2bf02c02..0526df77 100644
  
      invoke-virtual {v1}, Landroid/os/Parcel;->readException()V
      :try_end_0
-@@ -907,7 +974,7 @@
+@@ -910,7 +977,7 @@
  
      return-void
  
@@ -457,7 +456,7 @@ index 2bf02c02..0526df77 100644
      :try_start_1
      new-instance p0, Landroid/os/RemoteException;
  
-@@ -937,6 +1004,15 @@
+@@ -940,6 +1007,15 @@
          }
      .end annotation
  
@@ -473,7 +472,7 @@ index 2bf02c02..0526df77 100644
      invoke-virtual {p0}, Landroid/system/keystore2/IKeystoreService$Stub$Proxy;->asBinder()Landroid/os/IBinder;
  
      move-result-object v0
-@@ -970,7 +1046,7 @@
+@@ -973,7 +1049,7 @@
  
      move-result p0
  
@@ -482,7 +481,7 @@ index 2bf02c02..0526df77 100644
  
      invoke-virtual {v1}, Landroid/os/Parcel;->readException()V
      :try_end_0
-@@ -982,7 +1058,7 @@
+@@ -985,7 +1061,7 @@
  
      return-void
  
@@ -491,10 +490,10 @@ index 2bf02c02..0526df77 100644
      :try_start_1
      new-instance p0, Landroid/os/RemoteException;
  
-diff --git a/smali_classes5/com/android/internal/org/bouncycastle/jcajce/provider/asymmetric/EC$Mappings.smali b/smali_classes5/com/android/internal/org/bouncycastle/jcajce/provider/asymmetric/EC$Mappings.smali
+diff --git a/smali_classes6/com/android/internal/org/bouncycastle/jcajce/provider/asymmetric/EC$Mappings.smali b/smali_classes6/com/android/internal/org/bouncycastle/jcajce/provider/asymmetric/EC$Mappings.smali
 index 7da5e848..581668b7 100644
---- a/smali_classes5/com/android/internal/org/bouncycastle/jcajce/provider/asymmetric/EC$Mappings.smali
-+++ b/smali_classes5/com/android/internal/org/bouncycastle/jcajce/provider/asymmetric/EC$Mappings.smali
+--- a/smali_classes6/com/android/internal/org/bouncycastle/jcajce/provider/asymmetric/EC$Mappings.smali
++++ b/smali_classes6/com/android/internal/org/bouncycastle/jcajce/provider/asymmetric/EC$Mappings.smali
 @@ -26,7 +26,19 @@
  
  # virtual methods

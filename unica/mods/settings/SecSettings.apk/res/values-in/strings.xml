@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="unica_dialog_reboot_msg">Untuk menerapkan perubahan, diperlukan memulai ulang.</string>
     <string name="unica_dialog_reboot_negative">Tidak sekarang</string>
@@ -8,4 +8,33 @@
     <string name="unica_games_spoof_title">Buka FPS lebih tinggi dalam gim</string>
     <string name="unica_hma_title">Sembunyikan aplikasi terpasang</string>
     <string name="unica_boot_sound_title">Aktifkan suara saat dihidupkan</string>
+    <string name="unica_vulkan_title">Aktifkan perender Vulkan</string>
+    <string name="unica_vulkan_summary">Gunakan Vulkan untuk merender antarmuka setelah memulai ulang.</string>
+    <string name="monsterrom_hma_hint">Centang aplikasi pribadi untuk disembunyikan dari kueri aplikasi biasa saat tombol ini aktif. Layanan Android, peluncur, administrator perangkat, penginstal yang mengelola aplikasinya sendiri, dan aplikasi dengan akses daftar paket penuh tetap mempertahankan visibilitas normalnya.</string>
+    <string name="monsterrom_hma_save_error">Tidak dapat menyimpan pilihan visibilitas aplikasi.</string>
+    <string name="monsterrom_hma_load_error">Tidak dapat memuat aplikasi terpasang.</string>
+    <string name="monsterrom_name">Pengaturan Monster</string>
+    <string name="keywords_unica_settings">Pengaturan MonsterROM</string>
+    <string name="unica_rom_version_title">Versi ROM</string>
+    <string name="unica_developer_name_title">Pengembang</string>
+    <string name="unica_ui_settings_title">Pengaturan UI</string>
+    <string name="unica_spoof_settings_title">Pengaturan Spoof</string>
+    <string name="unica_extra_settings_title">Pengaturan tambahan</string>
+    <string name="unica_hma_summary">Mencegah aplikasi mendeteksi aplikasi terpasang lainnya.</string>
+    <string name="unica_menu_reboot_title">Opsi mulai ulang</string>
+    <string name="unica_menu_item_reboot_title">Mulai ulang</string>
+    <string name="unica_menu_item_reboot_recovery_title">Mulai ulang ke Recovery</string>
+    <string name="unica_menu_item_reboot_fastboot_title">Mulai ulang ke Fastboot</string>
+    <string name="unica_menu_item_reboot_download_title">Mulai ulang ke Download</string>
+    <string name="unica_updates_title">Pembaruan MonsterROM</string>
+    <string name="monsterrom_changelog_title">Changelog</string>
+    <string name="monsterrom_changelog_body"><![CDATA[<b>MonsterROM_NEXT 9.5.2</b><br/>• One UI 9.5 / Android 17 QPR2 base from Galaxy S26 (SM-S942B)<br/>• Dual-signature platform patch in services.jar (fixes Routines &amp; system signature checks)<br/>• KernelSU Next: automatic detection of preloaded KernelSU_Next.apk on first boot + seccomp cache fix<br/>• Monster Settings: One UI creatures icon on purple badge, full 33-language translations, and changelog button<br/>• Setup Wizard: dynamic device/version notice, UN1CA credit, and Telegram group link<br/>• Exynos 2100: deduplicated shared platform patches for o1s &amp; t2s<br/><br/><b>MonsterROM_NEXT 9.5.1</b><br/>• Switched source firmware base to Galaxy S26 (SM-S942B ZZKV)<br/>• Camera: fixed PreviewAnimationLayerView PixelCopy snapshot callback<br/>• Monster Settings: adopted UN1CA multi-menu UI and MonsterROM branding<br/>• Setup Wizard &amp; Wallpaper: added MonsterROM branding and stock S21 wallpaper on o1s<br/>• Renamed output zip to MonsterROM and bumped version to 9.5.1<br/><br/><b>MonsterROM_NEXT 9.5.0</b><br/>• Initial release based on Galaxy S26+ (One UI 9.5 / UN1CA)<br/>• Added Galaxy S21 5G (o1s) support]]></string>
+    <string name="unica_allow_downgrade_title">Izinkan penurunan versi aplikasi</string>
+    <string name="unica_allow_sdkbypass_title">Nonaktifkan blokir SDK target rendah</string>
+    <string name="unica_asks_title">Nonaktifkan ASKS</string>
+    <string name="unica_secure_ss_title">Izinkan tangkapan layar aman</string>
+    <string name="unica_ss_detection_title">Matikan deteksi tangkapan layar</string>
+    <string name="unica_gphotos_title">Penyimpanan tak terbatas di Google Foto</string>
+    <string name="monsterrom_build_codename">Nama kode build</string>
 </resources>
+

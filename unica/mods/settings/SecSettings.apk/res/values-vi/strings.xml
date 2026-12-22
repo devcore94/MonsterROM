@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="unica_dialog_reboot_msg">Để áp dụng các thay đổi, cần phải khởi động lại.</string>
     <string name="unica_dialog_reboot_negative">Không phải bây giờ</string>
@@ -8,4 +8,33 @@
     <string name="unica_games_spoof_title">Mở khóa lựa chọn FPS cao trong trò chơi</string>
     <string name="unica_hma_title">Ẩn các ứng dụng đã cài đặt</string>
     <string name="unica_boot_sound_title">Phát âm thanh khi bật nguồn</string>
+    <string name="unica_vulkan_title">Bật trình kết xuất Vulkan</string>
+    <string name="unica_vulkan_summary">Dùng Vulkan để kết xuất giao diện sau khi khởi động lại.</string>
+    <string name="monsterrom_hma_hint">Chọn các ứng dụng cá nhân để ẩn khỏi các truy vấn ứng dụng thông thường khi công tắc này bật. Dịch vụ Android, trình khởi chạy, quản trị viên thiết bị, trình cài đặt quản lý ứng dụng riêng và ứng dụng có quyền truy cập toàn bộ danh sách gói vẫn giữ nguyên khả năng hiển thị.</string>
+    <string name="monsterrom_hma_save_error">Không thể lưu lựa chọn hiển thị ứng dụng.</string>
+    <string name="monsterrom_hma_load_error">Không thể tải các ứng dụng đã cài đặt.</string>
+    <string name="monsterrom_name">Cài đặt Monster</string>
+    <string name="keywords_unica_settings">Cài đặt MonsterROM</string>
+    <string name="unica_rom_version_title">Phiên bản ROM</string>
+    <string name="unica_developer_name_title">Nhà phát triển</string>
+    <string name="unica_ui_settings_title">Cài đặt giao diện</string>
+    <string name="unica_spoof_settings_title">Cài đặt giả mạo</string>
+    <string name="unica_extra_settings_title">Cài đặt bổ sung</string>
+    <string name="unica_hma_summary">Ngăn ứng dụng phát hiện các ứng dụng đã cài đặt khác.</string>
+    <string name="unica_menu_reboot_title">Tùy chọn khởi động lại</string>
+    <string name="unica_menu_item_reboot_title">Khởi động lại</string>
+    <string name="unica_menu_item_reboot_recovery_title">Khởi động lại vào Recovery</string>
+    <string name="unica_menu_item_reboot_fastboot_title">Khởi động lại vào Fastboot</string>
+    <string name="unica_menu_item_reboot_download_title">Khởi động lại vào Download</string>
+    <string name="unica_updates_title">Cập nhật MonsterROM</string>
+    <string name="monsterrom_changelog_title">Changelog</string>
+    <string name="monsterrom_changelog_body"><![CDATA[<b>MonsterROM_NEXT 9.5.2</b><br/>• One UI 9.5 / Android 17 QPR2 base from Galaxy S26 (SM-S942B)<br/>• Dual-signature platform patch in services.jar (fixes Routines &amp; system signature checks)<br/>• KernelSU Next: automatic detection of preloaded KernelSU_Next.apk on first boot + seccomp cache fix<br/>• Monster Settings: One UI creatures icon on purple badge, full 33-language translations, and changelog button<br/>• Setup Wizard: dynamic device/version notice, UN1CA credit, and Telegram group link<br/>• Exynos 2100: deduplicated shared platform patches for o1s &amp; t2s<br/><br/><b>MonsterROM_NEXT 9.5.1</b><br/>• Switched source firmware base to Galaxy S26 (SM-S942B ZZKV)<br/>• Camera: fixed PreviewAnimationLayerView PixelCopy snapshot callback<br/>• Monster Settings: adopted UN1CA multi-menu UI and MonsterROM branding<br/>• Setup Wizard &amp; Wallpaper: added MonsterROM branding and stock S21 wallpaper on o1s<br/>• Renamed output zip to MonsterROM and bumped version to 9.5.1<br/><br/><b>MonsterROM_NEXT 9.5.0</b><br/>• Initial release based on Galaxy S26+ (One UI 9.5 / UN1CA)<br/>• Added Galaxy S21 5G (o1s) support]]></string>
+    <string name="unica_allow_downgrade_title">Cho phép hạ phiên bản ứng dụng</string>
+    <string name="unica_allow_sdkbypass_title">Cho phép cài đặt ứng dụng dành cho Android cũ</string>
+    <string name="unica_asks_title">Vô hiệu hóa ASKS</string>
+    <string name="unica_secure_ss_title">Cho phép chụp ảnh màn hình mọi ứng dụng</string>
+    <string name="unica_ss_detection_title">Vô hiệu hóa phát hiện chụp màn hình</string>
+    <string name="unica_gphotos_title">Không giới hạn lưu trữ trên Google Photos</string>
+    <string name="monsterrom_build_codename">Tên mã bản dựng</string>
 </resources>
+

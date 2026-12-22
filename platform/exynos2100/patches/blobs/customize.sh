@@ -1,7 +1,7 @@
 LOG_STEP_IN "- Adding OK Google Hotword Enrollment blobs"
 DELETE_FROM_WORK_DIR "product" "priv-app/HotwordEnrollmentOKGoogleEx4CORTEXM55"
 DELETE_FROM_WORK_DIR "product" "priv-app/HotwordEnrollmentXGoogleEx4CORTEXM55"
-if [[ "$TARGET_CODENAME" == "t2s" ]]; then
+if [[ "$TARGET_CODENAME" == "t2s" || "$TARGET_CODENAME" == "o1s" ]]; then
     DELETE_FROM_WORK_DIR "product" "priv-app/HotwordEnrollmentXGoogleEx6_WIDEBAND_LARGE"
     DELETE_FROM_WORK_DIR "product" "priv-app/HotwordEnrollmentYGoogleEx6_WIDEBAND_LARGE"
 fi
@@ -53,7 +53,7 @@ DELETE_FROM_WORK_DIR "system" "system/lib64/wfd_log.so"
 LOG_STEP_OUT
 
 ADD_TO_WORK_DIR "r9sxxx" "system" "system/lib/libhwui.so" 0 0 644 "u:object_r:system_lib_file:s0"
-if [[ "$TARGET_CODENAME" != "t2s" ]]; then
+if [[ "$TARGET_CODENAME" != "t2s" && "$TARGET_CODENAME" != "o1s" ]]; then
     ADD_TO_WORK_DIR "r9sxxx" "system" "system/lib64/libhwui.so" 0 0 644 "u:object_r:system_lib_file:s0"
 fi
 
@@ -80,4 +80,21 @@ ADD_TO_WORK_DIR "r9sxxx" "system" "system/lib64/lib_nativeJni.dk.samsung.so" 0 0
 DELETE_FROM_WORK_DIR "system" "system/lib64/libdk_native_keymint.so"
 ADD_TO_WORK_DIR "r9sxxx" "system" "system/lib64/libdk_native_keymaster.so" 0 0 644 "u:object_r:system_lib_file:s0"
 DELETE_FROM_WORK_DIR "system" "system/lib64/vendor.samsung.hardware.keymint-V1-ndk.so"
+LOG_STEP_OUT
+
+LOG_STEP_IN "- Adding ENN user libs for Samsung Language Core"
+for LIB in \
+    libenn_user_lib.so \
+    libenn_common_utils.so \
+    libenn_engine_lib.so \
+    libenn_model.so \
+    libenn_user_driver_cpu.so \
+    libenn_user_driver_gpu_lib.so \
+    libenn_user_driver_unified.so \
+    libenn_cpu_operators.so; do
+    ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "vendor" "lib64/$LIB" 0 0 644 "u:object_r:same_process_hal_file:s0"
+done
+if ! grep -qx "libenn_user_lib.so" "$WORK_DIR/vendor/etc/public.libraries.txt"; then
+    EVAL "echo \"libenn_user_lib.so\" >> \"$WORK_DIR/vendor/etc/public.libraries.txt\""
+fi
 LOG_STEP_OUT

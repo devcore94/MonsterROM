@@ -1,0 +1,15 @@
+From: MonsterROM_NEXT <monsterrom@localhost>
+Subject: [PATCH] Show vendor model name in About Phone
+
+diff --git a/smali_classes3/com/samsung/android/settings/deviceinfo/aboutphone/ModelNameProvider.smali b/smali_classes3/com/samsung/android/settings/deviceinfo/aboutphone/ModelNameProvider.smali
+--- a/smali_classes3/com/samsung/android/settings/deviceinfo/aboutphone/ModelNameProvider.smali
++++ b/smali_classes3/com/samsung/android/settings/deviceinfo/aboutphone/ModelNameProvider.smali
+@@ -48,7 +48,7 @@
+ 
+     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+ 
+-    const-string/jumbo v2, "ro.product.model"
++    const-string/jumbo v2, "ro.product.vendor.model"
+ 
+     invoke-static {v2}, Landroid/os/SystemProperties;->get(Ljava/lang/String;)Ljava/lang/String;
+ 

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="unica_dialog_reboot_msg">Aby zastosować zmiany, wymagane jest ponowne uruchomienie.</string>
     <string name="unica_dialog_reboot_negative">Nie teraz</string>
@@ -8,4 +8,33 @@
     <string name="unica_games_spoof_title">Odblokuj więcej FPS w grach</string>
     <string name="unica_hma_title">Ukryj zainstalowane aplikacje</string>
     <string name="unica_boot_sound_title">Odtwórz dźwięk uruchamiania</string>
+    <string name="unica_vulkan_title">Włącz renderer Vulkan</string>
+    <string name="unica_vulkan_summary">Używaj Vulkan do renderowania interfejsu po ponownym uruchomieniu.</string>
+    <string name="monsterrom_hma_hint">Zaznacz aplikacje osobiste, które mają być ukrywane przed zwykłymi zapytaniami aplikacji, gdy ten przełącznik jest włączony. Usługi Androida, launcher, administratorzy urządzenia, instalatory zarządzające własnymi aplikacjami oraz aplikacje z pełnym dostępem do listy pakietów zachowują zwykłą widoczność.</string>
+    <string name="monsterrom_hma_save_error">Nie można zapisać wyboru widoczności aplikacji.</string>
+    <string name="monsterrom_hma_load_error">Nie można wczytać zainstalowanych aplikacji.</string>
+    <string name="monsterrom_name">Ustawienia Monster</string>
+    <string name="keywords_unica_settings">Ustawienia MonsterROM</string>
+    <string name="unica_rom_version_title">Wersja ROM</string>
+    <string name="unica_developer_name_title">Twórca</string>
+    <string name="unica_ui_settings_title">Ustawienia interfejsu</string>
+    <string name="unica_spoof_settings_title">Ustawienia maskowania</string>
+    <string name="unica_extra_settings_title">Dodatkowe ustawienia</string>
+    <string name="unica_hma_summary">Zapobiega wykrywaniu innych zainstalowanych aplikacji.</string>
+    <string name="unica_menu_reboot_title">Opcje ponownego uruchomienia</string>
+    <string name="unica_menu_item_reboot_title">Uruchom ponownie</string>
+    <string name="unica_menu_item_reboot_recovery_title">Uruchom ponownie w trybie Recovery</string>
+    <string name="unica_menu_item_reboot_fastboot_title">Uruchom ponownie w trybie Fastboot</string>
+    <string name="unica_menu_item_reboot_download_title">Uruchom ponownie w trybie Download</string>
+    <string name="unica_updates_title">Aktualizacje MonsterROM</string>
+    <string name="monsterrom_changelog_title">Lista zmian</string>
+    <string name="monsterrom_changelog_body"><![CDATA[<b>MonsterROM_NEXT 9.5.2</b><br/>• One UI 9.5 / Android 17 QPR2 base from Galaxy S26 (SM-S942B)<br/>• Dual-signature platform patch in services.jar (fixes Routines &amp; system signature checks)<br/>• KernelSU Next: automatic detection of preloaded KernelSU_Next.apk on first boot + seccomp cache fix<br/>• Monster Settings: One UI creatures icon on purple badge, full 33-language translations, and changelog button<br/>• Setup Wizard: dynamic device/version notice, UN1CA credit, and Telegram group link<br/>• Exynos 2100: deduplicated shared platform patches for o1s &amp; t2s<br/><br/><b>MonsterROM_NEXT 9.5.1</b><br/>• Switched source firmware base to Galaxy S26 (SM-S942B ZZKV)<br/>• Camera: fixed PreviewAnimationLayerView PixelCopy snapshot callback<br/>• Monster Settings: adopted UN1CA multi-menu UI and MonsterROM branding<br/>• Setup Wizard &amp; Wallpaper: added MonsterROM branding and stock S21 wallpaper on o1s<br/>• Renamed output zip to MonsterROM and bumped version to 9.5.1<br/><br/><b>MonsterROM_NEXT 9.5.0</b><br/>• Initial release based on Galaxy S26+ (One UI 9.5 / UN1CA)<br/>• Added Galaxy S21 5G (o1s) support]]></string>
+    <string name="unica_allow_downgrade_title">Zezwól na obniżanie wersji aplikacji</string>
+    <string name="unica_allow_sdkbypass_title">Wyłącz blokadę instalacji aplikacji z niskim poziomem SDK</string>
+    <string name="unica_asks_title">Wyłącz ASKS</string>
+    <string name="unica_secure_ss_title">Zezwól na zrzuty ekranu w chronionych oknach</string>
+    <string name="unica_ss_detection_title">Wyłącz wykrywanie przechwytywania ekranu</string>
+    <string name="unica_gphotos_title">Nielimitowana pamięć w Zdjęciach Google</string>
+    <string name="monsterrom_build_codename">Nazwa kodowa kompilacji</string>
 </resources>
+

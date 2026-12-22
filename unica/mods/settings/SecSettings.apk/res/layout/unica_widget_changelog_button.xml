@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="end|center" android:layout_width="wrap_content" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <View android:background="?listDividerColor" android:layout_width="@dimen/sesl_switch_divider_height" android:layout_height="22.0dp" />
+    <ImageView android:id="@id/changelog_button" android:background="?android:selectableItemBackgroundBorderless" android:layout_width="28.0dp" android:layout_height="28.0dp" android:src="@drawable/ic_oui_notice_outline" android:scaleType="fitCenter" android:tint="@color/sec_widget_list_item_config_normal_color" android:contentDescription="@string/monsterrom_changelog_title" android:layout_marginStart="@dimen/sec_widget_preference_gear_icon_start_padding" android:layout_marginEnd="@dimen/sec_widget_preference_gear_icon_end_padding" android:tooltipText="@string/monsterrom_changelog_title" />
+</LinearLayout>

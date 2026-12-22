@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.appcompat.widget.AppCompatImageView android:layout_width="match_parent" android:layout_height="150.0dp" android:src="@drawable/unica_about_banner_bg" android:scaleType="centerCrop" android:alpha="0.9" />
+    <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:layout_width="match_parent" android:layout_height="58.0dp" android:layout_marginStart="32.0dp" android:layout_marginEnd="32.0dp" android:src="@drawable/unica_logo" android:scaleType="centerInside" />
+</FrameLayout>

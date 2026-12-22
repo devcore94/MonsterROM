@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="unica_dialog_reboot_msg">"O'zgarishlarni qabul qilish uchun qayta ishga tushirish talab qilinadi."</string>
     <string name="unica_dialog_reboot_negative">Hozir emas</string>
@@ -8,4 +8,33 @@
     <string name="unica_games_spoof_title">"O'yinlarda yuqori FPS ni ochish"</string>
     <string name="unica_hma_title">"O'rnatilgan ilovalarni yashirish"</string>
     <string name="unica_boot_sound_title">Yoqilayotganda ovoz effektini yoqish</string>
+    <string name="unica_vulkan_title">Vulkan renderini yoqish</string>
+    <string name="unica_vulkan_summary">Qayta ishga tushirgandan so‘ng interfeysni ko‘rsatish uchun Vulkan’dan foydalanish.</string>
+    <string name="monsterrom_hma_hint">Ushbu kalit yoqilganda oddiy ilova so‘rovlaridan yashiriladigan shaxsiy ilovalarni belgilang. Android xizmatlari, launcher, qurilma administratorlari, o‘z ilovalarini boshqaruvchi o‘rnatuvchilar va to‘liq paket ro‘yxatiga kirish huquqiga ega ilovalar odatiy ko‘rinishni saqlaydi.</string>
+    <string name="monsterrom_hma_save_error">Ilova ko‘rinishi tanlovini saqlab bo‘lmadi.</string>
+    <string name="monsterrom_hma_load_error">O‘rnatilgan ilovalarni yuklab bo‘lmadi.</string>
+    <string name="monsterrom_name">Monster sozlamalari</string>
+    <string name="keywords_unica_settings">MonsterROM sozlamalari</string>
+    <string name="unica_rom_version_title">ROM versiyasi</string>
+    <string name="unica_developer_name_title">Dasturchi</string>
+    <string name="unica_ui_settings_title">Interfeys sozlamalari</string>
+    <string name="unica_spoof_settings_title">Soxtalashtirish sozlamalari</string>
+    <string name="unica_extra_settings_title">Qo‘shimcha sozlamalar</string>
+    <string name="unica_hma_summary">Ilovalarning boshqa o‘rnatilgan ilovalarni aniqlashining oldini oladi.</string>
+    <string name="unica_menu_reboot_title">Qayta yuklash parametrlari</string>
+    <string name="unica_menu_item_reboot_title">Qayta yuklash</string>
+    <string name="unica_menu_item_reboot_recovery_title">Recovery rejimiga qayta yuklash</string>
+    <string name="unica_menu_item_reboot_fastboot_title">Fastboot rejimiga qayta yuklash</string>
+    <string name="unica_menu_item_reboot_download_title">Download rejimiga qayta yuklash</string>
+    <string name="unica_updates_title">MonsterROM yangilanishlari</string>
+    <string name="monsterrom_changelog_title">Changelog</string>
+    <string name="monsterrom_changelog_body"><![CDATA[<b>MonsterROM_NEXT 9.5.2</b><br/>• One UI 9.5 / Android 17 QPR2 base from Galaxy S26 (SM-S942B)<br/>• Dual-signature platform patch in services.jar (fixes Routines &amp; system signature checks)<br/>• KernelSU Next: automatic detection of preloaded KernelSU_Next.apk on first boot + seccomp cache fix<br/>• Monster Settings: One UI creatures icon on purple badge, full 33-language translations, and changelog button<br/>• Setup Wizard: dynamic device/version notice, UN1CA credit, and Telegram group link<br/>• Exynos 2100: deduplicated shared platform patches for o1s &amp; t2s<br/><br/><b>MonsterROM_NEXT 9.5.1</b><br/>• Switched source firmware base to Galaxy S26 (SM-S942B ZZKV)<br/>• Camera: fixed PreviewAnimationLayerView PixelCopy snapshot callback<br/>• Monster Settings: adopted UN1CA multi-menu UI and MonsterROM branding<br/>• Setup Wizard &amp; Wallpaper: added MonsterROM branding and stock S21 wallpaper on o1s<br/>• Renamed output zip to MonsterROM and bumped version to 9.5.1<br/><br/><b>MonsterROM_NEXT 9.5.0</b><br/>• Initial release based on Galaxy S26+ (One UI 9.5 / UN1CA)<br/>• Added Galaxy S21 5G (o1s) support]]></string>
+    <string name="unica_allow_downgrade_title">Ilova versiyasini pasaytirishga ruxsat</string>
+    <string name="unica_allow_sdkbypass_title">"Low target SDK block ni o'chirish"</string>
+    <string name="unica_asks_title">"ASKS ni o'chirish"</string>
+    <string name="unica_secure_ss_title">Himoyalangan oynalarda skrinshotga ruxsat</string>
+    <string name="unica_ss_detection_title">"Ekran yozuvini aniqlashni o'chirish"</string>
+    <string name="unica_gphotos_title">Google Photos da cheklanmagan joy</string>
+    <string name="monsterrom_build_codename">Tuzilma kod nomi</string>
 </resources>
+

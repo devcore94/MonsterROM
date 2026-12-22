@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="unica_dialog_reboot_msg">Değişikliklerin uygulanabilmesi için cihazın yeniden başlatılması gerekiyor.</string>
     <string name="unica_dialog_reboot_negative">Şimdi değil</string>
@@ -8,4 +8,33 @@
     <string name="unica_games_spoof_title">Oyunlardaki kilitli grafik ayarlarını aç</string>
     <string name="unica_hma_title">Yüklü uygulamaları gizle</string>
     <string name="unica_boot_sound_title">Cihaz açılış sesini etkinleştir</string>
+    <string name="unica_vulkan_title">Vulkan oluşturucuyu etkinleştir</string>
+    <string name="unica_vulkan_summary">Yeniden başlattıktan sonra arayüzü oluşturmak için Vulkan kullan.</string>
+    <string name="monsterrom_hma_hint">Bu anahtar açıkken normal uygulama sorgularından gizlenecek kişisel uygulamaları seçin. Android hizmetleri, başlatıcınız, cihaz yöneticileri, kendi uygulamalarını yöneten yükleyiciler ve tam paket listesi erişimine sahip uygulamalar normal görünürlüğünü korur.</string>
+    <string name="monsterrom_hma_save_error">Uygulama görünürlüğü seçiminiz kaydedilemedi.</string>
+    <string name="monsterrom_hma_load_error">Yüklü uygulamalar yüklenemedi.</string>
+    <string name="monsterrom_name">Monster Ayarları</string>
+    <string name="keywords_unica_settings">MonsterROM Ayarları</string>
+    <string name="unica_rom_version_title">ROM sürümü</string>
+    <string name="unica_developer_name_title">Geliştirici</string>
+    <string name="unica_ui_settings_title">Arayüz ayarları</string>
+    <string name="unica_spoof_settings_title">Sahtecilik ayarları</string>
+    <string name="unica_extra_settings_title">Ekstra ayarlar</string>
+    <string name="unica_hma_summary">Uygulamaların diğer yüklü uygulamaları algılamasını önler.</string>
+    <string name="unica_menu_reboot_title">Yeniden başlatma seçenekleri</string>
+    <string name="unica_menu_item_reboot_title">Yeniden başlat</string>
+    <string name="unica_menu_item_reboot_recovery_title">Recovery modunda yeniden başlat</string>
+    <string name="unica_menu_item_reboot_fastboot_title">Fastboot modunda yeniden başlat</string>
+    <string name="unica_menu_item_reboot_download_title">Download modunda yeniden başlat</string>
+    <string name="unica_updates_title">MonsterROM Güncellemeleri</string>
+    <string name="monsterrom_changelog_title">Değişiklik günlüğü</string>
+    <string name="monsterrom_changelog_body"><![CDATA[<b>MonsterROM_NEXT 9.5.2</b><br/>• One UI 9.5 / Android 17 QPR2 base from Galaxy S26 (SM-S942B)<br/>• Dual-signature platform patch in services.jar (fixes Routines &amp; system signature checks)<br/>• KernelSU Next: automatic detection of preloaded KernelSU_Next.apk on first boot + seccomp cache fix<br/>• Monster Settings: One UI creatures icon on purple badge, full 33-language translations, and changelog button<br/>• Setup Wizard: dynamic device/version notice, UN1CA credit, and Telegram group link<br/>• Exynos 2100: deduplicated shared platform patches for o1s &amp; t2s<br/><br/><b>MonsterROM_NEXT 9.5.1</b><br/>• Switched source firmware base to Galaxy S26 (SM-S942B ZZKV)<br/>• Camera: fixed PreviewAnimationLayerView PixelCopy snapshot callback<br/>• Monster Settings: adopted UN1CA multi-menu UI and MonsterROM branding<br/>• Setup Wizard &amp; Wallpaper: added MonsterROM branding and stock S21 wallpaper on o1s<br/>• Renamed output zip to MonsterROM and bumped version to 9.5.1<br/><br/><b>MonsterROM_NEXT 9.5.0</b><br/>• Initial release based on Galaxy S26+ (One UI 9.5 / UN1CA)<br/>• Added Galaxy S21 5G (o1s) support]]></string>
+    <string name="unica_allow_downgrade_title">Uygulamaların sürümünü düşürmeye izin ver</string>
+    <string name="unica_allow_sdkbypass_title">Uygulamalarda SDK sürüm kısıtlamasını devre dışı bırak</string>
+    <string name="unica_asks_title">"ASKS'yi devre dışı bırak"</string>
+    <string name="unica_secure_ss_title">Güvenli uygulamalarda ekran görüntülerine izin ver</string>
+    <string name="unica_ss_detection_title">Ekran yakalama tespitini devre dışı bırak</string>
+    <string name="unica_gphotos_title">"Google Fotoğraflar'da sınırsız depolama"</string>
+    <string name="monsterrom_build_codename">Derleme kod adı</string>
 </resources>
+

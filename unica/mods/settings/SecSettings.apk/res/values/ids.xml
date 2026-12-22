@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <id name="logo_background_view" />
+    <item type="id" name="changelog_button" />
+</resources>

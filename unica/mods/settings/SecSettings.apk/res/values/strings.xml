@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="unica_dialog_reboot_msg">To apply the changes, a restart is required.</string>
     <string name="unica_dialog_reboot_negative">Not now</string>
@@ -7,11 +7,55 @@
     <string name="unica_native_blur_title">Enable live blur effect</string>
     <string name="unica_vulkan_title">Enable Vulkan renderer</string>
     <string name="unica_vulkan_summary">Use Vulkan to render the interface after restarting.</string>
-    <string name="monsterrom_name" translatable="false">MonsterROM_NEXT</string>
+    <string name="monsterrom_name">Monster Settings</string>
     <string name="unica_games_spoof_title">Unlock higher FPS in games</string>
     <string name="unica_hma_title">Hide installed apps</string>
     <string name="monsterrom_hma_hint">Check the personal apps to hide from ordinary app queries when this switch is on. Android services, your launcher, device administrators, installers managing their own apps, and apps with full package inventory access keep their usual visibility.</string>
     <string name="monsterrom_hma_save_error">Unable to save your app visibility choice.</string>
     <string name="monsterrom_hma_load_error">Unable to load your installed apps.</string>
     <string name="unica_boot_sound_title">Play boot sound effect</string>
+    <string name="keywords_unica_settings">Monster Settings</string>
+    <string name="menu_key_unica_top_settings" translatable="false">top_level_monsterrom</string>
+    <string name="unica_rom_version_title">ROM version</string>
+    <string name="unica_developer_name_title">Developer</string>
+    <string name="unica_ui_settings_title">UI settings</string>
+    <string name="unica_spoof_settings_title">Spoof settings</string>
+    <string name="unica_extra_settings_title">Extra settings</string>
+    <string name="unica_hma_summary">Prevent apps from detecting other installed apps.</string>
+    <string name="unica_menu_reboot_title">Reboot options</string>
+    <string name="unica_menu_item_reboot_title">Reboot</string>
+    <string name="unica_menu_item_reboot_recovery_title">Reboot to Recovery</string>
+    <string name="unica_menu_item_reboot_fastboot_title">Reboot to Fastboot</string>
+    <string name="unica_menu_item_reboot_download_title">Reboot to Download</string>
+    <string name="unica_updates_title">MonsterROM Updates</string>
+    <string name="monsterrom_changelog_title">Changelog</string>
+    <string name="monsterrom_changelog_body"><![CDATA[<b>MonsterROM_NEXT 9.5.2</b><br/>• One UI 9.5 / Android 17 QPR2 base from Galaxy S26 (SM-S942B)<br/>• Dual-signature platform patch in services.jar (fixes Routines &amp; system signature checks)<br/>• KernelSU Next: automatic detection of preloaded KernelSU_Next.apk on first boot + seccomp cache fix<br/>• Monster Settings: One UI creatures icon on purple badge, full 33-language translations, and changelog button<br/>• Setup Wizard: dynamic device/version notice, UN1CA credit, and Telegram group link<br/>• Exynos 2100: deduplicated shared platform patches for o1s &amp; t2s<br/><br/><b>MonsterROM_NEXT 9.5.1</b><br/>• Switched source firmware base to Galaxy S26 (SM-S942B ZZKV)<br/>• Camera: fixed PreviewAnimationLayerView PixelCopy snapshot callback<br/>• Monster Settings: adopted UN1CA multi-menu UI and MonsterROM branding<br/>• Setup Wizard &amp; Wallpaper: added MonsterROM branding and stock S21 wallpaper on o1s<br/>• Renamed output zip to MonsterROM and bumped version to 9.5.1<br/><br/><b>MonsterROM_NEXT 9.5.0</b><br/>• Initial release based on Galaxy S26+ (One UI 9.5 / UN1CA)<br/>• Added Galaxy S21 5G (o1s) support]]></string>
+    <string name="unica_allow_downgrade_title">Allow application downgrade</string>
+    <string name="unica_allow_sdkbypass_title">Disable low target SDK block</string>
+    <string name="unica_asks_title">Disable ASKS</string>
+    <string name="unica_secure_ss_title">Allow secure screenshot</string>
+    <string name="unica_ss_detection_title">Disable screen capture detection</string>
+    <string name="unica_gphotos_title">Unlimited storage on Google Photos</string>
+    <string name="unica_seamless_optout_title">Keep 120 Hz in dim light</string>
+    <string name="unica_seamless_optout_summary">Pros: Eliminates 60/120 Hz gamma flicker in dark rooms. Cons: Slightly higher battery usage in dim light because the display stays at 120 Hz instead of dropping to 60 Hz. Restart required.</string>
+    <string name="monsterrom_about_title">About MonsterROM</string>
+    <string name="monsterrom_about_info_category">About this ROM</string>
+    <string name="monsterrom_about_rom_title">MonsterROM_NEXT</string>
+    <string name="monsterrom_about_rom_summary">MonsterROM_NEXT is a custom ROM based on One UI 9.5 and the UN1CA framework, tailored for Exynos 2100 devices. It combines the latest Galaxy S26 features and Galaxy AI with Floppy v2.0.0 with built-in KernelSU Next, OTA updates via MonsterUpdater, and customisable UI, spoofing, and privacy controls.</string>
+    <string name="monsterrom_about_credits_category">Credits</string>
+    <string name="monsterrom_credit_dev_title">aaronthetechie1</string>
+    <string name="monsterrom_credit_dev_summary">Developer &amp; maintainer of this MonsterROM fork</string>
+    <string name="monsterrom_credit_unica_title">salvogiangri</string>
+    <string name="monsterrom_credit_unica_summary">UN1CA ROM framework &amp; base</string>
+    <string name="monsterrom_credit_oneui_title">devcore94</string>
+    <string name="monsterrom_credit_oneui_summary">MonsterROM base on One UI 9.5</string>
+    <string name="monsterrom_credit_knoxpatch_title">nv2500</string>
+    <string name="monsterrom_credit_knoxpatch_summary">KnoxPatch</string>
+    <string name="monsterrom_credit_onerom_title">DaManMikey</string>
+    <string name="monsterrom_credit_onerom_summary">Privacy options from OneROM</string>
+    <string name="onerom_show_imei_title">Show IMEI</string>
+    <string name="onerom_show_serial_title">Show serial number</string>
+    <string name="onerom_show_phone_number_title">Show phone number</string>
+    <string name="monsterrom_build_codename">Build codename</string>
 </resources>
+

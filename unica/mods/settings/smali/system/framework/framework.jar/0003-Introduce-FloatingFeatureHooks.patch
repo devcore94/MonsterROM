@@ -1,5 +1,5 @@
 From: MonsterROM_NEXT <monsterrom@localhost>
-Subject: [PATCH] Apply the live blur preference to the beta floating features
+Subject: [PATCH] Apply the live blur preference to floating features
 
 diff --git a/smali_classes6/com/samsung/android/feature/SemFloatingFeature.smali b/smali_classes6/com/samsung/android/feature/SemFloatingFeature.smali
 --- a/smali_classes6/com/samsung/android/feature/SemFloatingFeature.smali
