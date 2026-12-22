@@ -137,14 +137,19 @@ if $BUILD_ROM; then
     [ -f "$WORK_DIR/.completed" ] && rm -f "$WORK_DIR/.completed"
 
     if [ ! -f "$FW_DIR/$SOURCE_FIRMWARE_PATH/.extracted" ] || [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/.extracted" ]; then
-        if [ ! -f "$ODIN_DIR/$SOURCE_FIRMWARE_PATH/.downloaded" ] || [ ! -f "$ODIN_DIR/$TARGET_FIRMWARE_PATH/.downloaded" ]; then
+        FW_FLAGS=()
+        [ -f "$FW_DIR/$SOURCE_FIRMWARE_PATH/.extracted" ] && FW_FLAGS+=("--ignore-source")
+        [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/.extracted" ] && FW_FLAGS+=("--ignore-target")
+        if { [ ! -f "$FW_DIR/$SOURCE_FIRMWARE_PATH/.extracted" ] && [ ! -f "$ODIN_DIR/$SOURCE_FIRMWARE_PATH/.downloaded" ]; } || \
+                { [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/.extracted" ] && [ ! -f "$ODIN_DIR/$TARGET_FIRMWARE_PATH/.downloaded" ]; }; then
             LOG_STEP_IN true "Downloading required firmwares"
-            "$SRC_DIR/scripts/download_fw.sh" || exit 1
+            "$SRC_DIR/scripts/download_fw.sh" "${FW_FLAGS[@]}" || exit 1
             LOG_STEP_OUT
         fi
         LOG_STEP_IN true "Extracting required firmwares"
-        "$SRC_DIR/scripts/extract_fw.sh" || exit 1
+        "$SRC_DIR/scripts/extract_fw.sh" "${FW_FLAGS[@]}" || exit 1
         LOG_STEP_OUT
+        unset FW_FLAGS
     fi
 
     LOG_STEP_IN true "Creating work dir"
