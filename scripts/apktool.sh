@@ -18,52 +18,6 @@ THREAD_COUNT=""
 INPUT_FILE=""
 OUTPUT_PATH=""
 
-_SPLIT_SMALI_DIR()
-{
-    local TARGET_DIR="$1"
-    local SRC_SMALI="$2"
-
-    python3 - "$TARGET_DIR" "$SRC_SMALI" << 'EOF'
-import os
-import shutil
-import sys
-
-target_dir, src_name = sys.argv[1], sys.argv[2]
-src_dir = os.path.join(target_dir, src_name)
-if not os.path.isdir(src_dir):
-    sys.exit(1)
-
-idx = 2
-while os.path.exists(os.path.join(target_dir, f"smali_classes{idx}")):
-    idx += 1
-dst_name = f"smali_classes{idx}"
-dst_dir = os.path.join(target_dir, dst_name)
-
-smali_files = []
-for root, _, files in os.walk(src_dir):
-    for f in files:
-        if f.endswith(".smali"):
-            smali_files.append(os.path.relpath(os.path.join(root, f), src_dir))
-smali_files.sort()
-
-if len(smali_files) < 2:
-    sys.exit(1)
-
-move_count = max(1, len(smali_files) // 5)
-for rel in smali_files[-move_count:]:
-    src_path = os.path.join(src_dir, rel)
-    dst_path = os.path.join(dst_dir, rel)
-    os.makedirs(os.path.dirname(dst_path), exist_ok=True)
-    shutil.move(src_path, dst_path)
-
-for root, dirs, files in os.walk(src_dir, topdown=False):
-    if not dirs and not files and root != src_dir:
-        os.rmdir(root)
-
-print(f"{dst_name}:{move_count}")
-EOF
-}
-
 BUILD()
 {
     if [ ! -d "$OUTPUT_PATH" ]; then
@@ -81,32 +35,7 @@ BUILD()
     cp -a "$OUTPUT_PATH/original/META-INF" "$OUTPUT_PATH/build/apk/META-INF"
 
     # Build APK with --shorten-resource-paths (https://developer.android.com/tools/aapt2#optimize_options)
-    local BUILD_CMD="apktool -JXmx${HEAP_SIZE}m b -j \"$THREAD_COUNT\" -p \"$FRAMEWORK_DIR\" -srp \"$OUTPUT_PATH\""
-    local BUILD_OUT
-    local ATTEMPT=0
-    while true; do
-        BUILD_OUT="$(eval "$BUILD_CMD" 2>&1)" && break
-        if [[ "$ATTEMPT" -lt 3 ]] && [[ "$BUILD_OUT" == *"Unsigned short value out of range:"* ]]; then
-            local OVERFLOW_DIR
-            OVERFLOW_DIR="$(echo "$BUILD_OUT" | sed -n 's/.*Could not smali folder: \([a-zA-Z0-9_]*\).*/\1/p' | head -n 1)"
-            if [ -n "$OVERFLOW_DIR" ]; then
-                local SPLIT_RES
-                if SPLIT_RES="$(_SPLIT_SMALI_DIR "$OUTPUT_PATH" "$OVERFLOW_DIR")"; then
-                    LOGW "DEX 64K limit exceeded in $OVERFLOW_DIR (${SPLIT_RES#*:} files moved to ${SPLIT_RES%%:*}), retrying"
-                    rm -f "$OUTPUT_PATH/build/apk/"classes*.dex
-                    ATTEMPT=$((ATTEMPT + 1))
-                    continue
-                fi
-            fi
-        fi
-
-        LOGE "Command returned a non-zero exit code\n"
-        echo -e    '\033[0;31m'"$BUILD_CMD"'\033[0m\n' >&2
-        echo -n -e '\033[0;33m' >&2
-        echo -n    "$BUILD_OUT" >&2
-        echo -e    '\033[0m' >&2
-        exit 1
-    done
+    EVAL "apktool -JXmx${HEAP_SIZE}m b -j \"$THREAD_COUNT\" -p \"$FRAMEWORK_DIR\" -srp \"$OUTPUT_PATH\"" || exit 1
 
     local FILE_NAME
     FILE_NAME="$(basename "$INPUT_FILE")"

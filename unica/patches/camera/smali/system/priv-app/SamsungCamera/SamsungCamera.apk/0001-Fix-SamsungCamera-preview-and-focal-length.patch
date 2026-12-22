@@ -1,0 +1,274 @@
+From 62edacfcdaf3653066e97b31f83174a1fe56cd2a Mon Sep 17 00:00:00 2001
+From: aaronthetechie1 <aarongithub@gmx.de>
+Date: Tue, 22 Dec 2026 21:50:11 +0100
+Subject: [PATCH 1/2] Fix SamsungCamera preview and focal length for Exynos
+ 2100
+
+---
+ .../vendorkey/SemCameraCharacteristics.smali  | 120 +++++++++++++++++-
+ .../camera/core2/maker/MakerBase.smali        |  19 +++
+ .../PreviewAnimationLayerView.smali           |  14 ++
+ smali/wf/g.smali                              |   8 +-
+ smali_classes3/hf/f.smali                     |  20 +++
+ 5 files changed, 174 insertions(+), 7 deletions(-)
+
+diff --git a/smali/com/samsung/android/camera/core2/local/vendorkey/SemCameraCharacteristics.smali b/smali/com/samsung/android/camera/core2/local/vendorkey/SemCameraCharacteristics.smali
+index 139e34a..cc1f319 100644
+--- a/smali/com/samsung/android/camera/core2/local/vendorkey/SemCameraCharacteristics.smali
++++ b/smali/com/samsung/android/camera/core2/local/vendorkey/SemCameraCharacteristics.smali
+@@ -1258,14 +1258,32 @@
+     :try_start_0
+     invoke-virtual {p0, p1}, Landroid/hardware/camera2/CameraCharacteristics;->get(Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
+ 
+-    move-result-object p0
++    move-result-object v2
+     :try_end_0
+     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+ 
+-    return-object p0
++    if-nez v2, :cond_focal_ret
++
++    invoke-static {p0, p1}, Lcom/samsung/android/camera/core2/local/vendorkey/SemCameraCharacteristics;->fallbackFocal35mm(Landroid/hardware/camera2/CameraCharacteristics;Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
++
++    move-result-object v2
++
++    :cond_focal_ret
++    return-object v2
+ 
+     :catch_0
+-    move-exception p0
++    move-exception v3
++
++    invoke-static {p0, p1}, Lcom/samsung/android/camera/core2/local/vendorkey/SemCameraCharacteristics;->fallbackFocal35mm(Landroid/hardware/camera2/CameraCharacteristics;Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
++
++    move-result-object v2
++
++    if-eqz v2, :cond_focal_err
++
++    return-object v2
++
++    :cond_focal_err
++    move-object p0, v3
+ 
+     new-instance v2, Ljava/lang/StringBuilder;
+ 
+@@ -1289,3 +1307,99 @@
+ 
+     return-object v0
+ .end method
++
++    .method private static fallbackFocal35mm(Landroid/hardware/camera2/CameraCharacteristics;Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
++        .locals 8
++
++        const/4 v0, 0x0
++
++        sget-object v1, Lcom/samsung/android/camera/core2/local/vendorkey/SemCameraCharacteristics;->K:Landroid/hardware/camera2/CameraCharacteristics$Key;
++
++        if-eq p1, v1, :cond_is_focal
++
++        sget-object v2, Lcom/samsung/android/camera/core2/local/vendorkey/SemCameraCharacteristics;->L:Landroid/hardware/camera2/CameraCharacteristics$Key;
++
++        if-eq p1, v2, :cond_is_focal
++
++        return-object v0
++
++        :cond_is_focal
++        sget-object v2, Landroid/hardware/camera2/CameraCharacteristics;->LENS_INFO_AVAILABLE_FOCAL_LENGTHS:Landroid/hardware/camera2/CameraCharacteristics$Key;
++
++        invoke-virtual {p0, v2}, Landroid/hardware/camera2/CameraCharacteristics;->get(Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
++
++        move-result-object v2
++
++        check-cast v2, [F
++
++        if-eqz v2, :cond_ret_null
++
++        array-length v3, v2
++
++        if-lez v3, :cond_ret_null
++
++        const/4 v3, 0x0
++
++        aget v2, v2, v3
++
++        sget-object v3, Landroid/hardware/camera2/CameraCharacteristics;->SENSOR_INFO_PHYSICAL_SIZE:Landroid/hardware/camera2/CameraCharacteristics$Key;
++
++        invoke-virtual {p0, v3}, Landroid/hardware/camera2/CameraCharacteristics;->get(Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
++
++        move-result-object v3
++
++        check-cast v3, Landroid/util/SizeF;
++
++        if-eqz v3, :cond_ret_null
++
++        invoke-virtual {v3}, Landroid/util/SizeF;->getWidth()F
++
++        move-result v4
++
++        invoke-virtual {v3}, Landroid/util/SizeF;->getHeight()F
++
++        move-result v3
++
++        float-to-double v4, v4
++
++        float-to-double v6, v3
++
++        invoke-static {v4, v5, v6, v7}, Ljava/lang/Math;->hypot(DD)D
++
++        move-result-wide v4
++
++        double-to-float v3, v4
++
++        const/4 v4, 0x0
++
++        cmpl-float v4, v3, v4
++
++        if-lez v4, :cond_ret_null
++
++        const v4, 0x422d1104
++
++        mul-float/2addr v2, v4
++
++        div-float/2addr v2, v3
++
++        if-ne p1, v1, :cond_ret_float
++
++        invoke-static {v2}, Ljava/lang/Math;->round(F)I
++
++        move-result v2
++
++        invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++        move-result-object v0
++
++        return-object v0
++
++        :cond_ret_float
++        invoke-static {v2}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
++
++        move-result-object v0
++
++        :cond_ret_null
++        return-object v0
++    .end method
++    
+\ No newline at end of file
+diff --git a/smali/com/samsung/android/camera/core2/maker/MakerBase.smali b/smali/com/samsung/android/camera/core2/maker/MakerBase.smali
+index d53d788..8732794 100644
+--- a/smali/com/samsung/android/camera/core2/maker/MakerBase.smali
++++ b/smali/com/samsung/android/camera/core2/maker/MakerBase.smali
+@@ -2515,6 +2515,25 @@
+ 
+     iget-object p0, p2, Lcom/samsung/android/camera/core2/container/DeviceConfiguration;->n:Lcom/samsung/android/camera/core2/container/PicCbImgSizeConfig;
+ 
++    if-eqz p0, :cond_clear_second_done
++
++    invoke-virtual {p1, v0}, Lcom/samsung/android/camera/core2/CamCapability;->E(Ljava/lang/Integer;)Ljava/util/List;
++
++    move-result-object v1
++
++    iget-object v2, p0, Lcom/samsung/android/camera/core2/container/PicCbImgSizeConfig;->a:Landroid/util/Size;
++
++    invoke-interface {v1, v2}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_clear_second_done
++
++    const/4 p0, 0x0
++
++    iput-object p0, p2, Lcom/samsung/android/camera/core2/container/DeviceConfiguration;->n:Lcom/samsung/android/camera/core2/container/PicCbImgSizeConfig;
++
++    :cond_clear_second_done
+     invoke-static {p0}, Ljava/util/Optional;->ofNullable(Ljava/lang/Object;)Ljava/util/Optional;
+ 
+     move-result-object p0
+diff --git a/smali/com/sec/android/app/camera/layer/previewanimation/PreviewAnimationLayerView.smali b/smali/com/sec/android/app/camera/layer/previewanimation/PreviewAnimationLayerView.smali
+index 34fccd2..b5c45b6 100644
+--- a/smali/com/sec/android/app/camera/layer/previewanimation/PreviewAnimationLayerView.smali
++++ b/smali/com/sec/android/app/camera/layer/previewanimation/PreviewAnimationLayerView.smali
+@@ -2842,6 +2842,20 @@
+ 
+     iput-boolean v0, p0, Lcom/sec/android/app/camera/layer/previewanimation/PreviewAnimationLayerView;->e:Z
+ 
++    new-instance v0, Lhf/f;
++
++    const/4 v1, 0x2
++
++    invoke-direct {v0, p0, v1}, Lhf/f;-><init>(Lcom/sec/android/app/camera/layer/previewanimation/PreviewAnimationLayerView;I)V
++
++    iget-object v1, p0, Lcom/sec/android/app/camera/layer/previewanimation/PreviewAnimationLayerView;->b:Lhf/a;
++
++    check-cast v1, Lhf/e;
++
++    iget-object v1, v1, Lhf/e;->d:Landroid/os/Handler;
++
++    invoke-virtual {v1, v0}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
++
+     return-void
+ .end method
+ 
+diff --git a/smali/wf/g.smali b/smali/wf/g.smali
+index 309ceb1..6b9b579 100644
+--- a/smali/wf/g.smali
++++ b/smali/wf/g.smali
+@@ -615,21 +615,21 @@
+ 
+     invoke-virtual {p1}, Landroid/view/Surface;->isValid()Z
+ 
+-    move-result p1
++    move-result v0
+ 
+-    if-nez p1, :cond_3
++    if-nez v0, :cond_3
+ 
+     goto :goto_0
+ 
+     :cond_3
+     if-nez p2, :cond_4
+ 
+-    invoke-static {p0, p3, p4, p5}, Landroid/view/PixelCopy;->request(Landroid/view/SurfaceView;Landroid/graphics/Bitmap;Landroid/view/PixelCopy$OnPixelCopyFinishedListener;Landroid/os/Handler;)V
++    invoke-static {p1, p3, p4, p5}, Landroid/view/PixelCopy;->request(Landroid/view/Surface;Landroid/graphics/Bitmap;Landroid/view/PixelCopy$OnPixelCopyFinishedListener;Landroid/os/Handler;)V
+ 
+     return-void
+ 
+     :cond_4
+-    invoke-static {p0, p2, p3, p4, p5}, Landroid/view/PixelCopy;->request(Landroid/view/SurfaceView;Landroid/graphics/Rect;Landroid/graphics/Bitmap;Landroid/view/PixelCopy$OnPixelCopyFinishedListener;Landroid/os/Handler;)V
++    invoke-static {p1, p2, p3, p4, p5}, Landroid/view/PixelCopy;->request(Landroid/view/Surface;Landroid/graphics/Rect;Landroid/graphics/Bitmap;Landroid/view/PixelCopy$OnPixelCopyFinishedListener;Landroid/os/Handler;)V
+ 
+     return-void
+ 
+diff --git a/smali_classes3/hf/f.smali b/smali_classes3/hf/f.smali
+index fef5f6e..c3c47c4 100644
+--- a/smali_classes3/hf/f.smali
++++ b/smali_classes3/hf/f.smali
+@@ -32,6 +32,26 @@
+ 
+     iget v0, p0, Lhf/f;->a:I
+ 
++    const/4 v1, 0x2
++
++    if-ne v0, v1, :cond_not_snap_err
++
++    iget-object p0, p0, Lhf/f;->b:Lcom/sec/android/app/camera/layer/previewanimation/PreviewAnimationLayerView;
++
++    iget-object v0, p0, Lcom/sec/android/app/camera/layer/previewanimation/PreviewAnimationLayerView;->n:Ldd/z1;
++
++    if-eqz v0, :cond_snap_err_done
++
++    invoke-interface {v0}, Ldd/z1;->c()V
++
++    const/4 v0, 0x0
++
++    iput-object v0, p0, Lcom/sec/android/app/camera/layer/previewanimation/PreviewAnimationLayerView;->n:Ldd/z1;
++
++    :cond_snap_err_done
++    return-void
++
++    :cond_not_snap_err
+     packed-switch v0, :pswitch_data_0
+ 
+     iget-object p0, p0, Lhf/f;->b:Lcom/sec/android/app/camera/layer/previewanimation/PreviewAnimationLayerView;
+-- 
+2.53.0
+

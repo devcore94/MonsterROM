@@ -8,17 +8,17 @@ for FILE in 30.0.cil 30.0.compat.cil; do
 done
 unset FILE
 
-# The S26+ platform omits the ION device label used by the t2s graphics HALs.
+# The S26 platform omits the ION device label used by the Exynos 2100 graphics HALs.
 LOG "- Restoring the stock /dev/ion label"
 sed -i -e '$a/dev/ion\t\tu:object_r:ion_device:s0' \
     -e '\|^[[:blank:]]*/dev/ion[[:blank:]]|d' \
     "$WORK_DIR/vendor/etc/selinux/vendor_file_contexts"
 
-# Android 17 reads the AT&T IQI label from the signer, as in the S26+ vendor policy.
+# Android 17 reads the AT&T IQI label from the signer, as in the S26 vendor policy.
 sed -i 's|<package name="com\.att\.iqi"><seinfo value="attiqi"/></package>|<seinfo value="attiqi"/>|' \
     "$WORK_DIR/vendor/etc/selinux/vendor_mac_permissions.xml"
 
-# The S26+ kgclient seapp rule selects Samsung's reserved vendor_kg identity.
+# The S26 kgclient seapp rule selects Samsung's reserved vendor_kg identity.
 for FILE in passwd group; do
     ENTRY="$(grep '^vendor_kg::5959:' "$FW_DIR/SM-S942B_EUX/vendor/etc/$FILE")" || ABORT "Missing vendor_kg in the S26 $FILE"
     DEST="$WORK_DIR/vendor/etc/$FILE"

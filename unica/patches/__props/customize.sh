@@ -19,7 +19,7 @@ EVAL "echo \"ro.unica.device u:object_r:build_prop:s0 exact string\" >> \"$WORK_
 # unica/<ro.unica.device>:<MAJOR.MINOR.PATCH from ro.unica.version>/<8-digit commit hash from ro.unica.version><.dirty>/<ro.unica.timestamp>:<user/userdebug>/<release/test>-keys
 
 # unica header + the target codename
-if [[ "$TARGET_CODENAME" == "t2s" || "$TARGET_CODENAME" == "o1s" ]]; then
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
     FINGERPRINT="monsterrom_next/${TARGET_CODENAME}:"
 else
     FINGERPRINT="unica/${TARGET_CODENAME}:"

@@ -1,5 +1,5 @@
-# Keep the Android 17 storage stack together. ZZKN's installd links to libdualdar
-# and its vold talks to the G996B credential-storage provider.
+# Keep the Android 17 storage stack together. The Android 17 installd links to libdualdar
+# and its vold talks to the Exynos 2100 credential-storage provider.
 for APP in app/BlockchainBasicKit priv-app/HdmApk priv-app/KnoxFrameBufferProvider \
         priv-app/KnoxMposAgent priv-app/KnoxNeuralNetworkRuntime priv-app/KnoxPushManager \
         priv-app/KnoxSandbox priv-app/KnoxZtFramework; do
@@ -16,7 +16,7 @@ for PACKAGE in com.samsung.android.coldwalletservice com.samsung.android.hdmapp 
     done
 
     if [[ "$TARGET_CODENAME" == "t2s" || "$TARGET_CODENAME" == "o1s" ]]; then
-        # ZZKN also merges per-package declarations into shared system XML files.
+        # Android 17 also merges per-package declarations into shared system XML files.
         PACKAGE_PATTERN="${PACKAGE//./[.]}"
         sed -i "\@<install-in-user-type package=\"$PACKAGE_PATTERN\">@,\@</install-in-user-type>@d" \
             "$WORK_DIR/system/system/etc/sysconfig/preinstalled-packages-merged-system.xml"

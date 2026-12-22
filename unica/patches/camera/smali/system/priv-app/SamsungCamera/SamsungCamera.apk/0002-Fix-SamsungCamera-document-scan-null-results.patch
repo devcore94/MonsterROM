@@ -1,0 +1,402 @@
+From ce285efa097fb43b04dc75cc128a17a5e1c59468 Mon Sep 17 00:00:00 2001
+From: aaronthetechie1 <aarongithub@gmx.de>
+Date: Tue, 22 Dec 2026 21:50:12 +0100
+Subject: [PATCH 2/2] Fix SamsungCamera document scan null results
+
+---
+ .../camera/scanner/multi/interfaces/f.smali   |   2 +
+ smali/gg/g.smali                              |   2 +
+ smali/kg/d.smali                              | 138 ++++++++++++++++++
+ smali/mg/i.smali                              |  67 ++++++++-
+ smali/z7/h.smali                              |  60 ++++++++
+ .../androidx/media3/common/util/e.smali       |  17 ++-
+ .../samsung/vcore/sum/core/channel/r.smali    |   2 +
+ 7 files changed, 284 insertions(+), 4 deletions(-)
+
+diff --git a/smali/com/sec/android/app/camera/scanner/multi/interfaces/f.smali b/smali/com/sec/android/app/camera/scanner/multi/interfaces/f.smali
+index 6a541b7..23dbad1 100644
+--- a/smali/com/sec/android/app/camera/scanner/multi/interfaces/f.smali
++++ b/smali/com/sec/android/app/camera/scanner/multi/interfaces/f.smali
+@@ -125,6 +125,8 @@
+ 
+     const/4 v8, 0x0
+ 
++    const/16 v9, 0x10
++
+     filled-new-array {v9}, [I
+ 
+     move-result-object v9
+diff --git a/smali/gg/g.smali b/smali/gg/g.smali
+index 458354e..60d76b6 100644
+--- a/smali/gg/g.smali
++++ b/smali/gg/g.smali
+@@ -901,6 +901,8 @@
+ 
+     if-eqz v4, :cond_3
+ 
++    if-eqz v3, :cond_3
++
+     iget-object v4, v4, Lgg/c;->m:Ljava/util/EnumMap;
+ 
+     sget-object v5, Lgg/f;->a:[I
+diff --git a/smali/kg/d.smali b/smali/kg/d.smali
+index d48e4d4..20217b9 100644
+--- a/smali/kg/d.smali
++++ b/smali/kg/d.smali
+@@ -276,6 +276,144 @@
+ 
+     invoke-virtual {p0, v1}, Ljava/util/ArrayList;->forEach(Ljava/util/function/Consumer;)V
+ 
++    const/16 v1, 0x1
++
++    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v1
++
++    :goto_monsterrom_drop_1
++    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->remove(Ljava/lang/Object;)Z
++
++    move-result v2
++
++    if-nez v2, :goto_monsterrom_drop_1
++
++    const/16 v1, 0x2
++
++    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v1
++
++    :goto_monsterrom_drop_2
++    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->remove(Ljava/lang/Object;)Z
++
++    move-result v2
++
++    if-nez v2, :goto_monsterrom_drop_2
++
++    const/16 v1, 0x14
++
++    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v1
++
++    :goto_monsterrom_drop_20
++    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->remove(Ljava/lang/Object;)Z
++
++    move-result v2
++
++    if-nez v2, :goto_monsterrom_drop_20
++
++    const/16 v1, 0x1e
++
++    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v1
++
++    :goto_monsterrom_drop_30
++    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->remove(Ljava/lang/Object;)Z
++
++    move-result v2
++
++    if-nez v2, :goto_monsterrom_drop_30
++
++    const/16 v1, 0x20
++
++    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v1
++
++    :goto_monsterrom_drop_32
++    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->remove(Ljava/lang/Object;)Z
++
++    move-result v2
++
++    if-nez v2, :goto_monsterrom_drop_32
++
++    const/16 v1, 0x22
++
++    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v1
++
++    :goto_monsterrom_drop_34
++    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->remove(Ljava/lang/Object;)Z
++
++    move-result v2
++
++    if-nez v2, :goto_monsterrom_drop_34
++
++    const/16 v1, 0x23
++
++    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v1
++
++    :goto_monsterrom_drop_35
++    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->remove(Ljava/lang/Object;)Z
++
++    move-result v2
++
++    if-nez v2, :goto_monsterrom_drop_35
++
++    const/16 v1, 0x24
++
++    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v1
++
++    :goto_monsterrom_drop_36
++    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->remove(Ljava/lang/Object;)Z
++
++    move-result v2
++
++    if-nez v2, :goto_monsterrom_drop_36
++
++    const/16 v1, 0x25
++
++    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v1
++
++    :goto_monsterrom_drop_37
++    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->remove(Ljava/lang/Object;)Z
++
++    move-result v2
++
++    if-nez v2, :goto_monsterrom_drop_37
++
++    const/4 v1, 0x0
++
++    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v2
++
++    invoke-virtual {v0, v2}, Ljava/util/ArrayList;->indexOf(Ljava/lang/Object;)I
++
++    move-result v3
++
++    if-ltz v3, :cond_monsterrom_dewarp
++
++    const/16 v1, 0x10
++
++    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v1
++
++    invoke-virtual {v0, v3, v1}, Ljava/util/ArrayList;->set(ILjava/lang/Object;)Ljava/lang/Object;
++
++    :cond_monsterrom_dewarp
+     new-instance p0, Ljava/lang/StringBuilder;
+ 
+     const-string v1, "getSolutionIndexList : taskList = "
+diff --git a/smali/mg/i.smali b/smali/mg/i.smali
+index 0a0c281..36d5cc1 100644
+--- a/smali/mg/i.smali
++++ b/smali/mg/i.smali
+@@ -234,10 +234,16 @@
+ 
+     move-result-object v1
+ 
+-    invoke-static {v1}, Ljava/util/Objects;->requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;
++    if-eqz v1, :cond_monsterrom_fallback_src
+ 
+     iget-object v1, v1, Lfg/k;->b:Ljava/lang/String;
+ 
++    if-nez v1, :cond_monsterrom_have_src
++
++    :cond_monsterrom_fallback_src
++    iget-object v1, v0, Lmg/i;->d:Ljava/lang/String;
++
++    :cond_monsterrom_have_src
+     goto :goto_0
+ 
+     :cond_1
+@@ -1016,6 +1022,65 @@
+ 
+     if-nez v9, :cond_1a
+ 
++    iget-object v0, v2, Lmg/i;->f:Lcom/sec/android/app/camera/scanner/multi/interfaces/e;
++
++    invoke-interface {v0}, Lcom/sec/android/app/camera/scanner/multi/interfaces/e;->a()Lcom/sec/android/app/camera/scanner/multi/interfaces/f;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Lcom/sec/android/app/camera/scanner/multi/interfaces/f;->e()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_monsterrom_null_bitmap
++
++    goto :cond_monsterrom_reload_bitmap
++
++    :cond_monsterrom_reload_bitmap
++    sget-object v0, Lcom/sec/android/app/camera/scanner/multi/interfaces/a;->ORIGINAL_FILTER_NONE:Lcom/sec/android/app/camera/scanner/multi/interfaces/a;
++
++    iget-object v3, v2, Lmg/i;->g:Lcom/sec/android/app/camera/scanner/multi/interfaces/a;
++
++    invoke-virtual {v3}, Lcom/sec/android/app/camera/scanner/multi/interfaces/a;->b()Z
++
++    move-result v3
++
++    if-eqz v3, :cond_monsterrom_get_filter_none
++
++    sget-object v0, Lcom/sec/android/app/camera/scanner/multi/interfaces/a;->DRAFT_FILTER_NONE:Lcom/sec/android/app/camera/scanner/multi/interfaces/a;
++
++    :cond_monsterrom_get_filter_none
++    iget-object v3, v2, Lmg/i;->m:Lgg/c;
++
++    invoke-virtual {v3, v0}, Lgg/c;->g(Lcom/sec/android/app/camera/scanner/multi/interfaces/a;)Lfg/k;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_monsterrom_use_d
++
++    iget-object v0, v0, Lfg/k;->b:Ljava/lang/String;
++
++    if-nez v0, :cond_monsterrom_decode_bitmap
++
++    :cond_monsterrom_use_d
++    iget-object v0, v2, Lmg/i;->d:Ljava/lang/String;
++
++    :cond_monsterrom_decode_bitmap
++    if-eqz v0, :cond_monsterrom_null_bitmap
++
++    iget v3, v2, Lmg/i;->e:I
++
++    const/high16 v4, 0x3f800000    # 1.0f
++
++    invoke-static {v3, v0, v4}, Log/a;->c(ILjava/lang/String;F)Landroid/graphics/Bitmap;
++
++    move-result-object v9
++
++    if-eqz v9, :cond_monsterrom_null_bitmap
++
++    goto :cond_1a
++
++    :cond_monsterrom_null_bitmap
+     const-string v0, "processScanImage : modifiedBitmap is null, return."
+ 
+     invoke-static {v1, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
+diff --git a/smali/z7/h.smali b/smali/z7/h.smali
+index 7dbf09d..7afec23 100644
+--- a/smali/z7/h.smali
++++ b/smali/z7/h.smali
+@@ -8628,6 +8628,66 @@
+ 
+     iget-object v8, v1, Lmg/h;->d:Ljava/lang/String;
+ 
++    if-eqz v7, :cond_monsterrom_fallback_filter_none
++
++    if-nez v8, :cond_monsterrom_save_filter_none
++
++    :cond_monsterrom_fallback_filter_none
++    iget-object v9, v1, Lmg/h;->g:Lcom/sec/android/app/camera/scanner/multi/interfaces/a;
++
++    invoke-virtual {v4, v9}, Lgg/c;->g(Lcom/sec/android/app/camera/scanner/multi/interfaces/a;)Lfg/k;
++
++    move-result-object v9
++
++    if-eqz v9, :cond_monsterrom_try_cropped
++
++    iget-object v10, v9, Lfg/k;->b:Ljava/lang/String;
++
++    if-nez v10, :cond_monsterrom_load_fallback
++
++    :cond_monsterrom_try_cropped
++    sget-object v9, Lcom/sec/android/app/camera/scanner/multi/interfaces/a;->ORIGINAL_CROPPED:Lcom/sec/android/app/camera/scanner/multi/interfaces/a;
++
++    iget-object v10, v1, Lmg/h;->g:Lcom/sec/android/app/camera/scanner/multi/interfaces/a;
++
++    invoke-virtual {v10}, Lcom/sec/android/app/camera/scanner/multi/interfaces/a;->b()Z
++
++    move-result v10
++
++    if-eqz v10, :cond_monsterrom_get_cropped
++
++    sget-object v9, Lcom/sec/android/app/camera/scanner/multi/interfaces/a;->DRAFT_VIEW_ORIGINAL:Lcom/sec/android/app/camera/scanner/multi/interfaces/a;
++
++    :cond_monsterrom_get_cropped
++    invoke-virtual {v4, v9}, Lgg/c;->g(Lcom/sec/android/app/camera/scanner/multi/interfaces/a;)Lfg/k;
++
++    move-result-object v9
++
++    if-eqz v9, :cond_monsterrom_skip_filter_none
++
++    iget-object v10, v9, Lfg/k;->b:Ljava/lang/String;
++
++    if-eqz v10, :cond_monsterrom_skip_filter_none
++
++    :cond_monsterrom_load_fallback
++    move-object v8, v10
++
++    if-nez v7, :cond_monsterrom_save_filter_none
++
++    const/4 v9, 0x0
++
++    const/high16 v10, 0x3f800000    # 1.0f
++
++    invoke-static {v9, v8, v10}, Log/a;->c(ILjava/lang/String;F)Landroid/graphics/Bitmap;
++
++    move-result-object v7
++
++    if-nez v7, :cond_monsterrom_save_filter_none
++
++    :cond_monsterrom_skip_filter_none
++    goto :goto_b
++
++    :cond_monsterrom_save_filter_none
+     invoke-static {v3, v7, v2, v8}, Log/c;->k(Landroid/content/Context;Landroid/graphics/Bitmap;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+ 
+     move-result-object v2
+diff --git a/smali_classes2/androidx/media3/common/util/e.smali b/smali_classes2/androidx/media3/common/util/e.smali
+index c9cab2c..3e80706 100644
+--- a/smali_classes2/androidx/media3/common/util/e.smali
++++ b/smali_classes2/androidx/media3/common/util/e.smali
+@@ -1053,6 +1053,19 @@
+     :try_end_2
+     .catchall {:try_start_2 .. :try_end_2} :catchall_1
+ 
++    if-nez v2, :cond_monsterrom_scan
++
++    const-string p0, "ScanManager"
++
++    const-string v2, "requestSingleScan result bitmap is null"
++
++    invoke-static {p0, v2}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
++
++    move-object v2, v1
++
++    :cond_monsterrom_scan
++    if-eq v2, v1, :cond_21
++
+     invoke-virtual {v1}, Landroid/graphics/Bitmap;->isRecycled()Z
+ 
+     move-result p0
+@@ -1062,11 +1075,9 @@
+     invoke-virtual {v1}, Landroid/graphics/Bitmap;->recycle()V
+ 
+     :cond_21
+-    iget-object p0, v0, Llg/q;->a:Landroid/graphics/Bitmap;
+-
+     sget-object v1, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
+ 
+-    invoke-virtual {p0, v1, v6}, Landroid/graphics/Bitmap;->copy(Landroid/graphics/Bitmap$Config;Z)Landroid/graphics/Bitmap;
++    invoke-virtual {v2, v1, v6}, Landroid/graphics/Bitmap;->copy(Landroid/graphics/Bitmap$Config;Z)Landroid/graphics/Bitmap;
+ 
+     move-result-object p0
+ 
+diff --git a/smali_classes3/com/samsung/vcore/sum/core/channel/r.smali b/smali_classes3/com/samsung/vcore/sum/core/channel/r.smali
+index e1fbc7b..0e55c40 100644
+--- a/smali_classes3/com/samsung/vcore/sum/core/channel/r.smali
++++ b/smali_classes3/com/samsung/vcore/sum/core/channel/r.smali
+@@ -105,6 +105,8 @@
+     goto :goto_1
+ 
+     :cond_0
++    if-eqz v10, :cond_3
++
+     invoke-virtual {v10}, Lcom/sec/android/app/camera/scanner/multi/interfaces/f;->g()Z
+ 
+     move-result v13
+-- 
+2.53.0
+

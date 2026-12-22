@@ -43,8 +43,8 @@ fi
 # SEC_PRODUCT_FEATURE_GALLERY_CONFIG_IMAGE_TAGGER_VERSION
 SOURCE_GALLERY_CONFIG_IMAGE_TAGGER_VERSION="$(GET_FLOATING_FEATURE_CONFIG "$FW_DIR/$SOURCE_FIRMWARE_PATH/system/system/etc/floating_feature.xml" "SEC_FLOATING_FEATURE_GALLERY_CONFIG_IMAGE_TAGGER_VERSION")"
 TARGET_GALLERY_CONFIG_IMAGE_TAGGER_VERSION="$(GET_FLOATING_FEATURE_CONFIG "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/etc/floating_feature.xml" "SEC_FLOATING_FEATURE_GALLERY_CONFIG_IMAGE_TAGGER_VERSION")"
-if [[ "$TARGET_CODENAME" == "t2s" || "$TARGET_CODENAME" == "o1s" ]] && [[ "$SOURCE_GALLERY_CONFIG_IMAGE_TAGGER_VERSION" == "V1102" ]]; then
-    # Gallery V1102 and the beta Photo Editor share the S26+ model manifests.
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ] && [[ "$SOURCE_GALLERY_CONFIG_IMAGE_TAGGER_VERSION" == "V1102" ]]; then
+    # Gallery V1102 and the beta Photo Editor share the S26 model manifests.
     ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "system" "system/saiv"
     # Only copy generic TFLite (TFL3) models; S26 NNC33 models (aic_pet_detector, doc_rectifier, SS_segmenter)
     # crash S21's eden_runtime@1.0-service with SIGSEGV in validateNNC().

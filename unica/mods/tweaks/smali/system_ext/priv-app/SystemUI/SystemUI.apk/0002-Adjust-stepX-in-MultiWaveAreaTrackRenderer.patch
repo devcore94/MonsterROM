@@ -1,5 +1,5 @@
 From: MonsterROM_NEXT <monsterrom@localhost>
-Subject: [PATCH] Bound media waveform sampling on the G996B panel
+Subject: [PATCH] Bound media waveform sampling on Exynos 2100
 
 diff --git a/smali_classes2/com/android/systemui/media/colorfulwave/renderer/MultiWaveAreaTrackRenderer$WaveStyle.smali b/smali_classes2/com/android/systemui/media/colorfulwave/renderer/MultiWaveAreaTrackRenderer$WaveStyle.smali
 --- a/smali_classes2/com/android/systemui/media/colorfulwave/renderer/MultiWaveAreaTrackRenderer$WaveStyle.smali

@@ -1,4 +1,4 @@
-if [[ "$TARGET_CODENAME" != "t2s" && "$TARGET_CODENAME" != "o1s" ]]; then
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt "37" ]; then
     return 0
 fi
 
