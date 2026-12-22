@@ -1,6 +1,10 @@
 CERT_PREFIX="aosp"
 $ROM_IS_OFFICIAL && CERT_PREFIX="unica"
 
+if [[ "$CERT_PREFIX" == "aosp" ]] && [ -x "$SRC_DIR/security/monsterrom/prepare-platform-key.sh" ]; then
+    "$SRC_DIR/security/monsterrom/prepare-platform-key.sh"
+fi
+
 if [ ! -f "$SRC_DIR/security/${CERT_PREFIX}_platform.x509.pem" ]; then
     ABORT "File not found: security/${CERT_PREFIX}_platform.x509.pem"
 fi
