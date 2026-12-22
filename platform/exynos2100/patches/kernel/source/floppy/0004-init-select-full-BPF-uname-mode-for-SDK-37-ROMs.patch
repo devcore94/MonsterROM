@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MonsterROM Builder <monsterrom-builder@localhost>
+Subject: [PATCH] init: select full BPF uname mode for SDK-37 ROMs
+
+---
+diff --git a/init/main.c b/init/main.c
+index 3002c834b..85117541c 100644
+--- a/init/main.c
++++ b/init/main.c
+@@ -306,8 +306,8 @@ bool is_superfloppy_overclock_mode(void)
+ }
+ EXPORT_SYMBOL(is_superfloppy_overclock_mode);
+ 
+-static int uname_bpf_spoof;
+-static char uname_bpf_spoof_default_arg[] = "uname_bpf_spoof=0";
++static int uname_bpf_spoof = 2;
++static char uname_bpf_spoof_default_arg[] = "uname_bpf_spoof=2";
+ 
+ static int __init set_uname_bpf_spoof(char *val)
+ {

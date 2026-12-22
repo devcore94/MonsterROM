@@ -1,0 +1,4 @@
+id=kernel
+name=Exynos 2100 FloppyKernel (KSUN)
+author=MonsterROM
+description=Installs the universal Exynos 2100 FloppyKernel (KSUN) and matching vendor modules for One UI 9.5.
