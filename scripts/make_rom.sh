@@ -143,7 +143,7 @@ if $BUILD_ROM; then
         if { [ ! -f "$FW_DIR/$SOURCE_FIRMWARE_PATH/.extracted" ] && [ ! -f "$ODIN_DIR/$SOURCE_FIRMWARE_PATH/.downloaded" ]; } || \
                 { [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/.extracted" ] && [ ! -f "$ODIN_DIR/$TARGET_FIRMWARE_PATH/.downloaded" ]; }; then
             LOG_STEP_IN true "Downloading required firmwares"
-            "$SRC_DIR/scripts/download_fw.sh" "${FW_FLAGS[@]}" || exit 1
+            "$SRC_DIR/scripts/download_fw.sh" --skip-extracted "${FW_FLAGS[@]}" || exit 1
             LOG_STEP_OUT
         fi
         LOG_STEP_IN true "Extracting required firmwares"
