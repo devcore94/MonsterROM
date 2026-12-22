@@ -1,0 +1,4 @@
+id=hfr
+name=Galaxy S21 HFR ARR fix
+author=MonsterROM_NEXT
+description=Disables Android 17 ARR render-frame-rate range votes on non-LTPO o1s displays.

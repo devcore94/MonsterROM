@@ -19,6 +19,8 @@ on early-init
 
 # TEEgris - Firmware - o1sksx (kor_single)
 on early-init && property:ro.boot.em.model=SM-G991N
+    mount none /vendor/etc/nfc_SM-G991N/libnfc-nxp.conf /vendor/etc/libnfc-nxp.conf bind
+    mount none /vendor/etc/nfc_SM-G991N/libnfc-nxp_RF.conf /vendor/etc/nfc/libnfc-nxp_RF.conf bind
     mount none /vendor/tee_SM-G991N /vendor/tee bind
 
 on property:sys.boot_completed=1

@@ -2,6 +2,9 @@
 /vendor/etc u:object_r:vendor_configs_file:s0
 /vendor/etc/init u:object_r:vendor_configs_file:s0
 /vendor/etc/init/init\.o1s\.unify\.rc u:object_r:vendor_configs_file:s0
+/vendor/etc/nfc_SM-G991N u:object_r:vendor_configs_file:s0
+/vendor/etc/nfc_SM-G991N/libnfc-nxp\.conf u:object_r:vendor_configs_file:s0
+/vendor/etc/nfc_SM-G991N/libnfc-nxp_RF\.conf u:object_r:vendor_configs_file:s0
 /vendor/firmware u:object_r:vendor_firmware_file:s0
 /vendor/firmware/SM-G991N u:object_r:vendor_firmware_file:s0
 /vendor/firmware/SM-G991N/nfc u:object_r:vendor_firmware_file:s0
