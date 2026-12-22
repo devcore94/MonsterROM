@@ -1,4 +1,4 @@
-if [[ "$TARGET_CODENAME" == "o1s" ]]; then
+if [[ "$TARGET_PLATFORM" == "exynos2100" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
     ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/priv-app/wallpaper-res/wallpaper-res.apk"
     DELETE_FROM_WORK_DIR "system" "system/priv-app/SpriteWallpaper"
 else
