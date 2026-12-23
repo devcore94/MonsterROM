@@ -35,7 +35,9 @@ mkdir -p "$TMP_DIR"
 KERNEL_DIR="$(mktemp -d "$TMP_DIR/floppy.XXXXXXXX")" || ABORT
 EVAL "unpack_bootimg --boot_img "$WORK_DIR/kernel/boot.img" --out "$KERNEL_DIR" --format mkbootimg -0 > "$KERNEL_DIR/args"" || ABORT
 EVAL "gzip -dc "$KERNEL_OUT/Image.gz" > "$KERNEL_DIR/kernel"" || ABORT
-EVAL "xargs -0 -a "$KERNEL_DIR/args" mkbootimg --output "$KERNEL_DIR/boot.img"" || ABORT
+readarray -d '' KERNEL_ARGS < "$KERNEL_DIR/args"
+EVAL "mkbootimg \"\${KERNEL_ARGS[@]}\" --os_version 16.0.0 --os_patch_level 2025-11 --output \"$KERNEL_DIR/boot.img\"" || ABORT
+unset KERNEL_ARGS
 EVAL "mv "$KERNEL_DIR/boot.img" "$WORK_DIR/kernel/boot.img"" || ABORT
 EVAL "rm -rf "$KERNEL_DIR""
 
