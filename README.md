@@ -2,47 +2,48 @@
   <img loading="lazy" src="readme-res/banner.png"/>
 </h1>
 <p align="center">
-  <a href="https://github.com/salvogiangri/UN1CA/blob/sixteen/LICENSE"><img loading="lazy" src="https://img.shields.io/github/license/salvogiangri/UN1CA?style=for-the-badge&logo=github"/></a>
-  <a href="https://github.com/salvogiangri/UN1CA/commits/sixteen"><img loading="lazy" src="https://img.shields.io/github/last-commit/salvogiangri/UN1CA/sixteen?style=for-the-badge"/></a>
-  <a href="https://github.com/salvogiangri/UN1CA/stargazers"><img loading="lazy" src="https://img.shields.io/github/stars/salvogiangri/UN1CA?style=for-the-badge"/></a>
-  <a href="https://github.com/salvogiangri/UN1CA/actions/workflows/ci.yml"><img loading="lazy" src="https://img.shields.io/github/actions/workflow/status/salvogiangri/UN1CA/ci.yml?style=for-the-badge"/></a>
-  <a href="https://crowdin.com/project/UN1CA"><img loading="lazy" src="https://img.shields.io/badge/Crowdin-263238?style=for-the-badge&logo=crowdin"/></a>
+  <a href="https://github.com/aaronthetechie1/MonsterROM/blob/seventeenQPR2/LICENSE"><img loading="lazy" src="https://img.shields.io/github/license/aaronthetechie1/MonsterROM?style=for-the-badge&logo=github"/></a>
+  <a href="https://github.com/aaronthetechie1/MonsterROM/commits/seventeenQPR2"><img loading="lazy" src="https://img.shields.io/github/last-commit/aaronthetechie1/MonsterROM/seventeenQPR2?style=for-the-badge"/></a>
+  <a href="https://github.com/aaronthetechie1/MonsterROM/stargazers"><img loading="lazy" src="https://img.shields.io/github/stars/aaronthetechie1/MonsterROM?style=for-the-badge"/></a>
 </p>
-<p align="center">UN1CA <i>(/ˈu.ni.ka/)</i> is a work-in-progress custom firmware for Samsung Galaxy devices.</p>
+<p align="center"><b>MonsterROM</b> (<code>seventeenQPR2</code>) is a custom One UI 9.5 (Android 17) firmware for Exynos Galaxy S21 series devices, forked from <a href="https://github.com/salvogiangri/UN1CA">UN1CA</a>.</p>
 
-<p align="center">
-  <a href="https://github.com/salvogiangri/UN1CA/discussions">🚀 Discussions</a>
-  •
-  <a href="https://t.me/unicarom">💬 Telegram</a>
-</p>
+> [!NOTE]
+> MonsterROM is an independent, unofficial fork of [UN1CA](https://github.com/salvogiangri/UN1CA). **[Salvo Giangreco (salvogiangri)](https://github.com/salvogiangri)**, the original author of UN1CA, is **not affiliated with, involved in, or responsible for** this project in any way. Upstream history, copyright notices, and contributor credits are retained in full. Please do not contact the UN1CA author or UN1CA support channels regarding MonsterROM.
 
-# MonsterROM_NEXT (`seventeenQPR2`)
+# What is MonsterROM?
+MonsterROM is a customised firmware built on the UN1CA build system, designed to bring a refined, optimised, and feature-rich **One UI 9.5 (Android 17 / SDK 37)** experience to the Exynos 2100 Galaxy S21 lineup.
 
-This fork retains **[Salvo Giangreco (salvogiangri)](https://github.com/salvogiangri)** as UN1CA's original author, upstream history, copyright notices and contributor credits. This is not an official UN1CA release.
+The build system automatically builds required host tools, downloads and extracts firmware components, compiles the kernel from source, applies system and device-specific patches, and generates a flashable OTA zip for the target device.
 
-`seventeenQPR2` ports **One UI 9.5 (Android 17 / SDK 37)** from Galaxy S26+ (`SM-S947B`, `BZK1` + `ZZKN`) to Exynos Galaxy S21 (`o1s`) and S21+ (`t2s`). Build deps additionally require `fsverity`, `protobuf-compiler`, and `python3-protobuf`:
+# Supported Devices
+| Device | Codename | Model | Status |
+| :--- | :---: | :---: | :--- |
+| Galaxy S21 5G (Exynos) | `o1s` | `SM-G991B` | Supported |
+| Galaxy S21+ 5G (Exynos) | `t2s` | `SM-G996B` | Testing |
+
+- **Source firmware:** Galaxy S26 (`SM-S942B`, One UI 9.5 / Android 17 / SDK 37)
+- **Kernel:** [FloppyKernel 5.10 (`monsterrom-oneui95`)](https://github.com/aaronthetechie1/flop_exynos2100_kernel-5.10), fetched and built dynamically during the ROM build
+
+# Building
+In addition to the standard UN1CA build dependencies, make sure you have `fsverity`, `protobuf-compiler`, `python3-protobuf`, and the Android `clang-r596125` toolchain installed (detected automatically in `~/clang-r596125` or via `KERNEL_CLANG_DIR`).
 
 ```bash
+# Release build
 source buildenv.sh o1s # or t2s
-prebuilts/samsung/m2sxxx/import-ota.sh /path/to/BZK1-stock.zip /path/to/BZK1-to-ZZKN.zip
-run_cmd make_rom -z
+unica make_rom -z
+
+# Debug build (enables early adbd without RSA auth and verbose logs)
+source buildenv.sh --debug t2s
+unica make_rom -z
 ```
-
-# What is UN1CA?
-UN1CA is a work-in-progress custom firmware for Samsung Galaxy devices, designed to provide a refined, optimized and more rich One UI experience.
-It is based on the latest and greatest iteration of Samsung's UX and it integrates numerous improvements, optimizations and exclusive features.
-
-The UN1CA build system automatically builds the required tools, downloads and extracts firmware components, applies the required patches and generates a flashable zip for the target device.
-
-The goal is to deliver a fast, smooth and modern UX while offering additional tools, modifications and system‑level enhancements tailored for power users.
-
-Any form of contribution, suggestions, bug report or feature request for the project will be welcome.
 
 # Features
 ### Core features:
-- Based on the latest stable Galaxy S22 firmware
-- EROFS powered
-- Galaxy S25 wallpapers/sounds included
+- Based on Galaxy S26 One UI 9.5 (Android 17) firmware
+- EROFS-powered system partitions
+- FloppyKernel 5.10 with KernelSU support
+- Device-matched Galaxy S21 / S21+ wallpapers, haptics, display, and audio configurations
 - Galaxy AI support
   - Audio eraser
   - Browsing assist
@@ -55,30 +56,22 @@ Any form of contribution, suggestions, bug report or feature request for the pro
   - Semantic search
   - Transcript assist
   - Writing assist
-- High end animations
-- Native/live blur support
+- High-end animations and native/live blur support
 - AOD clock transition support
-- Adaptive color tone support
-- Adaptive refresh rate support
-- Extra brightness support
-- Picture remaster support
-- Object, shadow and reflection eraser support
-- Image clipper support
-- Multi user support
-- Samsung DeX support*
-- Camera privacy toggle support
-- Debloated from useless system services/additional apps
-- Dual Messenger available for all apps
-- Custom FlipFont fonts support
-- Outdoor mode support
-- Auto PIN confirm with 4 digits
+- Adaptive colour tone and adaptive refresh rate support
+- Extra brightness and outdoor mode support
+- Picture remaster, object/shadow/reflection eraser, and image clipper support
+- Multi-user support and Samsung DeX support*
+- Camera privacy toggle and Dual Messenger for all apps
+- Custom FlipFont fonts support and auto PIN confirm with 4 digits
+- Debloated from unnecessary system services and preinstalled apps
 - [BluetoothLibraryPatcher](https://github.com/3arthur6/BluetoothLibraryPatcher) integrated
 - [KnoxPatch](https://github.com/salvogiangri/KnoxPatch) integrated
 - Extra CSC features enabled (Call recording, Hiya, Network speed in status bar, AltZLife)
 
-\* DeX via HDMI not available for devices without USB-C DP support
+\* DeX via HDMI is not available for devices without USB-C DisplayPort support.
 
-### UN1CA-exclusive features:
+### MonsterROM / UN1CA-exclusive features:
 - Integrated OTA updates app
 - Native/live blur toggle
 - One UI Home animations option
@@ -88,33 +81,27 @@ Any form of contribution, suggestions, bug report or feature request for the pro
 - Ability to hide installed apps ([Hide My Applist](https://github.com/Dr-TSNG/Hide-My-Applist))
 - Ability to hide developer options
 - Allow app downgrade toggle
-- Allow installing apps with old targetSdk toggle
+- Allow installing apps with old `targetSdk` toggle
 - Allow secure screenshot toggle
 - Screenshot/screen recording detection toggle
 - Unlimited backup storage on Google Photos
 - Games FPS unlock toggle
 
-\* Requires a valid keybox
+\* Requires a valid keybox.
 
 # Licensing
-This project is licensed under the terms of the [GNU General Public License v3.0](LICENSE). External dependencies might be distributed under a different license, such as:
+This project is licensed under the terms of the [GNU General Public License v3.0](LICENSE). External dependencies may be distributed under a different licence, such as:
 - [android-tools](https://github.com/nmeum/android-tools), licensed under the [Apache License 2.0](https://github.com/nmeum/android-tools/blob/master/LICENSE)
 - [apktool](https://github.com/iBotPeaches/Apktool), licensed under the [Apache License 2.0](https://github.com/iBotPeaches/Apktool/blob/master/LICENSE.md)
-- [erofs-utils](https://github.com/sekaiacg/erofs-utils/), dual license ([GPL-2.0](https://github.com/sekaiacg/erofs-utils/blob/dev/LICENSES/GPL-2.0), [Apache-2.0](https://github.com/sekaiacg/erofs-utils/blob/dev/LICENSES/Apache-2.0))
+- [erofs-utils](https://github.com/sekaiacg/erofs-utils/), dual licence ([GPL-2.0](https://github.com/sekaiacg/erofs-utils/blob/dev/LICENSES/GPL-2.0), [Apache-2.0](https://github.com/sekaiacg/erofs-utils/blob/dev/LICENSES/Apache-2.0))
 - [img2sdat](https://github.com/xpirt/img2sdat), licensed under the [MIT License](https://github.com/xpirt/img2sdat/blob/master/LICENSE)
-- [platform_build](https://android.googlesource.com/platform/build/) (ext4_utils, f2fs_utils, signapk), licensed under the [Apache License 2.0](https://source.android.com/docs/setup/about/licenses)
+- [platform_build](https://android.googlesource.com/platform/build/) (`ext4_utils`, `f2fs_utils`, `signapk`), licensed under the [Apache License 2.0](https://source.android.com/docs/setup/about/licenses)
 
-# Contributors
-<a href="https://github.com/salvogiangri/UN1CA/graphs/contributors"><img loading="lazy" src="https://contrib.rocks/image?repo=salvogiangri/UN1CA"/></a>
-
-# Credits
-A special thanks goes to the following for their invaluable contributions in no particular order:
-- **[ShaDisNX255](https://github.com/ShaDisNX255)** for his help, time and for his [NcX ROM](https://github.com/ShaDisNX255/NcX_Stock) which inspired this project
-- **[DavidArsene](https://github.com/DavidArsene)** for his help and time
-- **[paulowesll](https://github.com/paulowesll)** for his help and support
-- **[Simon1511](https://github.com/Simon1511)** for his support and some of the device-specific patches
-- **[ananjaser1211](https://github.com/ananjaser1211)** for troubleshooting and his time
-- **[Fede2782](https://github.com/Fede2782)** for his contributions and help with Exynos/MTK support
-- **[iDrinkCoffee](https://github.com/iDrinkCoffee-TG)** and **[RisenID](https://github.com/RisenID)** for their support
+# Contributors & Credits
+- **[Salvo Giangreco (salvogiangri)](https://github.com/salvogiangri)** for creating [UN1CA](https://github.com/salvogiangri/UN1CA) and KnoxPatch
+- **[Flopster101](https://github.com/Flopster101)** for FloppyKernel on Exynos 2100
+- **[devcore94](https://github.com/devcore94)** and **[aaronthetechie1](https://github.com/aaronthetechie1)** for One UI 9.5 porting and Exynos 2100 bring-up
+- **[ShaDisNX255](https://github.com/ShaDisNX255)** for his help, time, and [NcX ROM](https://github.com/ShaDisNX255/NcX_Stock)
+- **[DavidArsene](https://github.com/DavidArsene)**, **[paulowesll](https://github.com/paulowesll)**, **[Simon1511](https://github.com/Simon1511)**, **[ananjaser1211](https://github.com/ananjaser1211)**, **[Fede2782](https://github.com/Fede2782)**, **[iDrinkCoffee](https://github.com/iDrinkCoffee-TG)**, and **[RisenID](https://github.com/RisenID)** for upstream UN1CA support and contributions
 - **[LineageOS Team](https://www.lineageos.org/)** for their original [OTA updater implementation](https://github.com/LineageOS/android_packages_apps_Updater)
-- *All the UN1CA project forks, contributors, testers and users ❤️*
+- *All UN1CA contributors, testers, and users ❤️*
