@@ -1,5 +1,9 @@
-SOURCE_PRODUCT_NAME="$(GET_PROP "system" "ro.product.system.name")"
+SOURCE_RRO_APK="$(find "$WORK_DIR/product/overlay" -maxdepth 1 -type f -name "framework-res__*__auto_generated_rro_product.apk" | head -n 1)"
+SOURCE_PRODUCT_NAME="${SOURCE_RRO_APK##*framework-res__}"
+SOURCE_PRODUCT_NAME="${SOURCE_PRODUCT_NAME%%__auto_generated_rro_product.apk}"
+[ -z "$SOURCE_PRODUCT_NAME" ] && SOURCE_PRODUCT_NAME="$(GET_PROP "system" "ro.product.system.name")"
 TARGET_PRODUCT_NAME="$(GET_PROP "vendor" "ro.product.vendor.name")"
+unset SOURCE_RRO_APK
 
 if [[ "$SOURCE_PRODUCT_NAME" == "$TARGET_PRODUCT_NAME" ]]; then
     LOG "\033[0;33m! Nothing to do\033[0m"
