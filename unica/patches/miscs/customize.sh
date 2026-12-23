@@ -60,3 +60,26 @@ if [ -f "$WORK_DIR/system/system/priv-app/AODService_v80/AODService_v80.apk" ]; 
         'true'
     unset AOD_SIGN_SMALI AOD_TILE_SMALI
 fi
+
+# Align system/product/system_ext product identity with target vendor/odm (adaptive per model/variant)
+TARGET_MODEL_VAL="$(GET_PROP "vendor" "ro.product.vendor.model")"
+[ -z "$TARGET_MODEL_VAL" ] && TARGET_MODEL_VAL="$(GET_PROP "odm" "ro.product.odm.model")"
+TARGET_DEVICE_VAL="$(GET_PROP "odm" "ro.product.odm.device")"
+[ -z "$TARGET_DEVICE_VAL" ] && TARGET_DEVICE_VAL="$(GET_PROP "vendor" "ro.product.vendor.device")"
+TARGET_NAME_VAL="$(GET_PROP "vendor" "ro.product.vendor.name")"
+[ -z "$TARGET_NAME_VAL" ] && TARGET_NAME_VAL="$(GET_PROP "odm" "ro.product.odm.name")"
+
+if [ -n "$TARGET_MODEL_VAL" ] && [ -n "$TARGET_DEVICE_VAL" ]; then
+    for PART in system product system_ext; do
+        if [ -f "$WORK_DIR/$PART/etc/build.prop" ] || [ -f "$WORK_DIR/$PART/$PART/build.prop" ]; then
+            SET_PROP "$PART" "ro.product.$PART.model" "$TARGET_MODEL_VAL"
+            SET_PROP "$PART" "ro.product.$PART.device" "$TARGET_DEVICE_VAL"
+            [ -n "$TARGET_NAME_VAL" ] && SET_PROP "$PART" "ro.product.$PART.name" "$TARGET_NAME_VAL"
+        fi
+    done
+    SET_PROP "system" "ro.product.model" "$TARGET_MODEL_VAL"
+    SET_PROP "system" "ro.product.device" "$TARGET_DEVICE_VAL"
+    [ -n "$TARGET_NAME_VAL" ] && SET_PROP "system" "ro.product.name" "$TARGET_NAME_VAL"
+    SET_PROP "system" "ro.build.product" "$TARGET_DEVICE_VAL"
+fi
+unset TARGET_MODEL_VAL TARGET_DEVICE_VAL TARGET_NAME_VAL PART
