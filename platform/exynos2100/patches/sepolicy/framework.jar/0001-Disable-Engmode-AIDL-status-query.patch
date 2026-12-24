@@ -4,7 +4,7 @@ Subject: [PATCH] Skip missing Engmode AIDL status lookup on Exynos 2100
 diff --git a/smali_classes7/com/samsung/android/service/EngineeringMode/EngineeringModeManager.smali b/smali_classes7/com/samsung/android/service/EngineeringMode/EngineeringModeManager.smali
 --- a/smali_classes7/com/samsung/android/service/EngineeringMode/EngineeringModeManager.smali
 +++ b/smali_classes7/com/samsung/android/service/EngineeringMode/EngineeringModeManager.smali
-@@ -1020,6 +1020,10 @@
+@@ -919,6 +919,10 @@
  .method public blacklist getStatus(I)I
      .locals 3
  
@@ -12,6 +12,6 @@ diff --git a/smali_classes7/com/samsung/android/service/EngineeringMode/Engineer
 +
 +    return v0
 +
-     .line 354
      const-string/jumbo v0, "getStatus() is called."
  
+     const-string/jumbo v1, "engmode_java_manager"
