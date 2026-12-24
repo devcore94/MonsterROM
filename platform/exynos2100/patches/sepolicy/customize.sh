@@ -53,3 +53,10 @@ if ! grep -q "(allow platform_app_30_0 hal_snap_service" "$WORK_DIR/vendor/etc/s
 (allow platform_app_30_0 snap_hidl (fd (use)))
 EOF
 fi
+
+APPLY_PATCH "system" "system/framework/services.jar" \
+    "$MODPATH/services.jar/0001-Disable-KnoxGuard30-service.patch"
+APPLY_PATCH "system" "system/framework/services.jar" \
+    "$MODPATH/services.jar/0002-Disable-Hermes-AIDL-service-lookups.patch"
+APPLY_PATCH "system" "system/framework/framework.jar" \
+    "$MODPATH/framework.jar/0001-Disable-Engmode-AIDL-status-query.patch"
