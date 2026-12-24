@@ -28,5 +28,9 @@ if [[ "$TARGET_CODENAME" == "t2s" || "$TARGET_CODENAME" == "o1s" ]]; then
     SYSTEM_DEBLOAT+="
 system/priv-app/DevGPUDriver-EX2600
 system/priv-app/GameDriver-EX2600
+system/etc/mediacontextanalyzer
+system/priv-app/VideoScan
+system/etc/default-permissions/default-permissions-com.samsung.videoscan.xml
+system/etc/permissions/privapp-permissions-com.samsung.videoscan.xml
 "
 fi
