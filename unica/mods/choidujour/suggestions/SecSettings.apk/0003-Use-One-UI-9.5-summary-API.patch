@@ -1,0 +1,19 @@
+From: UN1CA
+Subject: [PATCH] Use One UI 9.5 summary API
+
+SDK 37 changed the buildSummaryString argument order.
+
+---
+diff --git a/smali_classes4/io/mesalabs/unica/settings/ChoiDujourPreferenceController.smali b/smali_classes4/io/mesalabs/unica/settings/ChoiDujourPreferenceController.smali
+index 16d0313..72339b2 100644
+--- a/smali_classes4/io/mesalabs/unica/settings/ChoiDujourPreferenceController.smali
++++ b/smali_classes4/io/mesalabs/unica/settings/ChoiDujourPreferenceController.smali
+@@ -124,7 +124,7 @@
+ 
+     move-result-object p0
+ 
+-    invoke-static {p0, v0, v1}, Lcom/android/settings/Utils;->buildSummaryString(Ljava/lang/String;Ljava/util/List;I)Ljava/lang/String;
++    invoke-static {v1, p0, v0}, Lcom/android/settings/Utils;->buildSummaryString(ILjava/lang/String;Ljava/util/List;)Ljava/lang/String;
+ 
+     move-result-object p0
+ 

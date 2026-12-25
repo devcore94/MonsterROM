@@ -60,4 +60,9 @@ while IFS= read -r f; do
     fi
 done < <(find "$MODPATH/SecSettings.apk" -type f)
 
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+    APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "$MODPATH/suggestions/SecSettings.apk/0003-Use-One-UI-9.5-summary-API.patch"
+fi
+
 unset PATCH_INST CONTENT
