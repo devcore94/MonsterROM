@@ -22,6 +22,71 @@ LOG_MISSING_PATCHES()
         ABORT "${MESSAGE}. Aborting"
     fi
 }
+
+# Up to SDK 36 the runes are derived from the HFR mode when the class is loaded.
+# In SDK 37 R8 folded them into constants for the donor's own mode 4 panel.
+SDK37_PATCH_HFR_MODE_RUNES()
+{
+    local RUNE="Lcom/samsung/android/rune/CoreRune;"
+    local PMU="Lcom/android/server/power/PowerManagerUtil;"
+    local FIELD
+    local PATCHES
+
+    if [[ "$SOURCE_LCD_CONFIG_HFR_MODE" != "4" ]] || [[ "$TARGET_LCD_CONFIG_HFR_MODE" != [123] ]]; then
+        LOG_MISSING_PATCHES "SOURCE_LCD_CONFIG_HFR_MODE" "TARGET_LCD_CONFIG_HFR_MODE"
+        return 0
+    fi
+
+    # <field> <source register> <target register>, v5 is true and v6 is false
+    PATCHES="FW_VRR_DISCRETE v5 v6
+        FW_VRR_SEND_TOUCH_HINT v7 v5
+        FW_DVRR_TOOLKIT_POLICY v5 v6
+        FW_DVRR_TOOLKIT_REQUESTED_REFRESH_RATE v5 v6
+        FW_ARR_SUPPORT_DIRTY_HINT v5 v6
+        FW_DVRR_TOOLKIT_SUPPORT_HRR v2 v6
+        FW_DVRR_TOOLKIT_PRIORITIZE_HIGH_HINT v5 v6
+        FW_DVRR_TOOLKIT_PROLONG_TOUCH_BOOST v5 v6
+        FW_ARR_FLING_FLEXIBLE_FRAME_RATE v5 v6
+        FW_DVRR_TOOLKIT_BUG_FIX v5 v6"
+    if [[ "$TARGET_LCD_CONFIG_HFR_MODE" == "1" ]]; then
+        PATCHES+="
+        FW_VRR_SWITCHABLE v6 v5
+        FW_VRR_SEAMLESS v3 v6
+        FW_VRR_SEAMLESS_OPTOUT_PASSIVE v3 v6
+        FW_VRR_HIGH_REFRESH_RATE_BLOCK_LIST v2 v6
+        FW_VRR_HRR_CHINA_DELTA v7 v6
+        FW_VRR_NAVIGATION_LOW_REFRESH_RATE v6 v5"
+    fi
+
+    while read -r FIELD SOURCE_REG TARGET_REG; do
+        SMALI_PATCH "system" "system/framework/framework.jar" \
+            "smali_classes5/com/samsung/android/rune/CoreRune.smali" "replace" \
+            "<clinit>()V" \
+            "sput-boolean $SOURCE_REG, $RUNE->$FIELD:Z" \
+            "sput-boolean $TARGET_REG, $RUNE->$FIELD:Z" || return 1
+    done <<< "$PATCHES"
+    unset SOURCE_REG TARGET_REG
+
+    SMALI_PATCH "system" "system/framework/framework.jar" \
+        "smali_classes3/android/inputmethodservice/SemImsRune.smali" "replaceall" \
+        "supportPreferredMinDisplayRefreshRate:Z = false" \
+        "supportPreferredMinDisplayRefreshRate:Z = true" || return 1
+
+    # v2 is false
+    SMALI_PATCH "system" "system/framework/services.jar" \
+        "$PRODUCT_POWER_MANAGER_UTIL_SMALI_DIR/com/android/server/power/PowerManagerUtil.smali" "replace" \
+        "<clinit>()V" \
+        "sput-boolean v3, $PMU->SEC_FEATURE_LCD_SUPPORT_ARR:Z" \
+        "sput-boolean v2, $PMU->SEC_FEATURE_LCD_SUPPORT_ARR:Z" || return 1
+    if [[ "$TARGET_LCD_CONFIG_HFR_MODE" != "1" ]]; then
+        # BRIGHTNESS_ANIMATION_MIN_LIMIT_HZ
+        SMALI_PATCH "system" "system/framework/services.jar" \
+            "$PRODUCT_POWER_MANAGER_UTIL_SMALI_DIR/com/android/server/power/PowerManagerUtil.smali" "replace" \
+            "<clinit>()V" \
+            "const/16 v8, 0x78" \
+            "const/16 v8, 0x3c" || return 1
+    fi
+}
 # ]
 
 PRODUCT_DISPLAY_SMALI_DIR="smali_classes4"
@@ -112,6 +177,14 @@ if [[ "$SOURCE_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" != "$TARGET_AUDIO_CONFIG_RE
         if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
             APPLY_PATCH "system" "system/framework/framework.jar" \
                 "$MODPATH/recordalive/framework.jar/0001-Limit-multi-mic-modes.patch"
+            # Audio zoom (mode 0) requires version 08001 or later
+            if [[ "$TARGET_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" == "07"* ]]; then
+                SMALI_PATCH "system" "system/framework/framework.jar" \
+                    "smali_classes3/com/samsung/android/camera/mic/SemMultiMicManager.smali" "replace" \
+                    "isSupported(I)Z" \
+                    "const/4 p0, 0x1" \
+                    "    if-nez p0, :cond_1\n\n    const/4 p0, 0x0\n\n    return p0\n\n    :cond_1\n    const/4 p0, 0x1"
+            fi
         else
             SMALI_PATCH "system" "system/framework/framework.jar" \
                 "smali_classes6/com/samsung/android/camera/mic/SemMultiMicManager.smali" "replace" \
@@ -134,10 +207,8 @@ fi
 if $SOURCE_AUDIO_SUPPORT_ACH_RINGTONE; then
     if ! $TARGET_AUDIO_SUPPORT_ACH_RINGTONE; then
         if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
-            if ! APPLY_PATCH "system" "system/framework/framework.jar" \
-                "$MODPATH/audio/ach/framework.jar/0002-Disable-ACH-ringtone-support-sdk37.patch"; then
-                LOG "\033[0;33m! Nothing to do\033[0m"
-            fi
+            APPLY_PATCH "system" "system/framework/framework.jar" \
+                "$MODPATH/audio/ach/framework.jar/0002-Disable-ACH-ringtone-support-sdk37.patch"
         else
             APPLY_PATCH "system" "system/framework/framework.jar" \
                 "$MODPATH/audio/ach/framework.jar/0001-Disable-ACH-ringtone-support.patch"
@@ -323,6 +394,18 @@ else
             # The target does not expose resolution switching; let the donor UI
             # follow the target floating-feature configuration.
             SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_COMMON_CONFIG_DYN_RESOLUTION_CONTROL" --delete
+            if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
+                # v5 is true and v6 is false
+                for RUNE in "FW_SUPPORT_MULTI_RESOLUTION" "FW_MULTI_RESOLUTION_POLICY" \
+                        "FW_DENSITY_MAPPING" "FW_RESOLUTION_VOTE_FOR_BLOCK_APP"; do
+                    SMALI_PATCH "system" "system/framework/framework.jar" \
+                        "smali_classes5/com/samsung/android/rune/CoreRune.smali" "replace" \
+                        "<clinit>()V" \
+                        "sput-boolean v5, Lcom/samsung/android/rune/CoreRune;->$RUNE:Z" \
+                        "sput-boolean v6, Lcom/samsung/android/rune/CoreRune;->$RUNE:Z"
+                done
+                unset RUNE
+            fi
         else
             # TODO handle this condition
             LOG_MISSING_PATCHES "SOURCE_COMMON_SUPPORT_DYN_RESOLUTION_CONTROL" "TARGET_COMMON_SUPPORT_DYN_RESOLUTION_CONTROL"
@@ -395,7 +478,13 @@ if [[ "$SOURCE_FINGERPRINT_CONFIG_SENSOR" != "$TARGET_FINGERPRINT_CONFIG_SENSOR"
             if [[ "$(GET_FINGERPRINT_SENSOR_TYPE "$TARGET_FINGERPRINT_CONFIG_SENSOR")" == "optical" ]]; then
                 SOURCE_FINGERPRINT_CONFIG_SENSOR="google_touch_display_optical,settings=3"
 
-                if [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "qssi" ]]; then
+                SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_BIOAUTH_CONFIG_FINGERPRINT_FEATURES" "optical_display_phone"
+
+                if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+                    # The prebuilt SurfaceFlinger, libgui and libui are from SDK 36. The SDK 37
+                    # system libraries do not link against them, which stops the device from booting.
+                    LOG "- Keeping the donor SurfaceFlinger, libgui and libui"
+                elif [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "qssi" ]]; then
                     ADD_TO_WORK_DIR "r9qxxx" "system" "system/bin/surfaceflinger" 0 2000 755 "u:object_r:surfaceflinger_exec:s0"
                     # Ensure IQtiComposer support (pre-API 36)
                     # Check unica/patches/legacy/customize.sh for more info.
@@ -419,17 +508,30 @@ if [[ "$SOURCE_FINGERPRINT_CONFIG_SENSOR" != "$TARGET_FINGERPRINT_CONFIG_SENSOR"
                     ABORT "Unknown SSI: $TARGET_OS_SINGLE_SYSTEM_IMAGE"
                 fi
 
-                ADD_TO_WORK_DIR "r9qxxx" "system" "system/priv-app/BiometricSetting/BiometricSetting.apk" 0 0 644 "u:object_r:system_file:s0"
+                if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+                    # The SDK 37 app handles optical sensors too and reads the type from the
+                    # floating feature above, only the ultrasonic flag is folded into a constant.
+                    # The SDK 36 app does not implement the SDK 37 ISemBiometricSysUiService.
+                    SMALI_PATCH "system" "system/priv-app/BiometricSetting/BiometricSetting.apk" \
+                        "smali/com/samsung/android/biometrics/app/setting/Utils\$Config.smali" "replace" \
+                        "<clinit>()V" \
+                        "sput-boolean v3, Lcom/samsung/android/biometrics/app/setting/Utils\$Config;->FP_FEATURE_SENSOR_IS_ULTRASONIC:Z" \
+                        "sput-boolean v2, Lcom/samsung/android/biometrics/app/setting/Utils\$Config;->FP_FEATURE_SENSOR_IS_ULTRASONIC:Z"
+                    SMALI_PATCH "system" "system/priv-app/BiometricSetting/BiometricSetting.apk" \
+                        "smali/com/samsung/android/biometrics/app/setting/DisplayStateManager.smali" "replaceall" \
+                        "google_touch_display_ultrasonic" \
+                        "$TARGET_FINGERPRINT_CONFIG_SENSOR"
+                else
+                    ADD_TO_WORK_DIR "r9qxxx" "system" "system/priv-app/BiometricSetting/BiometricSetting.apk" 0 0 644 "u:object_r:system_file:s0"
+                fi
 
                 APPLY_PATCH "system" "system/framework/framework.jar" \
                     "$MODPATH/fingerprint/optical_fod/framework.jar/0001-Add-optical-FOD-support.patch"
                 APPLY_PATCH "system" "system/framework/services.jar" \
                     "$MODPATH/fingerprint/optical_fod/services.jar/0001-Add-optical-FOD-support.patch"
                 # The SecSettings rewrite targets the pre-One UI 9 smali
-                # layout. One UI 9 already uses BiometricPrompt for fingerprint
-                # enrollment, so retain that implementation and the target's
-                # optical BiometricSetting app instead of rebasing the old
-                # 900-line dialog rewrite onto a different UI flow.
+                # layout. One UI 9 enrolls fingerprints in the BiometricSetting app,
+                # which adds the optical mask by itself.
                 if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ]; then
                     APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
                         "$MODPATH/fingerprint/optical_fod/SecSettings.apk/0001-Add-optical-FOD-support.patch"
@@ -652,6 +754,10 @@ if [[ "$SOURCE_LCD_CONFIG_HFR_MODE" != "$TARGET_LCD_CONFIG_HFR_MODE" ]]; then
             "$PRODUCT_REFRESH_CONFIG_SMALI_DIR/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
             "$PRODUCT_REFRESH_DUMP_METHOD" \
             "$SOURCE_LCD_CONFIG_HFR_MODE" "${TARGET_LCD_CONFIG_HFR_MODE//none/}"
+        SMALI_PATCH "system" "system/framework/framework.jar" \
+            "$PRODUCT_REFRESH_CONFIG_SMALI_DIR/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
+            "getMainInstance()Lcom/samsung/android/hardware/display/RefreshRateConfig;" \
+            "$SOURCE_LCD_CONFIG_HFR_MODE" "${TARGET_LCD_CONFIG_HFR_MODE//none/}"
     else
         SMALI_PATCH "system" "system/framework/framework.jar" \
             "$PRODUCT_REFRESH_CONFIG_SMALI_DIR/com/samsung/android/hardware/display/RefreshRateConfig.smali" "replace" \
@@ -659,7 +765,9 @@ if [[ "$SOURCE_LCD_CONFIG_HFR_MODE" != "$TARGET_LCD_CONFIG_HFR_MODE" ]]; then
             "HFR_MODE: $SOURCE_LCD_CONFIG_HFR_MODE" \
             "HFR_MODE: $TARGET_LCD_CONFIG_HFR_MODE"
     fi
-    if [ "$SOURCE_PLATFORM_SDK_VERSION" != "37" ]; then
+    if [ "$SOURCE_PLATFORM_SDK_VERSION" = "37" ]; then
+        SDK37_PATCH_HFR_MODE_RUNES
+    else
         SMALI_PATCH "system" "system/framework/framework.jar" \
             "$PRODUCT_REFRESH_CONFIG_SMALI_DIR/com/samsung/android/rune/CoreRune.smali" "replace" \
             "<clinit>()V" \
@@ -698,8 +806,8 @@ if [[ "$SOURCE_LCD_CONFIG_HFR_MODE" != "$TARGET_LCD_CONFIG_HFR_MODE" ]]; then
         SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
             "$PRODUCT_DISPLAY_SMALI_DIR/com/samsung/android/settings/display/SecDisplayUtils.smali" "replace" \
             "getHighRefreshRateSeamlessType(I)I" \
-            "const/4 p0, 0x4" \
-            "const/4 p0, 0x2"
+            "const/4 p0, 0x$SOURCE_LCD_CONFIG_HFR_MODE" \
+            "const/4 p0, 0x$TARGET_LCD_CONFIG_HFR_MODE"
     else
         SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
             "$PRODUCT_DISPLAY_SMALI_DIR/com/samsung/android/settings/display/SecDisplayUtils.smali" "replace" \
@@ -762,6 +870,13 @@ if [[ "$SOURCE_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE" != "$TARGET_LCD_CONFIG_HFR
             "getHighRefreshRateSupportedValues(I)[Ljava/lang/String;" \
             "$SOURCE_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE" \
             "${TARGET_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE//none/}"
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" = "37" ]; then
+            SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+                "$PRODUCT_DISPLAY_SMALI_DIR/com/samsung/android/settings/display/SecDisplayUtils.smali" "replace" \
+                "isSupportMaxHS60RefreshRate(I)Z" \
+                "$SOURCE_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE" \
+                "${TARGET_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE//none/}"
+        fi
         SMALI_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
             "smali_classes2/com/android/systemui/keyguard/KeyguardViewMediatorHelperImpl\$\$ExternalSyntheticLambda0.smali" "replace" \
             "invoke()Ljava/lang/Object;" \
@@ -841,43 +956,38 @@ else
 fi
 
 # SEC_PRODUCT_FEATURE_RIL_FEATURES
-RIL_FEATURES_SMALI_SOURCE="$SOURCE_RIL_FEATURES"
-if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
-    RIL_FEATURES_SMALI_SOURCE="onebinary entitlement_sa"
-fi
 if [[ "$SOURCE_RIL_FEATURES" != "$TARGET_RIL_FEATURES" ]]; then
     if [[ "$SOURCE_RIL_FEATURES" != "none" ]]; then
         SMALI_PATCH "system" "system/framework/framework.jar" \
             "$PRODUCT_TELEPHONY_SMALI_DIR/com/android/internal/telephony/TelephonyFeatures.smali" "replaceall" \
-            "$RIL_FEATURES_SMALI_SOURCE" \
+            "$SOURCE_RIL_FEATURES" \
             "${TARGET_RIL_FEATURES//none/}"
         if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
             # R8 folded the feature string into the dump message.
             SMALI_PATCH "system" "system/framework/telephony-common.jar" \
                 "smali/com/android/internal/telephony/TelephonyLogger.smali" "replaceall" \
-                "$RIL_FEATURES_SMALI_SOURCE" \
+                "$SOURCE_RIL_FEATURES" \
                 "${TARGET_RIL_FEATURES//none/}"
         else
             SMALI_PATCH "system" "system/framework/telephony-common.jar" \
                 "smali/com/android/internal/telephony/TelephonyLogger.smali" "replace" \
                 "dump(Ljava/io/FileDescriptor;Ljava/io/PrintWriter;[Ljava/lang/String;)V" \
-                "$RIL_FEATURES_SMALI_SOURCE" \
+                "$SOURCE_RIL_FEATURES" \
                 "${TARGET_RIL_FEATURES//none/}"
             SMALI_PATCH "system" "system/priv-app/TeleService/TeleService.apk" \
                 "smali/com/samsung/telephony/model/feature/tag/SamsungProductFeatureTag.smali" "replaceall" \
-                "$RIL_FEATURES_SMALI_SOURCE" \
+                "$SOURCE_RIL_FEATURES" \
                 "${TARGET_RIL_FEATURES//none/}"
         fi
         SMALI_PATCH "system" "system/priv-app/TeleService/TeleService.apk" \
             "smali/com/samsung/telephony/model/feature/SamsungFeatureSatellite.smali" "replaceall" \
-            "$RIL_FEATURES_SMALI_SOURCE" \
+            "$SOURCE_RIL_FEATURES" \
             "${TARGET_RIL_FEATURES//none/}"
     else
         # TODO handle this condition
         LOG_MISSING_PATCHES "SOURCE_RIL_FEATURES" "TARGET_RIL_FEATURES"
     fi
 fi
-unset RIL_FEATURES_SMALI_SOURCE
 
 # SEC_PRODUCT_FEATURE_RIL_SIM_CONFIG_MULTISIM_TRAYCOUNT
 if [[ "$SOURCE_RIL_SIM_CONFIG_MULTISIM_TRAYCOUNT" != "$TARGET_RIL_SIM_CONFIG_MULTISIM_TRAYCOUNT" ]]; then
