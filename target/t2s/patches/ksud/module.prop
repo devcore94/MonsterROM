@@ -1,4 +1,0 @@
-id=t2s_ksud
-name=t2s KernelSU Next userspace
-author=MonsterROM_NEXT, KernelSU-Next
-description=Stages UAPI 6 userspace for the t2s KernelSU Next kernel.

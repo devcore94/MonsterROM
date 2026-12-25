@@ -1,0 +1,4 @@
+id=ksud
+name=KernelSU Next userspace
+author=MonsterROM_NEXT, KernelSU-Next
+description=Stages UAPI 6 userspace for the KernelSU Next kernel.

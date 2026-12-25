@@ -1,0 +1,26 @@
+From d3ec621c87e2333e68ac4643ff45daa074c660e9 Mon Sep 17 00:00:00 2001
+From: MonsterROM Builder <monsterrom-builder@localhost>
+Date: Fri, 25 Dec 2026 10:50:33 +0100
+Subject: [PATCH 3/3] MonsterROM: arm64: configs: enable the laser AF driver
+
+The unified config is based on r9s, which doesn't have laser AF. The p3s device
+tree uses the samsung,laser-af-vl53l5 driver, so enable it again as in the
+stock kernel.
+---
+ arch/arm64/configs/vendor/unified.config | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/arch/arm64/configs/vendor/unified.config b/arch/arm64/configs/vendor/unified.config
+index 79732a603bd1..38f99d53d453 100644
+--- a/arch/arm64/configs/vendor/unified.config
++++ b/arch/arm64/configs/vendor/unified.config
+@@ -66,3 +66,6 @@ CONFIG_SUPPORT_BRIGHTDOT_TEST=y
+ 
+ # Wireless
+ CONFIG_BCM4389=m
++
++# Laser AF (p3s)
++CONFIG_CAMERA_LASER_AF_VL53L5_OBJ=m
+-- 
+2.53.0
+

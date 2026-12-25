@@ -1,10 +1,12 @@
-# The Floppy p3s boot image contains KernelSU Next driver 33355 (UAPI 6).
+# The Floppy boot images contain KernelSU Next with UAPI 6.
 # Match it with the v3.4.2-339-g8c5fcb3a userspace from the Floppy build.
 EXPECTED_SHA256="064a288ada59cda580adbe8b50633271c1bf4fe60b07a6d524ac4de1a48c6973"
-if [ "$TARGET_CODENAME" != "p3s" ] ||
-        [ "$SOURCE_PLATFORM_SDK_VERSION" -ne 37 ] ||
-        ! printf '%s  %s\n' "$EXPECTED_SHA256" "$MODPATH/system/bin/ksud" | sha256sum --check --status; then
-    ABORT "Missing or altered p3s KernelSU Next UAPI 6 userspace"
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ne 37 ]; then
+    return 0
+fi
+
+if ! printf '%s  %s\n' "$EXPECTED_SHA256" "$MODPATH/system/bin/ksud" | sha256sum --check --status; then
+    ABORT "Missing or altered KernelSU Next UAPI 6 userspace"
     return 1
 fi
 

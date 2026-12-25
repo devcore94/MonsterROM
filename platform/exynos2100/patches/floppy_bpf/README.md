@@ -1,5 +1,34 @@
 # Floppy 5.10 One UI 9.5 kernel work
 
+## Images in ../floppy_kernel
+
+Source: FlopKernel-Series/flop_exynos2100_kernel-5.10, branch floppy-rebound,
+at commit 86786804a2ee150cf3da7cc51152ff513b31edce (2026-12-22). There is no
+official 5.10 release yet, the latest one (v1.1.2) is still based on 5.4.
+
+Apply the patches in the 86786804a2ee folder, then run
+`BOOT_OS_VERSION=17.0.0 DO_ZIP=0 DO_TAR=0 bash kernel_build/ckbuild.sh exynos2100 k`
+and copy boot_oneui.img (as boot.img), vendor_boot.img and the dtbo images from kernel_build/images:
+
+- 0001 rebases patches 0001, 0003, 0004 and 0005 below, adds the
+  setsockopt/getsockopt (SO_MARK) support for the UDP sendmsg hooks from the
+  previous 5.4 kernel of t2s, and enables the full 5.15 uname mode by default.
+  The images are flashed without AnyKernel3, which would enable that mode.
+- 0002 keeps reporting KernelSU Next UAPI 6 to match ../ksud. UAPI 7 only
+  adds new calls.
+- 0003 enables the laser AF driver of p3s, which the unified config leaves out.
+
+Patches 0006 and 0007 below are not needed anymore. That revision registers the
+extra firmware controls of ABOX when the sound component is probed instead of
+during runtime resume, and ignores the wakeup IPI without ACPI. The remaining
+control registration in runtime resume needs the "mixer-control" property, which
+no exynos2100 device tree sets.
+
+These images haven't been booted on a device yet. The Floppy 5.4 images t2s
+used before are in commit 441e490e (target/t2s/patches/floppy_kernel).
+
+The sections below describe the older 7c147c75ee11 revision.
+
 ## t2s source and patches
 
 Use FlopKernel-Series/flop_exynos2100_kernel-5.10, branch floppy-rebound,

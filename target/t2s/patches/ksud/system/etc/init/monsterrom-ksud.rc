@@ -1,9 +1,0 @@
-# Seed the matching userspace component after userdata is mounted. The
-# prebuilt kernel's own init hooks use /data/adb/ksud on subsequent boots.
-on post-fs-data
-    mkdir /data/adb 0700 root root
-    restorecon /data/adb
-    copy /system/bin/ksud /data/adb/ksud
-    chown root root /data/adb/ksud
-    chmod 0700 /data/adb/ksud
-    restorecon /data/adb/ksud

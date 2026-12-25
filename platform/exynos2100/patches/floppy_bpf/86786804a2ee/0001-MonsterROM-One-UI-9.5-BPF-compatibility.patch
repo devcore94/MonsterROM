@@ -1,0 +1,411 @@
+From f7d7724e847b9f674969cf329b249ac48cff6937 Mon Sep 17 00:00:00 2001
+From: MonsterROM Builder <monsterrom-builder@localhost>
+Date: Fri, 25 Dec 2026 10:44:37 +0100
+Subject: [PATCH 1/3] MonsterROM: One UI 9.5 BPF compatibility
+
+---
+ drivers/ksunext/kernel/feature/susfs.c |  1 +
+ include/linux/bpf-cgroup.h             | 22 ++++++++++++
+ include/linux/bpf.h                    | 28 +++++++++++++++
+ include/net/inet_common.h              |  2 ++
+ init/main.c                            |  4 +--
+ kernel/bpf/cgroup.c                    | 48 ++++++++++++++++++++++----
+ kernel/bpf/verifier.c                  |  3 ++
+ kernel/sys.c                           |  2 +-
+ net/core/filter.c                      | 25 ++++++++++++++
+ net/ipv4/af_inet.c                     |  9 +++--
+ net/ipv6/af_inet6.c                    |  9 +++--
+ 11 files changed, 137 insertions(+), 16 deletions(-)
+
+diff --git a/drivers/ksunext/kernel/feature/susfs.c b/drivers/ksunext/kernel/feature/susfs.c
+index 9f3cf08f7736..d12199f87135 100644
+--- a/drivers/ksunext/kernel/feature/susfs.c
++++ b/drivers/ksunext/kernel/feature/susfs.c
+@@ -131,6 +131,7 @@ int ksu_susfs_handle_cmd(unsigned int cmd, void __user **arg)
+ 	return 0;
+ }
+ 
++struct user_arg_ptr;
+ #ifdef KSU_NO_PREINIT
+ int ksu_setup_preinit_file(struct filename **filename_ptr, struct user_arg_ptr *argv_user)
+ {
+diff --git a/include/linux/bpf-cgroup.h b/include/linux/bpf-cgroup.h
+index 91b966978541..304d2a3fcefc 100644
+--- a/include/linux/bpf-cgroup.h
++++ b/include/linux/bpf-cgroup.h
+@@ -138,6 +138,11 @@ int __cgroup_bpf_run_filter_sock_addr(struct sock *sk,
+ 				      enum bpf_attach_type type,
+ 				      void *t_ctx);
+ 
++int __cgroup_bpf_run_filter_sock_addr_flags(struct sock *sk,
++					    struct sockaddr *uaddr,
++					    enum bpf_attach_type type,
++					    void *t_ctx, u32 *flags);
++
+ int __cgroup_bpf_run_filter_sock_ops(struct sock *sk,
+ 				     struct bpf_sock_ops_kern *sock_ops,
+ 				     enum bpf_attach_type type);
+@@ -286,6 +291,22 @@ int bpf_percpu_cgroup_storage_update(struct bpf_map *map, void *key,
+ 	__ret;								       \
+ })
+ 
++/* Only bind programs may request the privileged-port capability override. */
++#define BPF_CGROUP_RUN_PROG_INET_BIND_LOCK(sk, uaddr, type, bind_flags) \
++({ \
++	u32 __flags = 0; \
++	int __ret = 0; \
++	if (cgroup_bpf_enabled) { \
++		lock_sock(sk); \
++		__ret = __cgroup_bpf_run_filter_sock_addr_flags(sk, uaddr, \
++							     type, NULL, &__flags); \
++		release_sock(sk); \
++		if (__flags & BPF_RET_BIND_NO_CAP_NET_BIND_SERVICE) \
++			*(bind_flags) |= BIND_NO_CAP_NET_BIND_SERVICE; \
++	} \
++	__ret; \
++})
++
+ #define BPF_CGROUP_RUN_PROG_INET4_BIND(sk, uaddr)			       \
+ 	BPF_CGROUP_RUN_SA_PROG(sk, uaddr, BPF_CGROUP_INET4_BIND)
+ 
+@@ -475,6 +496,7 @@ static inline int bpf_percpu_cgroup_storage_update(struct bpf_map *map,
+ #define BPF_CGROUP_RUN_PROG_INET_EGRESS(sk,skb) ({ 0; })
+ #define BPF_CGROUP_RUN_PROG_INET_SOCK(sk) ({ 0; })
+ #define BPF_CGROUP_RUN_PROG_INET_SOCK_RELEASE(sk) ({ 0; })
++#define BPF_CGROUP_RUN_PROG_INET_BIND_LOCK(sk, uaddr, type, flags) ({ 0; })
+ #define BPF_CGROUP_RUN_PROG_INET4_BIND(sk, uaddr) ({ 0; })
+ #define BPF_CGROUP_RUN_PROG_INET6_BIND(sk, uaddr) ({ 0; })
+ #define BPF_CGROUP_RUN_PROG_INET4_POST_BIND(sk) ({ 0; })
+diff --git a/include/linux/bpf.h b/include/linux/bpf.h
+index d4abd50d4287..23200094dfd9 100644
+--- a/include/linux/bpf.h
++++ b/include/linux/bpf.h
+@@ -1092,6 +1092,34 @@ int bpf_prog_array_copy(struct bpf_prog_array *old_array,
+ 			struct bpf_prog *include_prog,
+ 			struct bpf_prog_array **new_array);
+ 
++/* BPF bind hooks return permission in bit 0 and optional flags above it. */
++#define BPF_RET_BIND_NO_CAP_NET_BIND_SERVICE (1 << 0)
++
++#define BPF_PROG_RUN_ARRAY_FLAGS(array, ctx, func, ret_flags) \
++({ \
++	struct bpf_prog_array_item *_item; \
++	struct bpf_prog *_prog; \
++	struct bpf_prog_array *_array; \
++	u32 _ret = 1; \
++	u32 _func_ret; \
++	migrate_disable(); \
++	rcu_read_lock(); \
++	_array = rcu_dereference(array); \
++	_item = &_array->items[0]; \
++	while ((_prog = READ_ONCE(_item->prog))) { \
++		if (unlikely(bpf_cgroup_storage_set(_item->cgroup_storage))) \
++			break; \
++		_func_ret = func(_prog, ctx); \
++		bpf_cgroup_storage_unset(); \
++		_ret &= (_func_ret & 1); \
++		*(ret_flags) |= _func_ret >> 1; \
++		_item++; \
++	} \
++	rcu_read_unlock(); \
++	migrate_enable(); \
++	_ret; \
++})
++
+ #define __BPF_PROG_RUN_ARRAY(array, ctx, func, check_non_null, set_cg_storage) \
+ 	({						\
+ 		struct bpf_prog_array_item *_item;	\
+diff --git a/include/net/inet_common.h b/include/net/inet_common.h
+index cb2818862919..c1175546c487 100644
+--- a/include/net/inet_common.h
++++ b/include/net/inet_common.h
+@@ -41,6 +41,8 @@ int inet_bind(struct socket *sock, struct sockaddr *uaddr, int addr_len);
+ #define BIND_WITH_LOCK			(1 << 1)
+ /* Called from BPF program. */
+ #define BIND_FROM_BPF			(1 << 2)
++/* Explicitly requested by a privileged cgroup bind BPF program. */
++#define BIND_NO_CAP_NET_BIND_SERVICE	(1 << 3)
+ int __inet_bind(struct sock *sk, struct sockaddr *uaddr, int addr_len,
+ 		u32 flags);
+ int inet_getname(struct socket *sock, struct sockaddr *uaddr,
+diff --git a/init/main.c b/init/main.c
+index 3002c834b511..85117541c431 100644
+--- a/init/main.c
++++ b/init/main.c
+@@ -306,8 +306,8 @@ bool is_superfloppy_overclock_mode(void)
+ }
+ EXPORT_SYMBOL(is_superfloppy_overclock_mode);
+ 
+-static int uname_bpf_spoof;
+-static char uname_bpf_spoof_default_arg[] = "uname_bpf_spoof=0";
++static int uname_bpf_spoof = 2;
++static char uname_bpf_spoof_default_arg[] = "uname_bpf_spoof=2";
+ 
+ static int __init set_uname_bpf_spoof(char *val)
+ {
+diff --git a/kernel/bpf/cgroup.c b/kernel/bpf/cgroup.c
+index b89b0400336d..98c251c072d3 100644
+--- a/kernel/bpf/cgroup.c
++++ b/kernel/bpf/cgroup.c
+@@ -14,6 +14,7 @@
+ #include <linux/string.h>
+ #include <linux/bpf.h>
+ #include <linux/bpf-cgroup.h>
++#include <net/net_namespace.h>
+ #include <net/sock.h>
+ #include <net/bpf_sk_storage.h>
+ 
+@@ -1101,22 +1102,23 @@ int __cgroup_bpf_run_filter_sk(struct sock *sk,
+ EXPORT_SYMBOL(__cgroup_bpf_run_filter_sk);
+ 
+ /**
+- * __cgroup_bpf_run_filter_sock_addr() - Run a program on a sock and
++ * __cgroup_bpf_run_filter_sock_addr_flags() - Run a program on a sock and
+  *                                       provided by user sockaddr
+  * @sk: sock struct that will use sockaddr
+  * @uaddr: sockaddr struct provided by user
+  * @type: The type of program to be exectuted
+  * @t_ctx: Pointer to attach type specific context
++ * @flags: Initialized accumulator for the flags in return bits above bit 0
+  *
+  * socket is expected to be of type INET or INET6.
+  *
+  * This function will return %-EPERM if an attached program is found and
+- * returned value != 1 during execution. In all other cases, 0 is returned.
++ * returned permission bit is zero. In all other cases, 0 is returned.
+  */
+-int __cgroup_bpf_run_filter_sock_addr(struct sock *sk,
+-				      struct sockaddr *uaddr,
+-				      enum bpf_attach_type type,
+-				      void *t_ctx)
++int __cgroup_bpf_run_filter_sock_addr_flags(struct sock *sk,
++					    struct sockaddr *uaddr,
++					    enum bpf_attach_type type,
++					    void *t_ctx, u32 *flags)
+ {
+ 	struct bpf_sock_addr_kern ctx = {
+ 		.sk = sk,
+@@ -1139,10 +1141,24 @@ int __cgroup_bpf_run_filter_sock_addr(struct sock *sk,
+ 	}
+ 
+ 	cgrp = sock_cgroup_ptr(&sk->sk_cgrp_data);
+-	ret = BPF_PROG_RUN_ARRAY(cgrp->bpf.effective[type], &ctx, BPF_PROG_RUN);
++	ret = BPF_PROG_RUN_ARRAY_FLAGS(cgrp->bpf.effective[type], &ctx,
++				       BPF_PROG_RUN, flags);
+ 
+ 	return ret == 1 ? 0 : -EPERM;
+ }
++EXPORT_SYMBOL(__cgroup_bpf_run_filter_sock_addr_flags);
++
++/* Keep the original exported four-argument ABI for retained vendor modules. */
++int __cgroup_bpf_run_filter_sock_addr(struct sock *sk,
++				      struct sockaddr *uaddr,
++				      enum bpf_attach_type type,
++				      void *t_ctx)
++{
++	u32 flags = 0;
++
++	return __cgroup_bpf_run_filter_sock_addr_flags(sk, uaddr, type,
++						     t_ctx, &flags);
++}
+ EXPORT_SYMBOL(__cgroup_bpf_run_filter_sock_addr);
+ 
+ /**
+@@ -1816,11 +1832,29 @@ const struct bpf_verifier_ops cg_sysctl_verifier_ops = {
+ const struct bpf_prog_ops cg_sysctl_prog_ops = {
+ };
+ 
++#ifdef CONFIG_NET
++BPF_CALL_1(bpf_get_netns_cookie_sockopt, struct bpf_sockopt_kern *, ctx)
++{
++	const struct net *net = ctx ? sock_net(ctx->sk) : &init_net;
++
++	return atomic64_read(&net->net_cookie);
++}
++
++static const struct bpf_func_proto bpf_get_netns_cookie_sockopt_proto = {
++	.func		= bpf_get_netns_cookie_sockopt,
++	.gpl_only	= false,
++	.ret_type	= RET_INTEGER,
++	.arg1_type	= ARG_PTR_TO_CTX_OR_NULL,
++};
++#endif
++
+ static const struct bpf_func_proto *
+ cg_sockopt_func_proto(enum bpf_func_id func_id, const struct bpf_prog *prog)
+ {
+ 	switch (func_id) {
+ #ifdef CONFIG_NET
++	case BPF_FUNC_get_netns_cookie:
++		return &bpf_get_netns_cookie_sockopt_proto;
+ 	case BPF_FUNC_sk_storage_get:
+ 		return &bpf_sk_storage_get_proto;
+ 	case BPF_FUNC_sk_storage_delete:
+diff --git a/kernel/bpf/verifier.c b/kernel/bpf/verifier.c
+index 8e92eec3eba1..529d3cc39bb3 100644
+--- a/kernel/bpf/verifier.c
++++ b/kernel/bpf/verifier.c
+@@ -8634,6 +8634,9 @@ static int check_return_code(struct bpf_verifier_env *env)
+ 		    env->prog->expected_attach_type == BPF_CGROUP_INET4_GETSOCKNAME ||
+ 		    env->prog->expected_attach_type == BPF_CGROUP_INET6_GETSOCKNAME)
+ 			range = tnum_range(1, 1);
++		if (env->prog->expected_attach_type == BPF_CGROUP_INET4_BIND ||
++		    env->prog->expected_attach_type == BPF_CGROUP_INET6_BIND)
++			range = tnum_range(0, 3);
+ 		break;
+ 	case BPF_PROG_TYPE_CGROUP_SKB:
+ 		if (env->prog->expected_attach_type == BPF_CGROUP_INET_EGRESS) {
+diff --git a/kernel/sys.c b/kernel/sys.c
+index 03b0af5ea626..8f40509ac2be 100644
+--- a/kernel/sys.c
++++ b/kernel/sys.c
+@@ -1696,7 +1696,7 @@ extern void susfs_spoof_uname(struct new_utsname* tmp);
+ const char *get_bpf_spoof_version(void)
+ {
+ #if defined(CONFIG_FAKE_UNAME_5_15)
+-	return "5.15.200";
++	return "5.15.206";
+ #elif defined(CONFIG_FAKE_UNAME_6_1)
+ 	return "6.1.200";
+ #elif defined(CONFIG_FAKE_UNAME_6_6)
+diff --git a/net/core/filter.c b/net/core/filter.c
+index 1b0a486e874a..ab349c10e5a0 100644
+--- a/net/core/filter.c
++++ b/net/core/filter.c
+@@ -4813,6 +4813,18 @@ static const struct bpf_func_proto bpf_get_netns_cookie_sock_addr_proto = {
+ 	.arg1_type	= ARG_PTR_TO_CTX_OR_NULL,
+ };
+ 
++BPF_CALL_1(bpf_get_netns_cookie_sock_ops, struct bpf_sock_ops_kern *, ctx)
++{
++	return __bpf_get_netns_cookie(ctx ? ctx->sk : NULL);
++}
++
++static const struct bpf_func_proto bpf_get_netns_cookie_sock_ops_proto = {
++	.func		= bpf_get_netns_cookie_sock_ops,
++	.gpl_only	= false,
++	.ret_type	= RET_INTEGER,
++	.arg1_type	= ARG_PTR_TO_CTX_OR_NULL,
++};
++
+ BPF_CALL_1(bpf_get_socket_uid, struct sk_buff *, skb)
+ {
+ 	struct sock *sk = sk_to_full_sk(skb->sk);
+@@ -5068,6 +5080,13 @@ static int _bpf_getsockopt(struct sock *sk, int level, int optname,
+ 
+ 	sock_owned_by_me(sk);
+ 
++	if (level == SOL_SOCKET && optname == SO_MARK) {
++		if (optlen != sizeof(int))
++			goto err_clear;
++		*((int *)optval) = sk->sk_mark;
++		return 0;
++	}
++
+ #ifdef CONFIG_INET
+ 	if (level == SOL_TCP && sk->sk_prot->getsockopt == tcp_getsockopt) {
+ 		struct inet_connection_sock *icsk;
+@@ -7201,6 +7220,8 @@ sock_addr_func_proto(enum bpf_func_id func_id, const struct bpf_prog *prog)
+ 		switch (prog->expected_attach_type) {
+ 		case BPF_CGROUP_INET4_CONNECT:
+ 		case BPF_CGROUP_INET6_CONNECT:
++		case BPF_CGROUP_UDP4_SENDMSG:
++		case BPF_CGROUP_UDP6_SENDMSG:
+ 			return &bpf_sock_addr_setsockopt_proto;
+ 		default:
+ 			return NULL;
+@@ -7209,6 +7230,8 @@ sock_addr_func_proto(enum bpf_func_id func_id, const struct bpf_prog *prog)
+ 		switch (prog->expected_attach_type) {
+ 		case BPF_CGROUP_INET4_CONNECT:
+ 		case BPF_CGROUP_INET6_CONNECT:
++		case BPF_CGROUP_UDP4_SENDMSG:
++		case BPF_CGROUP_UDP6_SENDMSG:
+ 			return &bpf_sock_addr_getsockopt_proto;
+ 		default:
+ 			return NULL;
+@@ -7474,6 +7497,8 @@ sock_ops_func_proto(enum bpf_func_id func_id, const struct bpf_prog *prog)
+ 		return &bpf_sk_storage_get_proto;
+ 	case BPF_FUNC_sk_storage_delete:
+ 		return &bpf_sk_storage_delete_proto;
++	case BPF_FUNC_get_netns_cookie:
++		return &bpf_get_netns_cookie_sock_ops_proto;
+ #ifdef CONFIG_INET
+ 	case BPF_FUNC_load_hdr_opt:
+ 		return &bpf_sock_ops_load_hdr_opt_proto;
+diff --git a/net/ipv4/af_inet.c b/net/ipv4/af_inet.c
+index 50cffc894a9d..9c38b9140305 100644
+--- a/net/ipv4/af_inet.c
++++ b/net/ipv4/af_inet.c
+@@ -439,6 +439,7 @@ EXPORT_SYMBOL(inet_release);
+ int inet_bind(struct socket *sock, struct sockaddr *uaddr, int addr_len)
+ {
+ 	struct sock *sk = sock->sk;
++	u32 flags = BIND_WITH_LOCK;
+ 	int err;
+ 
+ 	/* If the socket has its own bind function then use it. (RAW) */
+@@ -451,11 +452,12 @@ int inet_bind(struct socket *sock, struct sockaddr *uaddr, int addr_len)
+ 	/* BPF prog is run before any checks are done so that if the prog
+ 	 * changes context in a wrong way it will be caught.
+ 	 */
+-	err = BPF_CGROUP_RUN_PROG_INET4_BIND(sk, uaddr);
++	err = BPF_CGROUP_RUN_PROG_INET_BIND_LOCK(sk, uaddr,
++						 BPF_CGROUP_INET4_BIND, &flags);
+ 	if (err)
+ 		return err;
+ 
+-	return __inet_bind(sk, uaddr, addr_len, BIND_WITH_LOCK);
++	return __inet_bind(sk, uaddr, addr_len, flags);
+ }
+ EXPORT_SYMBOL(inet_bind);
+ 
+@@ -504,7 +506,8 @@ int __inet_bind(struct sock *sk, struct sockaddr *uaddr, int addr_len,
+ 		goto out;
+ 
+ 	err = -EACCES;
+-	if (snum && inet_port_requires_bind_service(net, snum) &&
++	if (!(flags & BIND_NO_CAP_NET_BIND_SERVICE) &&
++	    snum && inet_port_requires_bind_service(net, snum) &&
+ 	    !ns_capable(net->user_ns, CAP_NET_BIND_SERVICE))
+ 		goto out;
+ 
+diff --git a/net/ipv6/af_inet6.c b/net/ipv6/af_inet6.c
+index 11a20d5e477f..57a721425d3b 100644
+--- a/net/ipv6/af_inet6.c
++++ b/net/ipv6/af_inet6.c
+@@ -305,7 +305,8 @@ static int __inet6_bind(struct sock *sk, struct sockaddr *uaddr, int addr_len,
+ 	snum = ntohs(addr->sin6_port);
+ 	if (snum && inet_is_local_unbindable_port(net, snum))
+ 		return -EPERM;
+-	if (snum && inet_port_requires_bind_service(net, snum) &&
++	if (!(flags & BIND_NO_CAP_NET_BIND_SERVICE) &&
++	    snum && inet_port_requires_bind_service(net, snum) &&
+ 	    !ns_capable(net->user_ns, CAP_NET_BIND_SERVICE))
+ 		return -EACCES;
+ 
+@@ -450,6 +451,7 @@ int inet6_bind(struct socket *sock, struct sockaddr *uaddr, int addr_len)
+ {
+ 	struct sock *sk = sock->sk;
+ 	const struct proto *prot;
++	u32 flags = BIND_WITH_LOCK;
+ 	int err = 0;
+ 
+ 	prot = READ_ONCE(sk->sk_prot);
+@@ -463,11 +465,12 @@ int inet6_bind(struct socket *sock, struct sockaddr *uaddr, int addr_len)
+ 	/* BPF prog is run before any checks are done so that if the prog
+ 	 * changes context in a wrong way it will be caught.
+ 	 */
+-	err = BPF_CGROUP_RUN_PROG_INET6_BIND(sk, uaddr);
++	err = BPF_CGROUP_RUN_PROG_INET_BIND_LOCK(sk, uaddr,
++						 BPF_CGROUP_INET6_BIND, &flags);
+ 	if (err)
+ 		return err;
+ 
+-	return __inet6_bind(sk, uaddr, addr_len, BIND_WITH_LOCK);
++	return __inet6_bind(sk, uaddr, addr_len, flags);
+ }
+ EXPORT_SYMBOL(inet6_bind);
+ 
+-- 
+2.53.0
+

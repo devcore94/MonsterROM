@@ -1,4 +1,0 @@
-id=p3s_ksud
-name=p3s KernelSU Next userspace
-author=MonsterROM_NEXT, KernelSU-Next
-description=Stages UAPI 6 userspace for the p3s KernelSU Next kernel.

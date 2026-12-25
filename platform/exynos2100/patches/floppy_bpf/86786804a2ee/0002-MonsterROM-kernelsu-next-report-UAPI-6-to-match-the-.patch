@@ -1,0 +1,26 @@
+From 16b634dde46dec0e0b4156a2d87de22f0b118156 Mon Sep 17 00:00:00 2001
+From: MonsterROM Builder <monsterrom-builder@localhost>
+Date: Fri, 25 Dec 2026 10:45:00 +0100
+Subject: [PATCH 2/3] MonsterROM: kernelsu-next: report UAPI 6 to match the
+ bundled ksud
+
+---
+ drivers/ksunext/uapi/supercall.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/ksunext/uapi/supercall.h b/drivers/ksunext/uapi/supercall.h
+index 99a72ed4fc5e..0e1696cea5d2 100644
+--- a/drivers/ksunext/uapi/supercall.h
++++ b/drivers/ksunext/uapi/supercall.h
+@@ -13,7 +13,7 @@
+ // 5: add EVENT_SERVICES with a start/skip result
+ // 6: add KSU_IOCTL_LOOKUP_SYMBOLS and KSU_GET_INFO_FLAG_PREINIT; modules.rc and preinit may live under /metadata/vold/ksu
+ // 7: UID policy snapshots and change notifications
+-static const __u32 KERNEL_SU_UAPI_VERSION = 7;
++static const __u32 KERNEL_SU_UAPI_VERSION = 6; // additions of 7 are backwards compatible, match the bundled ksud
+ 
+ /* Magic numbers for reboot hook to install fd */
+ static const __u32 KSU_INSTALL_MAGIC1 = 0xDEADBEEF;
+-- 
+2.53.0
+
