@@ -57,7 +57,7 @@
     <string name="onerom_show_serial_title">Seriennummer anzeigen</string>
     <string name="onerom_show_phone_number_title">Telefonnummer anzeigen</string>
     <string name="monsterrom_build_codename">Build-Codename</string>
-    <string name="monsterrom_headline_title">Headline-Now-Bar aktivieren</string>
+    <string name="monsterrom_headline_title">[EXPERIMENTAL] Headline-Now-Bar aktivieren</string>
     <string name="monsterrom_headline_summary">Nutzt bei aktiviertem Schalter eine größere Statusleiste (100 px), mittig am Kameraloch ausgerichtet. Neustart erforderlich.</string>
 </resources>
 
