@@ -5,6 +5,13 @@
 # [
 source "$SRC_DIR/scripts/utils/build_utils.sh" || exit 1
 
+if [ -f "$SRC_DIR/unica/configs/version.sh" ]; then
+    # Always refresh ROM_VERSION so stale shell environments do not leak an old version.
+    # shellcheck source=/dev/null
+    source "$SRC_DIR/unica/configs/version.sh" || exit 1
+    export ROM_VERSION
+fi
+
 FORCE=false
 BUILD_ROM=false
 BUILD_TARGET_FILES=true
