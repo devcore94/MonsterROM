@@ -1,4 +1,4 @@
 id=nfc_settings
-name=Galaxy S21+ NFC antenna
+name=Exynos 2100 NFC antenna
 author=MonsterROM_NEXT
-description=Shows the t2s center antenna position in Samsung Settings.
+description=Shows the Exynos 2100 centre antenna position in Samsung Settings.
