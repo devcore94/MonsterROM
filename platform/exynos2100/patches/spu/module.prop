@@ -1,0 +1,4 @@
+id=spu
+name=SPU mount point
+author=MonsterROM_NEXT
+description=Adds the /spu mount point used by the exynos2100 vendor init scripts.
