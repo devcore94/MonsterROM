@@ -1,4 +1,4 @@
 id=exynos2100_vintf
 name=Exynos 2100 framework compatibility matrices
-author=MonsterROM_NEXT
+author=MonsterROM
 description=Installs the Exynos 2100 framework matrices for its vendor HALs and kernel.

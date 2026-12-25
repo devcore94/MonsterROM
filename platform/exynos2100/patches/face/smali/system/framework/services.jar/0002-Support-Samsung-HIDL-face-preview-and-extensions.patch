@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Support Samsung HIDL face preview, pause/resume, sehOnAuthenticated, and dual-template enrollment
 
 diff --git a/smali/com/android/server/biometrics/sensors/face/aidl/ISessionWrapper.smali b/smali/com/android/server/biometrics/sensors/face/aidl/ISessionWrapper.smali

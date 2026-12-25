@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Expose the hotspot modes supported by Exynos 2100
 
 diff --git a/smali_classes2/com/android/settings/Utils.smali b/smali_classes2/com/android/settings/Utils.smali

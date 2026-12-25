@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Offer the side key action when Secure Folder is installed
 
 diff --git a/smali_classes4/com/samsung/android/settings/usefulfeature/functionkey/FunctionKeyPreferenceController.smali b/smali_classes4/com/samsung/android/settings/usefulfeature/functionkey/FunctionKeyPreferenceController.smali

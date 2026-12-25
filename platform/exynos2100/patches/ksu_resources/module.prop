@@ -1,4 +1,4 @@
 id=ksu_resources
 name=KernelSU Manager root service resources
-author=MonsterROM_NEXT
+author=MonsterROM
 description=Uses the existing non-zygote resource fallback in the KernelSU Manager root service.

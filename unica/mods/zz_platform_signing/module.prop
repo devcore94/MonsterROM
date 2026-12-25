@@ -1,4 +1,4 @@
 id=platform_signing
 name=MonsterROM platform packages
-author=MonsterROM_NEXT
+author=MonsterROM
 description=Signs verified Samsung platform packages with the local MonsterROM key.

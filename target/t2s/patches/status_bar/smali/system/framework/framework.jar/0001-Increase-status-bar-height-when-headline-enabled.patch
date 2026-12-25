@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Use 98px portrait status bar height when Headline is enabled
 
 Keep stock status_bar_height_portrait whenever persist.sys.unica.headline

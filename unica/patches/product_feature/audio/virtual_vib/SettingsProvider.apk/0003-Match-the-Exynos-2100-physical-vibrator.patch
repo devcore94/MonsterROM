@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Match the Exynos 2100 physical vibrator
 
 diff --git a/smali/com/android/providers/settings/DatabaseHelper$1.smali b/smali/com/android/providers/settings/DatabaseHelper$1.smali

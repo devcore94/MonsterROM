@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Gate Headline and status bar cutout alignment on persist.sys.unica.headline
 
 Enable One UI Headline solely via persist.sys.unica.headline (ignoring

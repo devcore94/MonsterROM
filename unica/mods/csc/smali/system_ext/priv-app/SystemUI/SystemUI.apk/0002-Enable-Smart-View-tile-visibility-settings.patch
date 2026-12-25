@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Keep Smart View tile visibility configurable
 
 diff --git a/smali_classes4/com/android/systemui/QpRune.smali b/smali_classes4/com/android/systemui/QpRune.smali

@@ -1,5 +1,5 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
-Subject: [PATCH] Show the MonsterROM_NEXT build in software information
+From: MonsterROM <monsterrom@localhost>
+Subject: [PATCH] Show the MonsterROM build in software information
 
 diff --git a/res/xml/sec_software_info_settings.xml b/res/xml/sec_software_info_settings.xml
 --- a/res/xml/sec_software_info_settings.xml

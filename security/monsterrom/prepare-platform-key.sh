@@ -14,7 +14,7 @@ if [ ! -L "$SECURITY_DIR/local" ]; then
         trap 'rm -f "$STAGE/key.pem" "$STAGE/platform.pk8" "$STAGE/platform.x509.pem"; rmdir "$STAGE" 2>/dev/null || true' EXIT
         openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -out "$STAGE/key.pem" 2>/dev/null
         openssl req -new -x509 -sha256 -days 10000 -key "$STAGE/key.pem" \
-            -subj "/CN=MonsterROM_NEXT local platform/" -addext "basicConstraints=critical,CA:FALSE" \
+            -subj "/CN=MonsterROM local platform/" -addext "basicConstraints=critical,CA:FALSE" \
             -addext "keyUsage=critical,digitalSignature" -out "$STAGE/platform.x509.pem"
         openssl pkcs8 -topk8 -inform PEM -outform DER -nocrypt -in "$STAGE/key.pem" -out "$STAGE/platform.pk8"
         rm "$STAGE/key.pem"

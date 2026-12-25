@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Match the Exynos 2100 RecordAlive microphone modes
 
 diff --git a/smali_classes3/com/samsung/android/camera/mic/SemMultiMicManager.smali b/smali_classes3/com/samsung/android/camera/mic/SemMultiMicManager.smali

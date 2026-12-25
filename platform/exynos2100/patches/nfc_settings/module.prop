@@ -1,4 +1,4 @@
 id=nfc_settings
 name=Exynos 2100 NFC antenna
-author=MonsterROM_NEXT
+author=MonsterROM
 description=Shows the Exynos 2100 centre antenna position in Samsung Settings.

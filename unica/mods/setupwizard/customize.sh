@@ -4,7 +4,7 @@ SETUP_PATCH_DIR="$MODPATH/patches/system/priv-app/SecSetupWizard_Global/SecSetup
 SETUP_APK_DIR="$APKTOOL_DIR/system/priv-app/SecSetupWizard_Global/SecSetupWizard_Global.apk"
 
 APPLY_PATCH "system" "system/priv-app/SecSetupWizard_Global/SecSetupWizard_Global.apk" \
-    "$SETUP_PATCH_DIR/0001-Identify-MonsterROM_NEXT-in-the-beta-setup-wizard.patch"
+    "$SETUP_PATCH_DIR/0001-Identify-MonsterROM-in-the-beta-setup-wizard.patch"
 APPLY_PATCH "system" "system/priv-app/SecSetupWizard_Global/SecSetupWizard_Global.apk" \
     "$SETUP_PATCH_DIR/0002-Show-the-MonsterROM-notice-in-the-beta-setup-flow.patch"
 

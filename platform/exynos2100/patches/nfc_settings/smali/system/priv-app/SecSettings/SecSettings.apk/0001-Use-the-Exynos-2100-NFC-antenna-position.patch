@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Read the Exynos 2100 NFC antenna at the center position
 
 diff --git a/smali_classes4/com/samsung/android/settings/nfc/NfcAntennaGuideDialog.smali b/smali_classes4/com/samsung/android/settings/nfc/NfcAntennaGuideDialog.smali

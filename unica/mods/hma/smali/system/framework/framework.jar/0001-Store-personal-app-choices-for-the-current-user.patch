@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Store personal app visibility choices in per-user secure settings
 
 diff --git a/smali_classes7/io/mesalabs/unica/HideAppListUtils.smali b/smali_classes7/io/mesalabs/unica/HideAppListUtils.smali

@@ -1,5 +1,5 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
-Subject: [PATCH] Identify MonsterROM_NEXT on the beta welcome screens
+From: MonsterROM <monsterrom@localhost>
+Subject: [PATCH] Identify MonsterROM on the beta welcome screens
 
 diff --git a/res/layout/welcome_activity.xml b/res/layout/welcome_activity.xml
 --- a/res/layout/welcome_activity.xml

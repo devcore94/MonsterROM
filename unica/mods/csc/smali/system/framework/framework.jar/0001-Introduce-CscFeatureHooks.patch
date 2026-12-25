@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Restore the CSC feature hooks on One UI 9.5
 
 diff --git a/smali_classes6/android/os/SemSystemProperties.smali b/smali_classes6/android/os/SemSystemProperties.smali

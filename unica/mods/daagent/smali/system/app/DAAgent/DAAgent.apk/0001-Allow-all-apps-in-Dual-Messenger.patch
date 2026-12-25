@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Include installed user apps in the beta Dual Messenger lists
 
 diff --git a/AndroidManifest.xml b/AndroidManifest.xml

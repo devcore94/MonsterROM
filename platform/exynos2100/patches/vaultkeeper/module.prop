@@ -1,4 +1,4 @@
 id=vaultkeeper
 name=Exynos 2100 VaultKeeper client
-author=Samsung, MonsterROM_NEXT
+author=Samsung, MonsterROM
 description=Uses the stock Exynos 2100 HIDL 2.0 client for carrier provisioning.

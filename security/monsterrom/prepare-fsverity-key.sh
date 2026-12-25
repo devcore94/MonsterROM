@@ -12,7 +12,7 @@ if [ ! -d "$KEY_ROOT/fsverity" ]; then
     trap 'rm -rf -- "$STAGE"' EXIT
     openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -out "$STAGE/key.pem" 2>/dev/null
     openssl req -new -x509 -sha256 -days 10000 -key "$STAGE/key.pem" \
-        -subj "/CN=MonsterROM_NEXT fs-verity build manifest/" -addext "basicConstraints=critical,CA:FALSE" \
+        -subj "/CN=MonsterROM fs-verity build manifest/" -addext "basicConstraints=critical,CA:FALSE" \
         -addext "keyUsage=critical,digitalSignature" -out "$STAGE/manifest.x509.pem"
     openssl pkcs8 -topk8 -nocrypt -in "$STAGE/key.pem" -outform DER -out "$STAGE/manifest.pk8"
     rm "$STAGE/key.pem"

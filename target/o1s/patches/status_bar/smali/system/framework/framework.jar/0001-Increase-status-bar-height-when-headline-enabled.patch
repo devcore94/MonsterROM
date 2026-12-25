@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Use 100px portrait status bar height when Headline is enabled
 
 Keep stock status_bar_height_portrait (80px on o1s) whenever

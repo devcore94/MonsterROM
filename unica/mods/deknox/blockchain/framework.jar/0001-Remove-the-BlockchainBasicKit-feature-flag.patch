@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Remove the BlockchainBasicKit feature flag
 
 diff --git a/smali_classes6/com/samsung/android/ProductPackagesRune.smali b/smali_classes6/com/samsung/android/ProductPackagesRune.smali

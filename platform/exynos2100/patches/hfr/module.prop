@@ -1,4 +1,4 @@
 id=hfr
 name=Exynos 2100 HFR ARR fix
-author=MonsterROM_NEXT
+author=MonsterROM
 description=Disables Android 17 ARR render-frame-rate range votes on non-LTPO Exynos 2100 displays.

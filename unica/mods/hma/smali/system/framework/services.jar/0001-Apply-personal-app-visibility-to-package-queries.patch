@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Filter selected personal apps before the Android 17 package visibility cache
 
 diff --git a/smali_classes2/com/android/server/pm/AppsFilterBase.smali b/smali_classes2/com/android/server/pm/AppsFilterBase.smali

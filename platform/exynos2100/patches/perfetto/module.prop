@@ -1,4 +1,4 @@
 id=perfetto
 name=Exynos 2100 Perfetto transport
-author=MonsterROM_NEXT
+author=MonsterROM
 description=Starts traced with its local IPC sockets on Exynos 2100 devices.
