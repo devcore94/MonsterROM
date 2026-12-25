@@ -1,27 +1,22 @@
 From: MonsterROM_NEXT <monsterrom@localhost>
 Subject: [PATCH] Gate Headline and status bar cutout alignment on persist.sys.unica.headline
 
-Enable One UI Headline when persist.sys.unica.headline is true (in
-addition to persist.debug.sysui.headline) and apply the 20px bottom
+Enable One UI Headline solely via persist.sys.unica.headline (ignoring
+any stale persist.debug.sysui.headline value) and apply the 20px bottom
 padding on status_bar_contents and symmetric camera bottom margin
 fallback only while persist.sys.unica.headline is enabled.
 
 diff --git a/smali/com/android/systemui/SystemUIAppComponentFactoryBase.smali b/smali/com/android/systemui/SystemUIAppComponentFactoryBase.smali
 --- a/smali/com/android/systemui/SystemUIAppComponentFactoryBase.smali
 +++ b/smali/com/android/systemui/SystemUIAppComponentFactoryBase.smali
-@@ -112,6 +112,14 @@
+@@ -104,7 +104,7 @@
+ .method public final instantiateApplicationCompat(Ljava/lang/ClassLoader;Ljava/lang/String;)Landroid/app/Application;
+     .locals 3
  
-     move-result v0
- 
-+    if-nez v0, :cond_0
-+
+-    const-string/jumbo v0, "persist.debug.sysui.headline"
 +    const-string/jumbo v0, "persist.sys.unica.headline"
-+
-+    invoke-static {v0, v1}, Landroid/os/SystemProperties;->getBoolean(Ljava/lang/String;Z)Z
-+
-+    move-result v0
-+
-     if-nez v0, :cond_0
+ 
+     const/4 v1, 0x0
  
      invoke-static {}, Lcom/samsung/android/feature/SemFloatingFeature;->getInstance()Lcom/samsung/android/feature/SemFloatingFeature;
 diff --git a/smali_classes4/com/android/systemui/statusbar/phone/PhoneStatusBarViewController$gardener$1.smali b/smali_classes4/com/android/systemui/statusbar/phone/PhoneStatusBarViewController$gardener$1.smali
