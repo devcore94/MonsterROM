@@ -1,0 +1,128 @@
+From: UN1CA
+Subject: [PATCH] Use One UI 9.5 activity result and switch bar APIs
+
+R8 merged StartActivityForResult with another contract behind a class id,
+ActivityResult was rewritten in Kotlin with renamed fields, and
+SettingsActivity no longer hosts the main switch bar, so fragments have to
+inflate their own.
+
+---
+diff --git a/smali_classes4/io/mesalabs/unica/settings/keybox/KeyboxLoadPreferenceController$$ExternalSyntheticLambda0.smali b/smali_classes4/io/mesalabs/unica/settings/keybox/KeyboxLoadPreferenceController$$ExternalSyntheticLambda0.smali
+index fbf6e30..1c23bed 100644
+--- a/smali_classes4/io/mesalabs/unica/settings/keybox/KeyboxLoadPreferenceController$$ExternalSyntheticLambda0.smali
++++ b/smali_classes4/io/mesalabs/unica/settings/keybox/KeyboxLoadPreferenceController$$ExternalSyntheticLambda0.smali
+@@ -28,17 +28,17 @@
+ 
+     check-cast p1, Landroidx/activity/result/ActivityResult;
+ 
+-    iget v0, p1, Landroidx/activity/result/ActivityResult;->mResultCode:I
++    iget v0, p1, Landroidx/activity/result/ActivityResult;->resultCode:I
+ 
+     const/4 v1, -0x1
+ 
+     if-ne v0, v1, :cond_0
+ 
+-    iget-object v0, p1, Landroidx/activity/result/ActivityResult;->mData:Landroid/content/Intent;
++    iget-object v0, p1, Landroidx/activity/result/ActivityResult;->data:Landroid/content/Intent;
+ 
+     if-eqz v0, :cond_0
+ 
+-    iget-object p1, p1, Landroidx/activity/result/ActivityResult;->mData:Landroid/content/Intent;
++    iget-object p1, p1, Landroidx/activity/result/ActivityResult;->data:Landroid/content/Intent;
+ 
+     invoke-virtual {p1}, Landroid/content/Intent;->getData()Landroid/net/Uri;
+ 
+diff --git a/smali_classes4/io/mesalabs/unica/settings/keybox/KeyboxLoadPreferenceController.smali b/smali_classes4/io/mesalabs/unica/settings/keybox/KeyboxLoadPreferenceController.smali
+index 6a92ed8..d01fe30 100644
+--- a/smali_classes4/io/mesalabs/unica/settings/keybox/KeyboxLoadPreferenceController.smali
++++ b/smali_classes4/io/mesalabs/unica/settings/keybox/KeyboxLoadPreferenceController.smali
+@@ -23,7 +23,9 @@
+ 
+     new-instance p1, Landroidx/activity/result/contract/ActivityResultContracts$StartActivityForResult;
+ 
+-    invoke-direct {p1}, Landroidx/activity/result/contract/ActivityResultContracts$StartActivityForResult;-><init>()V
++    const/4 p2, 0x0
++
++    invoke-direct {p1, p2}, Landroidx/activity/result/contract/ActivityResultContracts$StartActivityForResult;-><init>(B)V
+ 
+     new-instance p2, Lio/mesalabs/unica/settings/keybox/KeyboxLoadPreferenceController$$ExternalSyntheticLambda0;
+ 
+diff --git a/smali_classes4/io/mesalabs/unica/settings/pif/PIFCustomPreferenceController$$ExternalSyntheticLambda0.smali b/smali_classes4/io/mesalabs/unica/settings/pif/PIFCustomPreferenceController$$ExternalSyntheticLambda0.smali
+index 05a40b2..0a3c602 100644
+--- a/smali_classes4/io/mesalabs/unica/settings/pif/PIFCustomPreferenceController$$ExternalSyntheticLambda0.smali
++++ b/smali_classes4/io/mesalabs/unica/settings/pif/PIFCustomPreferenceController$$ExternalSyntheticLambda0.smali
+@@ -28,17 +28,17 @@
+ 
+     check-cast p1, Landroidx/activity/result/ActivityResult;
+ 
+-    iget v0, p1, Landroidx/activity/result/ActivityResult;->mResultCode:I
++    iget v0, p1, Landroidx/activity/result/ActivityResult;->resultCode:I
+ 
+     const/4 v1, -0x1
+ 
+     if-ne v0, v1, :cond_0
+ 
+-    iget-object v0, p1, Landroidx/activity/result/ActivityResult;->mData:Landroid/content/Intent;
++    iget-object v0, p1, Landroidx/activity/result/ActivityResult;->data:Landroid/content/Intent;
+ 
+     if-eqz v0, :cond_0
+ 
+-    iget-object p1, p1, Landroidx/activity/result/ActivityResult;->mData:Landroid/content/Intent;
++    iget-object p1, p1, Landroidx/activity/result/ActivityResult;->data:Landroid/content/Intent;
+ 
+     invoke-virtual {p1}, Landroid/content/Intent;->getData()Landroid/net/Uri;
+ 
+diff --git a/smali_classes4/io/mesalabs/unica/settings/pif/PIFCustomPreferenceController.smali b/smali_classes4/io/mesalabs/unica/settings/pif/PIFCustomPreferenceController.smali
+index 22d3a99..e3ac22c 100644
+--- a/smali_classes4/io/mesalabs/unica/settings/pif/PIFCustomPreferenceController.smali
++++ b/smali_classes4/io/mesalabs/unica/settings/pif/PIFCustomPreferenceController.smali
+@@ -23,7 +23,9 @@
+ 
+     new-instance p1, Landroidx/activity/result/contract/ActivityResultContracts$StartActivityForResult;
+ 
+-    invoke-direct {p1}, Landroidx/activity/result/contract/ActivityResultContracts$StartActivityForResult;-><init>()V
++    const/4 p2, 0x0
++
++    invoke-direct {p1, p2}, Landroidx/activity/result/contract/ActivityResultContracts$StartActivityForResult;-><init>(B)V
+ 
+     new-instance p2, Lio/mesalabs/unica/settings/pif/PIFCustomPreferenceController$$ExternalSyntheticLambda0;
+ 
+diff --git a/smali_classes4/io/mesalabs/unica/settings/spoof/HideDeveloperStatusFragment.smali b/smali_classes4/io/mesalabs/unica/settings/spoof/HideDeveloperStatusFragment.smali
+index 666379e..12f0c0c 100644
+--- a/smali_classes4/io/mesalabs/unica/settings/spoof/HideDeveloperStatusFragment.smali
++++ b/smali_classes4/io/mesalabs/unica/settings/spoof/HideDeveloperStatusFragment.smali
+@@ -249,13 +249,31 @@
+ 
+     iput-object v1, p0, Lio/mesalabs/unica/settings/spoof/HideDeveloperStatusFragment;->mLoadingViewController:Lcom/android/settings/widget/LoadingViewController;
+ 
+-    invoke-virtual {p0}, Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/FragmentActivity;
++    iget-object p1, p0, Lio/mesalabs/unica/settings/spoof/HideDeveloperStatusFragment;->mContext:Landroid/content/Context;
++
++    invoke-static {p1}, Landroid/view/LayoutInflater;->from(Landroid/content/Context;)Landroid/view/LayoutInflater;
++
++    move-result-object p1
++
++    const-string p2, "layout"
++
++    const-string v0, "sec_settings_main_switch_bar"
++
++    invoke-static {p2, v0}, Lio/mesalabs/unica/utils/Utils;->getResourceId(Ljava/lang/String;Ljava/lang/String;)I
++
++    move-result p2
++
++    check-cast p3, Landroid/view/ViewGroup;
++
++    const/4 v0, 0x0
++
++    invoke-virtual {p1, p2, p3, v0}, Landroid/view/LayoutInflater;->inflate(ILandroid/view/ViewGroup;Z)Landroid/view/View;
+ 
+     move-result-object p1
+ 
+-    check-cast p1, Lcom/android/settings/SettingsActivity;
++    invoke-virtual {p3, p1, v0}, Landroid/view/ViewGroup;->addView(Landroid/view/View;I)V
+ 
+-    iget-object p1, p1, Lcom/android/settings/SettingsActivity;->mMainSwitch:Lcom/android/settings/widget/SettingsMainSwitchBar;
++    check-cast p1, Lcom/android/settings/widget/SettingsMainSwitchBar;
+ 
+     iput-object p1, p0, Lio/mesalabs/unica/settings/spoof/HideDeveloperStatusFragment;->mSwitchBar:Lcom/android/settings/widget/SettingsMainSwitchBar;
+ 

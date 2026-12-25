@@ -157,26 +157,28 @@ done < <(find "$MODPATH/SecSettings.apk" -type f)
 if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
     APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
         "$MODPATH/smali_sdk37/system/priv-app/SecSettings/SecSettings.apk/0002-Use-One-UI-9.5-settings-APIs.patch"
+    APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "$MODPATH/smali_sdk37/system/priv-app/SecSettings/SecSettings.apk/0003-Use-One-UI-9.5-activity-result-and-switch-bar-APIs.patch"
 fi
 
 # Add UN1CA Settings SearchIndexableData registrations
-LOG "- Patching \"smali/com/android/settingslib/search/SearchIndexableResourcesMobile.smali\" in /system/system/priv-app/SecSettings.apk"
-SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-    "smali/com/android/settingslib/search/SearchIndexableResourcesMobile.smali" "replaceall" \
-    '.class public final Lcom/android/settingslib/search/SearchIndexableResourcesMobile;' \
-    '.class public Lcom/android/settingslib/search/SearchIndexableResourcesMobile;' \
-    > /dev/null
-LOG "- Patching \"smali/com/android/settings/search/SearchFeatureProviderImpl\$\$ExternalSyntheticLambda0.smali\" in /system/system/priv-app/SecSettings.apk"
-SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-    "smali/com/android/settings/search/SearchFeatureProviderImpl\$\$ExternalSyntheticLambda0.smali" "replace" \
-    'invoke()Ljava/lang/Object;' \
-    'new-instance p0, Lcom/android/settingslib/search/SearchIndexableResourcesMobile;' \
-    'new-instance p0, Lio/mesalabs/unica/search/UnicaSearchIndexableResources;' \
-    > /dev/null
 if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
     APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
         "$MODPATH/smali_sdk37/system/priv-app/SecSettings/SecSettings.apk/0001-Use-Unica-search-index-resources.patch"
 else
+    LOG "- Patching \"smali/com/android/settingslib/search/SearchIndexableResourcesMobile.smali\" in /system/system/priv-app/SecSettings.apk"
+    SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "smali/com/android/settingslib/search/SearchIndexableResourcesMobile.smali" "replaceall" \
+        '.class public final Lcom/android/settingslib/search/SearchIndexableResourcesMobile;' \
+        '.class public Lcom/android/settingslib/search/SearchIndexableResourcesMobile;' \
+        > /dev/null
+    LOG "- Patching \"smali/com/android/settings/search/SearchFeatureProviderImpl\$\$ExternalSyntheticLambda0.smali\" in /system/system/priv-app/SecSettings.apk"
+    SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "smali/com/android/settings/search/SearchFeatureProviderImpl\$\$ExternalSyntheticLambda0.smali" "replace" \
+        'invoke()Ljava/lang/Object;' \
+        'new-instance p0, Lcom/android/settingslib/search/SearchIndexableResourcesMobile;' \
+        'new-instance p0, Lio/mesalabs/unica/search/UnicaSearchIndexableResources;' \
+        > /dev/null
     SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
         "smali/com/android/settings/search/SearchFeatureProviderImpl\$\$ExternalSyntheticLambda0.smali" "replace" \
         'invoke()Ljava/lang/Object;' \
