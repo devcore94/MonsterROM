@@ -1,0 +1,49 @@
+From: MonsterROM_NEXT <local>
+Subject: [PATCH] Request uncompressed downloads
+
+The client compares the bytes it reads with the Content-Length of a HEAD
+request. With gzip that is the compressed size, which is larger than the
+content for small files, so the download was rejected.
+
+diff --git a/smali/qz.smali b/smali/qz.smali
+index 372e37a..c9b8bb7 100644
+--- a/smali/qz.smali
++++ b/smali/qz.smali
+@@ -53,6 +53,19 @@
+ .end method
+ 
+ 
++.method public static b(Ljava/net/HttpURLConnection;)V
++    .locals 2
++
++    const-string v0, "Accept-Encoding"
++
++    const-string v1, "identity"
++
++    invoke-virtual {p0, v0, v1}, Ljava/net/URLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
++
++    return-void
++.end method
++
++
+ # virtual methods
+ .method public final a(Z)V
+     .locals 12
+@@ -261,6 +274,8 @@
+ 
+     invoke-virtual {v14, v15}, Ljava/net/HttpURLConnection;->setRequestMethod(Ljava/lang/String;)V
+ 
++    invoke-static {v14}, Lqz;->b(Ljava/net/HttpURLConnection;)V
++
+     invoke-virtual {v14, v3}, Ljava/net/HttpURLConnection;->setInstanceFollowRedirects(Z)V
+ 
+     invoke-virtual {v14}, Ljava/net/URLConnection;->connect()V
+@@ -546,6 +561,8 @@
+ 
+     iput-object v6, v1, Lqz;->e:Ljava/net/HttpURLConnection;
+ 
++    invoke-static {v6}, Lqz;->b(Ljava/net/HttpURLConnection;)V
++
+     iget-boolean v7, v1, Lqz;->l:Z
+ 
+     if-eqz v7, :cond_a

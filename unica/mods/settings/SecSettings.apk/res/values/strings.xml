@@ -55,7 +55,7 @@
     <string name="unica_ss_detection_title">Disable screen capture detection</string>
     <string name="unica_spoof_settings_title">Spoof settings</string>
     <string name="unica_ui_settings_title">UI settings</string>
-    <string name="unica_updates_title">UN1CA Updates</string>
+    <string name="unica_updates_title">MonsterROM Updates</string>
     <string name="unica_vulkan_summary">This is unstable and might cause issues!</string>
     <string name="unica_vulkan_title">Enable Vulkan renderer</string>
     <string name="monsterrom_hma_hint">Check the personal apps to hide from ordinary app queries when this switch is on. Android services, your launcher, device administrators, installers managing their own apps, and apps with full package inventory access keep their usual visibility.</string>

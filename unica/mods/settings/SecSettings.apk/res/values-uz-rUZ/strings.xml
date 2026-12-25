@@ -53,7 +53,7 @@
     <string name="unica_ss_detection_title">"Ekran yozuvini aniqlashni o'chirish"</string>
     <string name="unica_spoof_settings_title">Soxtalashtirish sozlamalari</string>
     <string name="unica_ui_settings_title">UI sozlamalari</string>
-    <string name="unica_updates_title">UN1CA Yangilanishlari</string>
+    <string name="unica_updates_title">MonsterROM Yangilanishlari</string>
     <string name="unica_vulkan_summary">Bu stabil emas va buzilishlarga olib kelishi mumkin!</string>
     <string name="unica_vulkan_title">Vulkan renderini yoqish</string>
 </resources>

@@ -13,8 +13,16 @@ EVAL "rm \"$WORK_DIR/system/system/etc/security/otacerts.zip\""
 EVAL "cd \"$SRC_DIR\"; zip -q \"$WORK_DIR/system/system/etc/security/otacerts.zip\" \"./security/unica_ota.x509.pem\""
 
 DECODE_APK "system" "system/priv-app/ChoiDujour/ChoiDujour.apk"
-APPLY_PATCH "system" "system/priv-app/ChoiDujour/ChoiDujour.apk"     "$MODPATH/patches/ChoiDujour.apk/0001-Route-update-checks-to-MonsterROM-feed.patch"
-APPLY_PATCH "system" "system/priv-app/ChoiDujour/ChoiDujour.apk"     "$MODPATH/patches/ChoiDujour.apk/0002-Brand-updater-as-MonsterROM.patch"
+for f in "$MODPATH/patches/ChoiDujour.apk/"*.patch; do
+    APPLY_PATCH "system" "system/priv-app/ChoiDujour/ChoiDujour.apk" "$f"
+done
+
+LOG "- Branding updater as MonsterROM"
+while IFS= read -r f; do
+    # "unica_settings" refers to the UN1CA Settings menu
+    EVAL "sed -i -e \"/unica_settings/b\" -e \"s/d'UN1CA/de MonsterROM/g\" -e \"s/UN1CA/MonsterROM/g\" \"$f\""
+done < <(grep -l -r "UN1CA" "$APKTOOL_DIR/system/priv-app/ChoiDujour/ChoiDujour.apk/res" --include="strings.xml")
+
 DECODE_APK "system" "system/priv-app/SecSettings/SecSettings.apk"
 
 if [ "$SOURCE_PLATFORM_SDK_VERSION" -eq 37 ]; then
