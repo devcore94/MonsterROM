@@ -88,6 +88,17 @@ fi
 
 MATCH_TARGET_AUDIO_FX_LIB "libaudiosaplus_sec_legacy.so" "lib_SoundAlive_play_plus_ver*.so"
 MATCH_TARGET_AUDIO_FX_LIB "libsamsungSoundbooster_plus_legacy.so" "lib_SoundBooster_ver*.so"
+# libaudiosaplus_sec_legacy.so might also link against the SoundAlive AlbumArt library
+for d in "lib" "lib64"; do
+    if [ ! -f "$WORK_DIR/system/system/$d/libaudiosaplus_sec_legacy.so" ]; then
+        continue
+    fi
+    while IFS= read -r f; do
+        if [ ! -f "$WORK_DIR/system/system/$d/$f" ]; then
+            ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/$d/$f" 0 0 644 "u:object_r:system_lib_file:s0"
+        fi
+    done < <(find "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/$d" -maxdepth 1 -name "lib_SoundAlive_AlbumArt_ver*.so" -printf "%f\n")
+done
 for d in "lib" "lib64"; do
     if [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/$d/libmysound_legacy.so" ]; then
         ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/$d/libmysound_legacy.so" 0 0 644 "u:object_r:system_lib_file:s0"
