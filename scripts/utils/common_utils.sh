@@ -479,7 +479,7 @@ DOWNLOAD_FILE()
     local OUTPUT="$2"
 
     mkdir -p "$(dirname "$OUTPUT")"
-    curl -L -# -o "$OUTPUT" "$URL"
+    curl -f -L -# --retry 5 --retry-delay 2 --retry-all-errors --connect-timeout 30 -o "$OUTPUT" "$URL"
     return $?
 }
 
