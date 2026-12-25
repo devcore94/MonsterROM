@@ -17,21 +17,41 @@ TARGET_FIRMWARE_PATH="$(cut -d "/" -f 1 -s <<< "$TARGET_FIRMWARE")_$(cut -d "/" 
 
 BUILD_APKS()
 {
-    local MAX_JOBS
+    local MAX_JOBS TOTAL_TARGETS PROGRESS_DIR
     MAX_JOBS="$(nproc)"
     [ "$MAX_JOBS" -gt "8" ] && MAX_JOBS="8"
 
     if [ -d "$APKTOOL_DIR" ]; then
+        TOTAL_TARGETS="$(find "$APKTOOL_DIR" -type d \( -name "*.apk" -o -name "*.jar" \) | wc -l)"
         LOG_STEP_IN true "Building APKs/JARs"
 
-        # shellcheck disable=SC2016
-        find "$APKTOOL_DIR" -type d \( -name "*.apk" -o -name "*.jar" \) -print0 | xargs -0 -I "{}" -P "$MAX_JOBS" \
-            bash -c '
-                FILE="${1/$APKTOOL_DIR\//}"
-                PARTITION="$(cut -d "/" -f 1 -s <<< "$FILE")"
-                [[ "$PARTITION" != "system" ]] && FILE="$(cut -d "/" -f 2- -s <<< "$FILE")"
-                "$SRC_DIR/scripts/apktool.sh" b -j "$2" "$PARTITION" "$FILE"
-            ' "bash" "{}" "$MAX_JOBS" || exit 1
+        if [ "$TOTAL_TARGETS" -gt 0 ]; then
+            PROGRESS_DIR="$(mktemp -d)"
+            echo "0" > "$PROGRESS_DIR/count"
+            touch "$PROGRESS_DIR/lock"
+
+            # shellcheck disable=SC2016
+            find "$APKTOOL_DIR" -type d \( -name "*.apk" -o -name "*.jar" \) -print0 | xargs -0 -I "{}" -P "$MAX_JOBS" \
+                bash -c '
+                    FILE="${1/$APKTOOL_DIR\//}"
+                    PARTITION="$(cut -d "/" -f 1 -s <<< "$FILE")"
+                    [[ "$PARTITION" != "system" ]] && FILE="$(cut -d "/" -f 2- -s <<< "$FILE")"
+                    "$SRC_DIR/scripts/apktool.sh" b -j "$2" "$PARTITION" "$FILE" || exit 1
+                    {
+                        flock 9
+                        DONE="$(cat "$3/count")"
+                        DONE=$((DONE + 1))
+                        echo "$DONE" > "$3/count"
+                        PCT=$(((DONE * 100) / $4))
+                        echo "  [$PCT%] ($DONE/$4) $FILE"
+                    } 9>"$3/lock"
+                ' "bash" "{}" "$MAX_JOBS" "$PROGRESS_DIR" "$TOTAL_TARGETS" || {
+                    rm -rf "$PROGRESS_DIR"
+                    exit 1
+                }
+
+            rm -rf "$PROGRESS_DIR"
+        fi
 
         LOG_STEP_OUT
     fi

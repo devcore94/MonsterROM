@@ -224,8 +224,8 @@ fi
 mkdir -p "$TMP_DIR/META-INF/com/google/android"
 cp -a "$SRC_DIR/prebuilts/bootable/deprecated-ota/updater" "$TMP_DIR/META-INF/com/google/android/update-binary"
 
-LOG "- Extracting target files"
-EVAL "unzip -o \"$TARGET_ZIP\" -d \"$TMP_DIR\"" || exit 1
+RUN_7Z_WITH_PROGRESS "- Extracting target files" 0 100 x -y -o"$TMP_DIR" "$TARGET_ZIP" || exit 1
+_FINISH_PROGRESS "- Extracting target files"
 
 BUILD_INFO="$(cat "$TMP_DIR/build_info.txt")"
 rm -f "$TMP_DIR/build_info.txt"
@@ -248,8 +248,8 @@ for p in $PARTITIONS_LIST; do
         continue
     fi
 
-    LOG "- Converting $p.img to $p.new.dat"
-    EVAL "img2sdat -o \"$TMP_DIR\" --tgt-block-map \"$TMP_DIR/$p.map\" \"$TMP_DIR/$p.img\"" || exit 1
+    RUN_IMG2SDAT_WITH_PROGRESS "- Converting $p.img to $p.new.dat" \
+        -o "$TMP_DIR" --tgt-block-map "$TMP_DIR/$p.map" "$TMP_DIR/$p.img" || exit 1
     rm -f "$TMP_DIR/$p.img" "$TMP_DIR/$p.map"
 
     if ! $DEBUG; then
@@ -282,14 +282,16 @@ if [ -f "$SRC_DIR/target/$TARGET_CODENAME/installer/customize.sh" ]; then
     LOG_STEP_OUT
 fi
 
-LOG "- Creating zip"
-EVAL "rm -f \"$TMP_DIR/rom.zip\"" || exit 1
 # https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/tools/releasetools/common.py#3601
 # https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/tools/releasetools/common.py#3609
 # https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/tools/releasetools/ota_utils.py#184
 # https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/tools/releasetools/ota_utils.py#186
-EVAL "cd \"$TMP_DIR\" && 7z a -tzip -mx=0 -mmt=$(nproc) $TMP_DIR/rom.zip -r *.patch.dat -ir!META-INF/com/android/* -i!*.new.dat.br" || exit 1
-EVAL "cd \"$TMP_DIR\" && 7z a -tzip -mx=3 -mmt=$(nproc) $TMP_DIR/rom.zip -r * -xr!META-INF/com/android/* -x!*.new.dat.br -x!*.patch.dat -x!rom.zip" || exit 1
+(
+    cd "$TMP_DIR" || exit 1
+    RUN_7Z_WITH_PROGRESS "- Creating zip" 0 50 a -tzip -mx=0 -mmt="$(nproc)" "$TMP_DIR/rom.zip" -r '*.patch.dat' '-ir!META-INF/com/android/*' '-i!*.new.dat.br' || exit 1
+    RUN_7Z_WITH_PROGRESS "- Creating zip" 50 100 a -tzip -mx=3 -mmt="$(nproc)" "$TMP_DIR/rom.zip" -r '*' '-xr!META-INF/com/android/*' '-x!*.new.dat.br' '-x!*.patch.dat' '-x!rom.zip' || exit 1
+) || exit 1
+_FINISH_PROGRESS "- Creating zip"
 
 if ! $DEBUG || $ROM_IS_OFFICIAL; then
     LOG "- Signing zip"
