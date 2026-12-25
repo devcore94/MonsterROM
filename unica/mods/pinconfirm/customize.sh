@@ -34,6 +34,7 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
     APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
         "$MODPATH/sdk37/SecSettings.apk/0002-Show-auto-confirm-for-four-digit-PINs.patch"
 else
+    # shellcheck disable=SC2016
     SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
         "$SETTINGS_SMALI_DIR/com/android/settings/password/ChooseLockPassword\$ChooseLockPasswordFragment.smali" "replace" \
         'handleNext$2()V' \

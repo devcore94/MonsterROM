@@ -12,7 +12,6 @@
 /vendor/firmware/SM-G998N/wifi/nvram_ES40_semco_c1 u:object_r:vendor_firmware_file:s0
 /vendor/firmware/SM-G998N/AP_AUDIO_SLSI\.bin u:object_r:vendor_firmware_file:s0
 /vendor/firmware/SM-G998N/APDV_AUDIO_SLSI\.bin u:object_r:vendor_firmware_file:s0
-/vendor/firmware/SM-G998N/APDV_AUDIO_SLSI\.bin u:object_r:vendor_firmware_file:s0
 /vendor/firmware/SM-G998N/bt_vendor_rf\.xml u:object_r:vendor_firmware_file:s0
 /vendor/firmware/SM-G998N/calliope_sram\.bin u:object_r:vendor_firmware_file:s0
 /vendor/firmware/SM-G998N/dsp_master\.bin u:object_r:vendor_firmware_file:s0

@@ -69,6 +69,7 @@ PATCH_CRASHRECOVERY_APEX()
 
     # Use the unmodified UN1CA APK/JAR pipeline with private paths. Do not
     # register this temporary JAR decode in the outer framework rebuild queue.
+    # shellcheck disable=SC2030
     export WORK_DIR="$STAGE/work" APKTOOL_DIR="$STAGE/apktool" TOOLS_DIR="$STAGE/tools"
     mkdir -p "$WORK_DIR/system/system/framework" "$TOOLS_DIR/apktool/framework" || return 1
     cp "$REAL_WORK_DIR/system/system/build.prop" "$WORK_DIR/system/system/build.prop" || return 1
@@ -83,11 +84,11 @@ PATCH_CRASHRECOVERY_APEX()
     rm -f "$IMAGE" || return 1
     "$SRC_DIR/scripts/build_fs_image.sh" ext4 --no-avb -o "$IMAGE" -p system \
         "$PAYLOAD" "$STAGE/file_contexts" "$STAGE/fs_config" || return 1
-    grep -Fxq "$LOST_FOUND_CONFIG" "$STAGE/fs_config" &&
-        grep -Fxq "$LOST_FOUND_CONTEXT" "$STAGE/file_contexts" || {
-            ABORT "Crashrecovery lost+found metadata changed during image build"
-            return 1
-        }
+    if ! grep -Fxq "$LOST_FOUND_CONFIG" "$STAGE/fs_config" ||
+            ! grep -Fxq "$LOST_FOUND_CONTEXT" "$STAGE/file_contexts"; then
+        ABORT "Crashrecovery lost+found metadata changed during image build"
+        return 1
+    fi
     TMPDIR="$STAGE" perl "$SRC_DIR/unica/patches/bluetooth/runtime.pl" \
         payload verify "$IMAGE" "$PAYLOAD" "$STAGE/fs_config" "$STAGE/file_contexts" || return 1
     SALT="$(sha256sum "$STAGE/apex/unknown/apex_manifest.pb" | cut -d ' ' -f 1)" || return 1
@@ -137,6 +138,7 @@ PATCH_CRASHRECOVERY_APEX()
     LOG "- RescueParty disabled in the signed One UI 9.5 Mainline implementation"
 )
 
+# shellcheck disable=SC2031
 if [ -f "$WORK_DIR/system/system/apex/com.google.android.crashrecovery_compressed.apex" ]; then
     PATCH_CRASHRECOVERY_APEX || return 1
 else

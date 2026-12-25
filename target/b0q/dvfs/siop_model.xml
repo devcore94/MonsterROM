@@ -395,7 +395,7 @@
 
         <scenario name="NRmmW" tempType="SKIN" priority="1" >
             <limiter name="NRscg"   temp="400:410:430" value="-1:6:10" />
-            <limiter name="NRscgSub"temp="400:410:430" value="-1:6:10" />
+            <limiter name="NRscgSub" temp="400:410:430" value="-1:6:10" />
         </scenario>
 
         <scenario_group name="GameThermalCpuControl" tempType="SKIN" >
