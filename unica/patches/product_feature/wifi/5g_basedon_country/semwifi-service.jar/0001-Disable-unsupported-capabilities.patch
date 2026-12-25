@@ -1,6 +1,6 @@
-From a7978d67ef33505994a80003a32e89d0e9b45bb2 Mon Sep 17 00:00:00 2001
-From: ditternation <ditternation@outlook.com>
-Date: Wed, 30 Sep 2026 17:27:38 +0200
+From aa64e59269a94d53701eba6be1e62856dbebcf53 Mon Sep 17 00:00:00 2001
+From: MonsterROM Builder <monsterrom-builder@localhost>
+Date: Fri, 25 Dec 2026 10:23:01 +0100
 Subject: [PATCH] Match hotspot capabilities to target
 
 ---
@@ -8,12 +8,12 @@ Subject: [PATCH] Match hotspot capabilities to target
  1 file changed, 1 insertion(+), 3 deletions(-)
 
 diff --git a/smali/com/samsung/android/server/wifi/ap/SemWifiApServiceImpl.smali b/smali/com/samsung/android/server/wifi/ap/SemWifiApServiceImpl.smali
-index b2225a2..d8e0b14 100644
+index 4f21f31..b189dc0 100644
 --- a/smali/com/samsung/android/server/wifi/ap/SemWifiApServiceImpl.smali
 +++ b/smali/com/samsung/android/server/wifi/ap/SemWifiApServiceImpl.smali
-@@ -13946,9 +13946,7 @@
+@@ -14774,9 +14774,7 @@
  
-     :cond_2
+     :cond_4
      :goto_0
 -    invoke-virtual {p0}, Lcom/samsung/android/server/wifi/ap/SemWifiApServiceImpl;->isRegionFor5GCountry()Z
 -
