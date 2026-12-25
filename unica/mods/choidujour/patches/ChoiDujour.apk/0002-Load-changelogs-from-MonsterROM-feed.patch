@@ -14,7 +14,7 @@ index 4c3e576..da802d5 100644
 -    invoke-static {v12, v13}, Lpj;->p(J)Ljava/lang/String;
 -
 -    move-result-object v9
-+    const-string v9, "https://raw.githubusercontent.com/devcore94/MonsterROM/seventeen/unica/mods/choidujour/updates/"
++    const-string v9, "https://raw.githubusercontent.com/devcore94/MonsterROM/seventeenQPR2/unica/mods/choidujour/updates/"
  
      invoke-direct {v2, v9}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
  

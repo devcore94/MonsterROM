@@ -14,7 +14,7 @@ diff --git a/smali/t81.smali b/smali/t81.smali
 -    invoke-static {v3, v4}, Lpj;->p(J)Ljava/lang/String;
 -
 -    move-result-object v3
-+    const-string v3, "https://raw.githubusercontent.com/devcore94/MonsterROM/seventeen/unica/mods/choidujour/manifest.json"
++    const-string v3, "https://raw.githubusercontent.com/devcore94/MonsterROM/seventeenQPR2/unica/mods/choidujour/manifest.json"
  
      const-wide v4, 0x5c18d946d5d38297L    # 4.5152560953963423E135
  
@@ -33,7 +33,7 @@ diff --git a/smali/org/lineageos/updater/UpdatesCheckReceiver.smali b/smali/org/
 -    invoke-static {p0, p1}, Lpj;->p(J)Ljava/lang/String;
 -
 -    move-result-object p0
-+    const-string p0, "https://raw.githubusercontent.com/devcore94/MonsterROM/seventeen/unica/mods/choidujour/manifest.json"
++    const-string p0, "https://raw.githubusercontent.com/devcore94/MonsterROM/seventeenQPR2/unica/mods/choidujour/manifest.json"
  
      filled-new-array {p0}, [Ljava/lang/String;
  

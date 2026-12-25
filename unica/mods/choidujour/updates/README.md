@@ -1,6 +1,6 @@
 # Releasing an update
 
-MonsterROM Updates reads these files from the `seventeen` branch of `devcore94/MonsterROM`:
+MonsterROM Updates reads these files from the `seventeenQPR2` branch of `devcore94/MonsterROM`:
 
 - `unica/mods/choidujour/manifest.json`: the available builds
 - `unica/mods/choidujour/updates/<ro.unica.version>.txt`: the plain text changelog of a build
@@ -16,4 +16,4 @@ To release an update:
    ```
 
 4. Upload the files listed in the manifest to that release: the parts in `out/ota`, and the zips which didn't need to be split.
-5. Push `manifest.json` and the changelog to `seventeen`. Do this last, or the app will offer files which don't exist yet.
+5. Push `manifest.json` and the changelog to `seventeenQPR2`. Do this last, or the app will offer files which don't exist yet.
