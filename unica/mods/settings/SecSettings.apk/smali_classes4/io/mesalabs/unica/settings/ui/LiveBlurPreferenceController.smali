@@ -59,45 +59,11 @@
 
     if-nez v1, :done
 
-    new-instance v1, Landroid/app/AlertDialog$Builder;
+    invoke-static {v0}, Lio/mesalabs/unica/utils/Utils;->createRebootDialog(Landroid/content/Context;)Landroidx/appcompat/app/AlertDialog;
 
-    invoke-direct {v1, v0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+    move-result-object v1
 
-    const-string v0, "unica_dialog_reboot_title"
-
-    invoke-direct {p0, v0}, Lio/mesalabs/unica/settings/ui/LiveBlurPreferenceController;->getStringId(Ljava/lang/String;)I
-
-    move-result v0
-
-    invoke-virtual {v1, v0}, Landroid/app/AlertDialog$Builder;->setTitle(I)V
-
-    const-string v0, "unica_dialog_reboot_msg"
-
-    invoke-direct {p0, v0}, Lio/mesalabs/unica/settings/ui/LiveBlurPreferenceController;->getStringId(Ljava/lang/String;)I
-
-    move-result v0
-
-    invoke-virtual {v1, v0}, Landroid/app/AlertDialog$Builder;->setMessage(I)V
-
-    const-string v0, "unica_dialog_reboot_negative"
-
-    invoke-direct {p0, v0}, Lio/mesalabs/unica/settings/ui/LiveBlurPreferenceController;->getStringId(Ljava/lang/String;)I
-
-    move-result v0
-
-    const/4 v2, 0x0
-
-    invoke-virtual {v1, v0, v2}, Landroid/app/AlertDialog$Builder;->setNegativeButton(ILandroid/content/DialogInterface$OnClickListener;)V
-
-    const-string v0, "unica_dialog_reboot_positive"
-
-    invoke-direct {p0, v0}, Lio/mesalabs/unica/settings/ui/LiveBlurPreferenceController;->getStringId(Ljava/lang/String;)I
-
-    move-result v0
-
-    invoke-virtual {v1, v0, p0}, Landroid/app/AlertDialog$Builder;->setPositiveButton(ILandroid/content/DialogInterface$OnClickListener;)V
-
-    invoke-virtual {v1}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+    invoke-virtual {v1}, Landroid/app/Dialog;->show()V
 
     :done
     return-void
