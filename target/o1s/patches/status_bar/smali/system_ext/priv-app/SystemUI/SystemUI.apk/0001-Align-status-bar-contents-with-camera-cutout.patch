@@ -147,3 +147,74 @@ diff --git a/smali_classes4/com/android/systemui/statusbar/phone/KeyguardStatusB
  
 +    :goto_hl_ksb3
      invoke-virtual {v1, v2, v0, v3, p0}, Landroid/view/ViewGroup;->setPaddingRelative(IIII)V
+diff --git a/smali_classes4/com/android/systemui/statusbar/events/PrivacyDotViewControllerImpl.smali b/smali_classes4/com/android/systemui/statusbar/events/PrivacyDotViewControllerImpl.smali
+--- a/smali_classes4/com/android/systemui/statusbar/events/PrivacyDotViewControllerImpl.smali
++++ b/smali_classes4/com/android/systemui/statusbar/events/PrivacyDotViewControllerImpl.smali
+@@ -1785,6 +1785,20 @@
+     move-object v12, v6
+ 
+     :goto_b
+-    invoke-virtual {v12, v8, v2, v8, v8}, Landroid/view/View;->setPadding(IIII)V
++    invoke-static {}, Lcom/android/systemui/headline/shared/StatusBarHeadline;->isEnabled()Z
++
++    move-result v13
++
++    if-eqz v13, :cond_hl_pd1
++
++    const/16 v13, 0x14
++
++    goto :goto_hl_pd1
++
++    :cond_hl_pd1
++    move v13, v8
++
++    :goto_hl_pd1
++    invoke-virtual {v12, v8, v2, v8, v13}, Landroid/view/View;->setPadding(IIII)V
+ 
+     iget-object v12, p0, Lcom/android/systemui/statusbar/events/PrivacyDotViewControllerImpl;->tl:Landroid/view/View;
+@@ -1897,6 +1909,20 @@
+     move-object v12, v6
+ 
+     :goto_13
+-    invoke-virtual {v12, v8, v2, v8, v8}, Landroid/view/View;->setPadding(IIII)V
++    invoke-static {}, Lcom/android/systemui/headline/shared/StatusBarHeadline;->isEnabled()Z
++
++    move-result v13
++
++    if-eqz v13, :cond_hl_pd2
++
++    const/16 v13, 0x14
++
++    goto :goto_hl_pd2
++
++    :cond_hl_pd2
++    move v13, v8
++
++    :goto_hl_pd2
++    invoke-virtual {v12, v8, v2, v8, v13}, Landroid/view/View;->setPadding(IIII)V
+ 
+     iget-object v12, p0, Lcom/android/systemui/statusbar/events/PrivacyDotViewControllerImpl;->tr:Landroid/view/View;
+@@ -2683,6 +2707,22 @@
+ 
+     const/4 v2, 0x0
+ 
+-    invoke-virtual {v1, v2, p2, v2, v2}, Landroid/view/View;->setPadding(IIII)V
++    if-nez p1, :cond_hl_pdr
++
++    invoke-static {}, Lcom/android/systemui/headline/shared/StatusBarHeadline;->isEnabled()Z
++
++    move-result v3
++
++    if-eqz v3, :cond_hl_pdr
++
++    const/16 v3, 0x14
++
++    goto :goto_hl_pdr
++
++    :cond_hl_pdr
++    move v3, v2
++
++    :goto_hl_pdr
++    invoke-virtual {v1, v2, p2, v2, v3}, Landroid/view/View;->setPadding(IIII)V
+ 
+     invoke-virtual {p0, v1}, Lcom/android/systemui/statusbar/events/PrivacyDotViewControllerImpl;->cornerForView(Landroid/view/View;)Lcom/android/systemui/statusbar/events/PrivacyDotCorner;

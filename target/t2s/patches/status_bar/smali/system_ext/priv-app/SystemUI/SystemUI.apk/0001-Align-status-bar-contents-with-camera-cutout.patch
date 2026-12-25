@@ -1,0 +1,221 @@
+From: MonsterROM_NEXT <monsterrom@localhost>
+Subject: [PATCH] Gate Headline and status bar cutout alignment on persist.sys.unica.headline
+
+Enable One UI Headline when persist.sys.unica.headline is true (in
+addition to persist.debug.sysui.headline) and apply the 18px bottom
+padding on status_bar_contents, KeyguardStatusBarView, and portrait
+PrivacyDotView corners plus the symmetric camera bottom margin fallback
+only while persist.sys.unica.headline is enabled.
+
+diff --git a/smali/com/android/systemui/SystemUIAppComponentFactoryBase.smali b/smali/com/android/systemui/SystemUIAppComponentFactoryBase.smali
+--- a/smali/com/android/systemui/SystemUIAppComponentFactoryBase.smali
++++ b/smali/com/android/systemui/SystemUIAppComponentFactoryBase.smali
+@@ -112,6 +112,14 @@
+ 
+     move-result v0
+ 
++    if-nez v0, :cond_0
++
++    const-string/jumbo v0, "persist.sys.unica.headline"
++
++    invoke-static {v0, v1}, Landroid/os/SystemProperties;->getBoolean(Ljava/lang/String;Z)Z
++
++    move-result v0
++
+     if-nez v0, :cond_0
+ 
+     invoke-static {}, Lcom/samsung/android/feature/SemFloatingFeature;->getInstance()Lcom/samsung/android/feature/SemFloatingFeature;
+diff --git a/smali_classes4/com/android/systemui/statusbar/phone/PhoneStatusBarViewController$gardener$1.smali b/smali_classes4/com/android/systemui/statusbar/phone/PhoneStatusBarViewController$gardener$1.smali
+--- a/smali_classes4/com/android/systemui/statusbar/phone/PhoneStatusBarViewController$gardener$1.smali
++++ b/smali_classes4/com/android/systemui/statusbar/phone/PhoneStatusBarViewController$gardener$1.smali
+@@ -207,7 +207,23 @@
+ 
+     const/4 v1, 0x0
+ 
+-    invoke-virtual {p0, v2, v1, p2, v1}, Landroid/view/ViewGroup;->setPadding(IIII)V
++    const-string/jumbo v3, "persist.sys.unica.headline"
++
++    invoke-static {v3, v1}, Landroid/os/SystemProperties;->getBoolean(Ljava/lang/String;Z)Z
++
++    move-result v3
++
++    if-eqz v3, :cond_hl_pad
++
++    const/16 v3, 0x12
++
++    goto :goto_hl_pad
++
++    :cond_hl_pad
++    move v3, v1
++
++    :goto_hl_pad
++    invoke-virtual {p0, v2, v1, p2, v3}, Landroid/view/ViewGroup;->setPadding(IIII)V
+ 
+     :cond_3
+     iget p0, v0, Lcom/android/systemui/statusbar/phone/PhoneStatusBarViewControllerExt;->viewConfigurationDisplayId:I
+diff --git a/smali_classes4/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRootKt$StatusBarRoot$4$1$listener$1.smali b/smali_classes4/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRootKt$StatusBarRoot$4$1$listener$1.smali
+--- a/smali_classes4/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRootKt$StatusBarRoot$4$1$listener$1.smali
++++ b/smali_classes4/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRootKt$StatusBarRoot$4$1$listener$1.smali
+@@ -64,6 +64,19 @@
+     move v2, v1
+ 
+     :goto_1
++    if-gtz v2, :cond_sym
++
++    const-string/jumbo v3, "persist.sys.unica.headline"
++
++    invoke-static {v3, v1}, Landroid/os/SystemProperties;->getBoolean(Ljava/lang/String;Z)Z
++
++    move-result v3
++
++    if-eqz v3, :cond_sym
++
++    move v2, v0
++
++    :cond_sym
+     invoke-static {v0, v2}, Ljava/lang/Math;->min(II)I
+ 
+     move-result v3
+diff --git a/smali_classes4/com/android/systemui/statusbar/phone/KeyguardStatusBarView.smali b/smali_classes4/com/android/systemui/statusbar/phone/KeyguardStatusBarView.smali
+--- a/smali_classes4/com/android/systemui/statusbar/phone/KeyguardStatusBarView.smali
++++ b/smali_classes4/com/android/systemui/statusbar/phone/KeyguardStatusBarView.smali
+@@ -786,10 +786,22 @@
+ 
+     move-result v3
+ 
++    invoke-static {}, Lcom/android/systemui/headline/shared/StatusBarHeadline;->isEnabled()Z
++
++    move-result v4
++
++    if-eqz v4, :cond_hl_ksb1
++
++    const/16 v4, 0x12
++
++    goto :goto_hl_ksb1
++
++    :cond_hl_ksb1
+     iget-object v4, p0, Lcom/android/systemui/statusbar/phone/KeyguardStatusBarView;->mStatusIconArea:Landroid/view/ViewGroup;
+ 
+     invoke-virtual {v4}, Landroid/view/ViewGroup;->getPaddingBottom()I
+ 
+     move-result v4
+ 
++    :goto_hl_ksb1
+     invoke-virtual {v1, v2, v0, v3, v4}, Landroid/view/ViewGroup;->setPaddingRelative(IIII)V
+@@ -808,10 +818,22 @@
+ 
+     move-result v3
+ 
++    invoke-static {}, Lcom/android/systemui/headline/shared/StatusBarHeadline;->isEnabled()Z
++
++    move-result v4
++
++    if-eqz v4, :cond_hl_ksb2
++
++    const/16 v4, 0x12
++
++    goto :goto_hl_ksb2
++
++    :cond_hl_ksb2
+     iget-object v4, p0, Lcom/android/systemui/statusbar/phone/KeyguardStatusBarView;->mCarrierLabel:Landroid/widget/TextView;
+ 
+     invoke-virtual {v4}, Landroid/widget/TextView;->getPaddingBottom()I
+ 
+     move-result v4
+ 
++    :goto_hl_ksb2
+     invoke-virtual {v1, v2, v0, v3, v4}, Landroid/widget/TextView;->setPaddingRelative(IIII)V
+@@ -831,10 +851,22 @@
+ 
+     move-result v3
+ 
++    invoke-static {}, Lcom/android/systemui/headline/shared/StatusBarHeadline;->isEnabled()Z
++
++    move-result v4
++
++    if-eqz v4, :cond_hl_ksb3
++
++    const/16 p0, 0x12
++
++    goto :goto_hl_ksb3
++
++    :cond_hl_ksb3
+     iget-object p0, p0, Lcom/android/systemui/statusbar/phone/KeyguardStatusBarView;->mAgentIconPlaceholder:Landroid/view/ViewGroup;
+ 
+     invoke-virtual {p0}, Landroid/view/ViewGroup;->getPaddingBottom()I
+ 
+     move-result p0
+ 
++    :goto_hl_ksb3
+     invoke-virtual {v1, v2, v0, v3, p0}, Landroid/view/ViewGroup;->setPaddingRelative(IIII)V
+diff --git a/smali_classes4/com/android/systemui/statusbar/events/PrivacyDotViewControllerImpl.smali b/smali_classes4/com/android/systemui/statusbar/events/PrivacyDotViewControllerImpl.smali
+--- a/smali_classes4/com/android/systemui/statusbar/events/PrivacyDotViewControllerImpl.smali
++++ b/smali_classes4/com/android/systemui/statusbar/events/PrivacyDotViewControllerImpl.smali
+@@ -1785,6 +1785,20 @@
+     move-object v12, v6
+ 
+     :goto_b
+-    invoke-virtual {v12, v8, v2, v8, v8}, Landroid/view/View;->setPadding(IIII)V
++    invoke-static {}, Lcom/android/systemui/headline/shared/StatusBarHeadline;->isEnabled()Z
++
++    move-result v13
++
++    if-eqz v13, :cond_hl_pd1
++
++    const/16 v13, 0x12
++
++    goto :goto_hl_pd1
++
++    :cond_hl_pd1
++    move v13, v8
++
++    :goto_hl_pd1
++    invoke-virtual {v12, v8, v2, v8, v13}, Landroid/view/View;->setPadding(IIII)V
+ 
+     iget-object v12, p0, Lcom/android/systemui/statusbar/events/PrivacyDotViewControllerImpl;->tl:Landroid/view/View;
+@@ -1897,6 +1909,20 @@
+     move-object v12, v6
+ 
+     :goto_13
+-    invoke-virtual {v12, v8, v2, v8, v8}, Landroid/view/View;->setPadding(IIII)V
++    invoke-static {}, Lcom/android/systemui/headline/shared/StatusBarHeadline;->isEnabled()Z
++
++    move-result v13
++
++    if-eqz v13, :cond_hl_pd2
++
++    const/16 v13, 0x12
++
++    goto :goto_hl_pd2
++
++    :cond_hl_pd2
++    move v13, v8
++
++    :goto_hl_pd2
++    invoke-virtual {v12, v8, v2, v8, v13}, Landroid/view/View;->setPadding(IIII)V
+ 
+     iget-object v12, p0, Lcom/android/systemui/statusbar/events/PrivacyDotViewControllerImpl;->tr:Landroid/view/View;
+@@ -2683,6 +2707,22 @@
+ 
+     const/4 v2, 0x0
+ 
+-    invoke-virtual {v1, v2, p2, v2, v2}, Landroid/view/View;->setPadding(IIII)V
++    if-nez p1, :cond_hl_pdr
++
++    invoke-static {}, Lcom/android/systemui/headline/shared/StatusBarHeadline;->isEnabled()Z
++
++    move-result v3
++
++    if-eqz v3, :cond_hl_pdr
++
++    const/16 v3, 0x12
++
++    goto :goto_hl_pdr
++
++    :cond_hl_pdr
++    move v3, v2
++
++    :goto_hl_pdr
++    invoke-virtual {v1, v2, p2, v2, v3}, Landroid/view/View;->setPadding(IIII)V
+ 
+     invoke-virtual {p0, v1}, Lcom/android/systemui/statusbar/events/PrivacyDotViewControllerImpl;->cornerForView(Landroid/view/View;)Lcom/android/systemui/statusbar/events/PrivacyDotCorner;
