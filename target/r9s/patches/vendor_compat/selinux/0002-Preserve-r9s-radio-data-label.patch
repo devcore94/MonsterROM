@@ -1,0 +1,17 @@
+Subject: [PATCH] Preserve the r9s radio data label
+
+The donor platform and r9s vendor both label the same radio-data path with
+different types. Android loads the r9s vendor contexts after the platform
+contexts, so the existing effective label is radio_data_file. Remove the
+shadowed platform entry and retain the target vendor's label.
+
+--- a/plat_file_contexts
++++ b/plat_file_contexts
+@@ -737,7 +737,6 @@
+ /data/misc/uprobestats-configs(/.*)?      u:object_r:uprobestats_configs_data_file:s0
+ /data/misc/prereboot(/.*)?      u:object_r:prereboot_data_file:s0
+ /data/misc/profcollectd(/.*)?   u:object_r:profcollectd_data_file:s0
+-/data/misc/radio(/.*)?          u:object_r:radio_core_data_file:s0
+ /data/misc/recovery(/.*)?       u:object_r:recovery_data_file:s0
+ /data/misc/shared_relro(/.*)?   u:object_r:shared_relro_file:s0
+ /data/misc/sms(/.*)?            u:object_r:radio_data_file:s0

@@ -1,0 +1,4 @@
+id=privacy_display
+name=Privacy display compatibility
+author=UN1CA
+description=Keeps the S26 privacy display feature disabled on Exynos 2100 panels.

@@ -1,4 +1,0 @@
-id=p3s_radio_cellinfo
-name=p3s HIDL 1.5 cell information
-author=MonsterROM_NEXT
-description=Returns an empty list when the modem reports zero cell records.

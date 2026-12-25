@@ -1,0 +1,11 @@
+Subject: [PATCH] Restore o1s Wi-Fi SAP property context
+
+Use the existing public Wi-Fi property type so the o1s macloader can
+set its hotspot interface while current readers remain permitted.
+
+--- a/system_ext_property_contexts
++++ b/system_ext_property_contexts
+@@ -745,2 +745,3 @@
+ # SEANDROID-4430 / changing from exported_wifi_prop to wifi_log_prop
++ro.vendor.wifi.sap.interface                         u:object_r:wifi_log_prop:s0 exact string
+ vendor.wifi.dualconcurrent.interface                 u:object_r:wifi_log_prop:s0

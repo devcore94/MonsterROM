@@ -1,0 +1,22 @@
+From: UN1CA
+Subject: [PATCH] Disable unsupported S26 privacy display on Exynos 2100
+
+Exynos 2100 devices have no privacy display panel and its floating feature is disabled.
+The S26 service hardcodes the feature on and crashes at boot phase 500 when
+the absent privacy brightness table is compared with the Exynos 2100 nits table.
+
+---
+diff --git a/smali/com/android/server/power/PowerManagerUtil.smali b/smali/com/android/server/power/PowerManagerUtil.smali
+--- a/smali/com/android/server/power/PowerManagerUtil.smali
++++ b/smali/com/android/server/power/PowerManagerUtil.smali
+@@ -997,7 +997,9 @@
+     :goto_1a
+     sput-boolean v0, Lcom/android/server/power/PowerManagerUtil;->SEC_FEATURE_DISPLAY_STATE_CONCURRENCY:Z
+ 
+-    sput-boolean v3, Lcom/android/server/power/PowerManagerUtil;->SEC_FEATURE_SUPPORT_PRIVACY_DISPLAY:Z
++    const/4 v0, 0x0
++
++    sput-boolean v0, Lcom/android/server/power/PowerManagerUtil;->SEC_FEATURE_SUPPORT_PRIVACY_DISPLAY:Z
+ 
+     invoke-static {}, Lcom/samsung/android/feature/SemFloatingFeature;->getInstance()Lcom/samsung/android/feature/SemFloatingFeature;
+ 

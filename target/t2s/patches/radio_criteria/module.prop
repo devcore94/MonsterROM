@@ -1,4 +1,0 @@
-id=t2s_radio_criteria
-name=t2s radio signal reporting
-author=MonsterROM_NEXT
-description=Sends each signal threshold as a separate request on the t2s HIDL 1.5 radio.

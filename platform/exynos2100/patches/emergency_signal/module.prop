@@ -1,0 +1,4 @@
+id=emergency_signal
+name=Emergency Signal Bars
+author=MonsterROM_NEXT
+description=Preserves real emergency signal levels with no SIM on the SDK 37 donor.

@@ -1,0 +1,4 @@
+id=face_hidl
+name=HIDL face enrollment
+author=UN1CA
+description=Keeps face enrollment compatible with the HIDL service.

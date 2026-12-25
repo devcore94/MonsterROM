@@ -1,4 +1,0 @@
-id=face_hidl
-name=p3s HIDL face enrollment
-author=UN1CA
-description=Keeps face enrollment compatible with the S21 Ultra HIDL service.
