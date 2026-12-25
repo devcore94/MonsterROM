@@ -320,7 +320,7 @@ def verify_callers(system, patched_root):
     for binary, start, end, output_reg in (
         ("installd", 0x4020c, 0x40274, UC_ARM64_REG_X19 + 1),
         ("installd", 0x40340, 0x403a8, UC_ARM64_REG_X19 + 1),
-        ("vold", 0xaba7c, 0xabad4, UC_ARM64_REG_X19 + 2),
+        ("vold", 0xabcd0, 0xabd28, UC_ARM64_REG_X19 + 2),
     ):
         with (system / "bin" / binary).open("rb") as stream:
             cpu = cpu_for_text(ELFFile(stream))

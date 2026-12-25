@@ -137,7 +137,7 @@ for PACKAGE in com.samsung.android.coldwalletservice com.samsung.android.hdmapp 
             "etc/sysconfig/safe-mode-allow-list.xml" \
             "etc/package_status_dictionary.xml"; do
         if [ -f "$WORK_DIR/system/system/$FILE" ]; then
-            sed -i -E "\@^[[:space:]]*<(prevent-disable|require-strict-signature|package)[^>]*$PACKAGE_PATTERN[^>]*/?>@d" \
+            sed -i -E "\@^[[:space:]]*<(prevent-disable|require-strict-signature|package)[^>]*${PACKAGE_PATTERN}[^>]*/?>@d" \
                 "$WORK_DIR/system/system/$FILE" || return 1
         fi
     done

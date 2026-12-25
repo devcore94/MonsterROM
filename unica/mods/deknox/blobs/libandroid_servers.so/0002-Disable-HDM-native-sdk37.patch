@@ -1,15 +1,39 @@
-diff --git a/libandroid_servers.so b/libandroid_servers.so
-index 8cb9e1c120a6458a0e59237c6d704d74b136c131..8d93fd8f6fe583c6ecae3836d5e5287b0fde682b 100644
-GIT binary patch
-delta 270
-zcmaEHJ@du&%!U@m7N!>F7M2#)7Pc1l7LFFqEnE|B^Tew#UwyzVuXTVq{@U~pOyYXm
-zPu=Fa#f&1peZzgOJse;m28IS9kkaiHFSwpSgy6atOy-l>-tv*_4MaCwY0X!z21Zl^
-zIlgmMpb7Q-zz`Dn#r1&+#oBhBzg$4f4a7V^%nQVPK+F%s0zfPX#6mzU48$TpEDFS8
-QKr9Z#65DzHO5Vu>07TzuBme*a
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Subject: [PATCH] Disable legacy S948B HDM JNI entry points
 
-delta 224
-zcmaEHJ@du&%!U@m7N!>F7M2#)7Pc1l7LFFqEnE|BPoHpsi)FfxfROBTUm0=9?Wb;Y
-z-C~};pizu-dao<5`1T|BxmIvYKhVM>vc2I2*By@O1~a%-wl{p_`oKKBK!;mmd&gI<
-z5=I_-W#+5@4>Mi-Tg|a@JI8mf3N)dfA3&k$6MhP)PVeOr=G<=di|ZT{*w}WFzg$4f
-s4a7V^%nQVPK+F%s0zfPX#6mzU48$TpEDFS8Kr9Z#65B=oN?yqW08mO@0{{R3
+Preserve the complete RegisterNatives table and every exported symbol.
+The thirteen legacy HdmVendorController JNI methods return null for byte-array
+results and -1 for integer results, indicating that HDM is unavailable.
+The newer Java AIDL lookup is separately disabled by the DeKnox module.
+
+Keep the frame descriptors aligned with the replacement leaf functions.
+The binary delta expects the library after the preceding Zero Trust patch.
+
+---
+diff --git a/libandroid_servers.so b/libandroid_servers.so
+index ce22648285392bc45e2d00a5c69a7717c8730adc..f5554b604710220af5a0299eab569053cfe7a520 100644
+GIT binary patch
+delta 584
+zcmZXOJxD@P7=}OZJ=*bfHGi&Y5JaGY4ME|SghYcwgF{0^U}N@2fsuj587|o1AT*rS
+zp`o!MxDE|XLeW?$7365-U{EBH(B}`)t>J-}hnM&JYUO0DoaCBGlQdZ)n)%Ffxi7+;
+zP6={gaduNYM9tI>pso^F5u+uaS42ZpwHDCD)(9;BayRHw>jdImmk&~hJpuqU0Fd7x
+za43rjPA3I!5^D@)Wy@He!*T}w+cp7}w97NLFuH4W#T^2<-Z4(qjwe9?WtV{V$4AgF
+zqz&F4!<`iR<2?djQhR&4^N2X%7Mlo^d~VTxI9uTsqz|EpRj+VXTvQT%`L-&Lj9tiy
+zJJFE5<NDPDyO#}KKYe27w4(sHt6kO8HMV3DP2o}W>NA_~#pny0?ZteZW#n$b*FbAn
+z6on)Eu&%wbdiT=LZ04PDV^yagEd592n*WsJlQks6i&>?`kbXo#Y=|8hKpcn@aUpI*
+RMLftL;zfMA(i(c){05a{zhwXb
+
+delta 762
+zcma)&O=uHA6o6-U#?5518@K5uY0#R+Hrj)QAPOD=wh$qQ2sz|XL}*XNYHKS*toXOW
+zLVIW>qT%(TR1i^5N`+DCLC}jLQZY5P{+)#QgS4QuN{hZMtwOwb_+aME_kQM8%Dt6x
+zuk9#~>QIL{>+WcePr-)`Jf_kTbe!`9i~ZaK{Iq5ick&n$bX<dlMNh~`5JLJ|2(b<_
+zasXmeT4)n(SM;c@Wc=hs>D}8@8>u=I=%f!Z(hVKAwP2L)LMQuIA+A(HDc{FPc2#Pv
+zm6BMA#|bI)Gcp3o0FTCKmSUw`wb{(e^6Z;x$7;hgYO{lDwVLQZwK6E3MCscRMl1%O
+z&U?11?Fw|6o(N3e)R=gRk9UtUGOB>Ti-*t9{qDcAZY%d=WCzw@TL{sQG2$qANwuZ?
+zx0I~jn7E)`WJP{iT+(R{^DtPGm&Clzq5sdT!%dPj_Q+%6)#HpTgYs2tjtF<I?#{Ih
+zyqa@&kn+J5TeBcOr3FlybVvWQ@8PnoAs&PyURk!qy?s!a77Q|Gpb_?N3`gXX*J6&s
+z#MzJ+#`YLt`RKj4&f$ThThgwGoB~Ueh9xT>MP~Jw{w$ITwB8SIme;<B9t!4w!C-mP
+zFlEzx^(is#YmxSXn5Qtf&DS7DzKgt~?{20uzaFa3S5EL7k}ry(n$YMHhM@4njKi2-
+t@0Htsif5`j$FQ{`5Fer=2I5E7BPLRZ1dw{fLV`#L2_p^CT8Wen{|3xo_-+6I
 
