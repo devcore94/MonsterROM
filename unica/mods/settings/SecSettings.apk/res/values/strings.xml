@@ -57,5 +57,7 @@
     <string name="onerom_show_serial_title">Show serial number</string>
     <string name="onerom_show_phone_number_title">Show phone number</string>
     <string name="monsterrom_build_codename">Build codename</string>
+    <string name="monsterrom_headline_title">Enable Headline Now Bar</string>
+    <string name="monsterrom_headline_summary">Uses a taller portrait status bar (100px) centred around the camera cutout while enabled. Restart required.</string>
 </resources>
 
