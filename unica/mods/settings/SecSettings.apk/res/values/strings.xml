@@ -53,6 +53,8 @@
     <string name="monsterrom_credit_knoxpatch_summary">KnoxPatch</string>
     <string name="monsterrom_credit_onerom_title">DaManMikey</string>
     <string name="monsterrom_credit_onerom_summary">Privacy options from OneROM</string>
+    <string name="monsterrom_credit_testers_title">Community testers</string>
+    <string name="monsterrom_credit_testers_summary">Thank you to everyone in the community who tests builds and reports feedback and bugs ❤️</string>
     <string name="onerom_show_imei_title">Show IMEI</string>
     <string name="onerom_show_serial_title">Show serial number</string>
     <string name="onerom_show_phone_number_title">Show phone number</string>
