@@ -27,8 +27,6 @@
     <string name="unica_menu_item_reboot_fastboot_title">Поново покрени у Fastboot</string>
     <string name="unica_menu_item_reboot_download_title">Поново покрени у Download</string>
     <string name="unica_updates_title">MonsterROM ажурирања</string>
-    <string name="monsterrom_changelog_title">Changelog</string>
-    <string name="monsterrom_changelog_body"><![CDATA[<b>MonsterROM 9.5.2</b><br/>• One UI 9.5 / Android 17 QPR2 base from Galaxy S26 (SM-S942B)<br/>• Dual-signature platform patch in services.jar (fixes Routines &amp; system signature checks)<br/>• KernelSU Next: automatic detection of preloaded KernelSU_Next.apk on first boot + seccomp cache fix<br/>• Monster Settings: One UI creatures icon on purple badge, full 33-language translations, and changelog button<br/>• Setup Wizard: dynamic device/version notice, UN1CA credit, and Telegram group link<br/>• Exynos 2100: deduplicated shared platform patches for o1s &amp; t2s<br/><br/><b>MonsterROM 9.5.1</b><br/>• Switched source firmware base to Galaxy S26 (SM-S942B ZZKV)<br/>• Camera: fixed PreviewAnimationLayerView PixelCopy snapshot callback<br/>• Monster Settings: adopted UN1CA multi-menu UI and MonsterROM branding<br/>• Setup Wizard &amp; Wallpaper: added MonsterROM branding and stock S21 wallpaper on o1s<br/>• Renamed output zip to MonsterROM and bumped version to 9.5.1<br/><br/><b>MonsterROM 9.5.0</b><br/>• Initial release based on Galaxy S26+ (One UI 9.5 / UN1CA)<br/>• Added Galaxy S21 5G (o1s) support]]></string>
     <string name="unica_allow_downgrade_title">Дозволи враћање апликација на старију верзију</string>
     <string name="unica_allow_sdkbypass_title">Онемогући блокирање апликација са старим циљним SDK-ом</string>
     <string name="unica_asks_title">Онемогући ASKS</string>
@@ -36,5 +34,31 @@
     <string name="unica_ss_detection_title">Онемогући откривање снимања екрана</string>
     <string name="unica_gphotos_title">Неограничен простор у Google Фотографијама</string>
     <string name="monsterrom_build_codename">Кодно име верзије</string>
+    <string name="unica_hide_dev_title">Сакриј статус програмера</string>
+    <string name="unica_launcher_anim_type_title">Врста анимације покретача</string>
+    <string name="unica_seamless_optout_title">Задржи 120 Hz при слабом осветљењу</string>
+    <string name="unica_seamless_optout_summary">Предности: уклања треперење 60/120 Hz у мраку. Мане: нешто већа потрошња батерије јер екран остаје на 120 Hz уместо 60 Hz. Потребан је рестарт.</string>
+    <string name="onerom_show_imei_title">Прикажи IMEI</string>
+    <string name="onerom_show_serial_title">Прикажи серијски број</string>
+    <string name="onerom_show_phone_number_title">Прикажи број телефона</string>
+    <string name="monsterrom_headline_title">[EXPERIMENTAL] Омогући Headline Now Bar</string>
+    <string name="monsterrom_headline_summary">Када је укључено, статусна трака је оптимизована за Headline Now Bar. Потребан је рестарт.</string>
+    <string name="monsterrom_about_title">О MonsterROM-у</string>
+    <string name="monsterrom_about_info_category">О овом ROM-у</string>
+    <string name="monsterrom_about_rom_title">MonsterROM</string>
+    <string name="monsterrom_about_rom_summary">MonsterROM је прилагођени ROM заснован на One UI 9.5 и UN1CA платформи за Exynos 2100 уређаје. Комбинује Galaxy S26 функције и Galaxy AI са Floppy v2.0.0 (KernelSU Next), OTA преко MonsterUpdater-а и опцијама приватности.</string>
+    <string name="monsterrom_about_credits_category">Заслуге</string>
+    <string name="monsterrom_credit_dev_title">aaronthetechie1</string>
+    <string name="monsterrom_credit_dev_summary">Програмер и одржавалац овог MonsterROM форка</string>
+    <string name="monsterrom_credit_unica_title">salvogiangri</string>
+    <string name="monsterrom_credit_unica_summary">UN1CA платформа и основа</string>
+    <string name="monsterrom_credit_oneui_title">devcore94</string>
+    <string name="monsterrom_credit_oneui_summary">MonsterROM основа на One UI 9.5</string>
+    <string name="monsterrom_credit_knoxpatch_title">nv2500</string>
+    <string name="monsterrom_credit_knoxpatch_summary">KnoxPatch</string>
+    <string name="monsterrom_credit_onerom_title">DaManMikey</string>
+    <string name="monsterrom_credit_onerom_summary">Опције приватности из OneROM-а</string>
+    <string name="monsterrom_credit_testers_title">Тестери заједнице</string>
+    <string name="monsterrom_credit_testers_summary">Хвала свима који тестирају верзије и пријављују грешке ❤️</string>
 </resources>
 

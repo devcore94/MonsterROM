@@ -27,8 +27,6 @@
     <string name="unica_menu_item_reboot_fastboot_title">Fastboot 모드로 다시 시작</string>
     <string name="unica_menu_item_reboot_download_title">Download 모드로 다시 시작</string>
     <string name="unica_updates_title">MonsterROM 업데이트</string>
-    <string name="monsterrom_changelog_title">변경 내역</string>
-    <string name="monsterrom_changelog_body"><![CDATA[<b>MonsterROM 9.5.2</b><br/>• One UI 9.5 / Android 17 QPR2 base from Galaxy S26 (SM-S942B)<br/>• Dual-signature platform patch in services.jar (fixes Routines &amp; system signature checks)<br/>• KernelSU Next: automatic detection of preloaded KernelSU_Next.apk on first boot + seccomp cache fix<br/>• Monster Settings: One UI creatures icon on purple badge, full 33-language translations, and changelog button<br/>• Setup Wizard: dynamic device/version notice, UN1CA credit, and Telegram group link<br/>• Exynos 2100: deduplicated shared platform patches for o1s &amp; t2s<br/><br/><b>MonsterROM 9.5.1</b><br/>• Switched source firmware base to Galaxy S26 (SM-S942B ZZKV)<br/>• Camera: fixed PreviewAnimationLayerView PixelCopy snapshot callback<br/>• Monster Settings: adopted UN1CA multi-menu UI and MonsterROM branding<br/>• Setup Wizard &amp; Wallpaper: added MonsterROM branding and stock S21 wallpaper on o1s<br/>• Renamed output zip to MonsterROM and bumped version to 9.5.1<br/><br/><b>MonsterROM 9.5.0</b><br/>• Initial release based on Galaxy S26+ (One UI 9.5 / UN1CA)<br/>• Added Galaxy S21 5G (o1s) support]]></string>
     <string name="unica_allow_downgrade_title">앱 다운그레이드 허용</string>
     <string name="unica_allow_sdkbypass_title">낮은 대상의 SDK 차단 해제</string>
     <string name="unica_asks_title">ASKS 비활성화</string>
@@ -36,5 +34,31 @@
     <string name="unica_ss_detection_title">화면 캡처 감지 비활성화</string>
     <string name="unica_gphotos_title">Google 포토 무제한 저장 공간</string>
     <string name="monsterrom_build_codename">빌드 코드명</string>
+    <string name="unica_hide_dev_title">개발자 상태 숨기기</string>
+    <string name="unica_launcher_anim_type_title">런처 애니메이션 스타일</string>
+    <string name="unica_seamless_optout_title">어두운 곳에서 120Hz 유지</string>
+    <string name="unica_seamless_optout_summary">장점: 어두운 환경에서의 60/120Hz 깜박임을 줄입니다. 단점: 60Hz로 내려가지 않고 120Hz를 유지해 배터리를 약간 더 사용할 수 있습니다. 재시작이 필요합니다.</string>
+    <string name="onerom_show_imei_title">IMEI 표시</string>
+    <string name="onerom_show_serial_title">일련번호 표시</string>
+    <string name="onerom_show_phone_number_title">전화번호 표시</string>
+    <string name="monsterrom_headline_title">[EXPERIMENTAL] Headline Now Bar 사용</string>
+    <string name="monsterrom_headline_summary">활성화하면 Headline Now Bar에 맞게 상태 표시줄이 최적화됩니다. 재시작이 필요합니다.</string>
+    <string name="monsterrom_about_title">MonsterROM 정보</string>
+    <string name="monsterrom_about_info_category">이 ROM 정보</string>
+    <string name="monsterrom_about_rom_title">MonsterROM</string>
+    <string name="monsterrom_about_rom_summary">MonsterROM은 Exynos 2100 기기용 One UI 9.5 및 UN1CA 기반 커스텀 ROM입니다. Galaxy S26 기능과 Galaxy AI, Floppy v2.0.0(KernelSU Next), MonsterUpdater OTA 및 UI·개인정보 옵션을 제공합니다.</string>
+    <string name="monsterrom_about_credits_category">크레딧</string>
+    <string name="monsterrom_credit_dev_title">aaronthetechie1</string>
+    <string name="monsterrom_credit_dev_summary">이 MonsterROM 포크의 개발자 및 유지 관리자</string>
+    <string name="monsterrom_credit_unica_title">salvogiangri</string>
+    <string name="monsterrom_credit_unica_summary">UN1CA 프레임워크 및 기반</string>
+    <string name="monsterrom_credit_oneui_title">devcore94</string>
+    <string name="monsterrom_credit_oneui_summary">One UI 9.5 기반 MonsterROM</string>
+    <string name="monsterrom_credit_knoxpatch_title">nv2500</string>
+    <string name="monsterrom_credit_knoxpatch_summary">KnoxPatch</string>
+    <string name="monsterrom_credit_onerom_title">DaManMikey</string>
+    <string name="monsterrom_credit_onerom_summary">OneROM 개인정보 보호 옵션</string>
+    <string name="monsterrom_credit_testers_title">커뮤니티 테스터</string>
+    <string name="monsterrom_credit_testers_summary">빌드를 테스트하고 피드백과 버그를 제보해 주신 모든 분들께 감사합니다 ❤️</string>
 </resources>
 

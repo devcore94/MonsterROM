@@ -27,8 +27,6 @@
     <string name="unica_menu_item_reboot_fastboot_title">Redémarrer en mode Fastboot</string>
     <string name="unica_menu_item_reboot_download_title">Redémarrer en mode Download</string>
     <string name="unica_updates_title">Mises à jour MonsterROM</string>
-    <string name="monsterrom_changelog_title">Journal des modifications</string>
-    <string name="monsterrom_changelog_body"><![CDATA[<b>MonsterROM 9.5.2</b><br/>• One UI 9.5 / Android 17 QPR2 base from Galaxy S26 (SM-S942B)<br/>• Dual-signature platform patch in services.jar (fixes Routines &amp; system signature checks)<br/>• KernelSU Next: automatic detection of preloaded KernelSU_Next.apk on first boot + seccomp cache fix<br/>• Monster Settings: One UI creatures icon on purple badge, full 33-language translations, and changelog button<br/>• Setup Wizard: dynamic device/version notice, UN1CA credit, and Telegram group link<br/>• Exynos 2100: deduplicated shared platform patches for o1s &amp; t2s<br/><br/><b>MonsterROM 9.5.1</b><br/>• Switched source firmware base to Galaxy S26 (SM-S942B ZZKV)<br/>• Camera: fixed PreviewAnimationLayerView PixelCopy snapshot callback<br/>• Monster Settings: adopted UN1CA multi-menu UI and MonsterROM branding<br/>• Setup Wizard &amp; Wallpaper: added MonsterROM branding and stock S21 wallpaper on o1s<br/>• Renamed output zip to MonsterROM and bumped version to 9.5.1<br/><br/><b>MonsterROM 9.5.0</b><br/>• Initial release based on Galaxy S26+ (One UI 9.5 / UN1CA)<br/>• Added Galaxy S21 5G (o1s) support]]></string>
     <string name="unica_allow_downgrade_title">"Autoriser la rétrogradation d'application"</string>
     <string name="unica_allow_sdkbypass_title">Désactiver le blocage des applis ciblant un SDK trop ancien</string>
     <string name="unica_asks_title">Désactiver ASKS</string>
@@ -36,5 +34,31 @@
     <string name="unica_ss_detection_title">"Désactiver la détection de capture d'écran"</string>
     <string name="unica_gphotos_title">Stockage illimité sur Google Photos</string>
     <string name="monsterrom_build_codename">Nom de code de la version</string>
+    <string name="unica_hide_dev_title">Masquer le statut de développeur</string>
+    <string name="unica_launcher_anim_type_title">"Type d'animation du lanceur"</string>
+    <string name="unica_seamless_optout_title">Conserver 120 Hz en faible luminosité</string>
+    <string name="unica_seamless_optout_summary">Avantages : supprime le scintillement 60/120 Hz dans l’obscurité. Inconvénients : consommation de batterie légèrement plus élevée car l’écran reste à 120 Hz au lieu de descendre à 60 Hz. Redémarrage requis.</string>
+    <string name="onerom_show_imei_title">Afficher l’IMEI</string>
+    <string name="onerom_show_serial_title">Afficher le numéro de série</string>
+    <string name="onerom_show_phone_number_title">Afficher le numéro de téléphone</string>
+    <string name="monsterrom_headline_title">[EXPERIMENTAL] Activer Headline Now Bar</string>
+    <string name="monsterrom_headline_summary">Lorsque cette option est activée, la barre d’état est optimisée pour Headline Now Bar. Redémarrage requis.</string>
+    <string name="monsterrom_about_title">À propos de MonsterROM</string>
+    <string name="monsterrom_about_info_category">À propos de cette ROM</string>
+    <string name="monsterrom_about_rom_title">MonsterROM</string>
+    <string name="monsterrom_about_rom_summary">MonsterROM est une ROM personnalisée basée sur One UI 9.5 et le framework UN1CA pour les appareils Exynos 2100. Elle combine les fonctionnalités Galaxy S26 et Galaxy AI avec Floppy v2.0.0 (KernelSU Next), les mises à jour OTA via MonsterUpdater et des options de personnalisation et de confidentialité.</string>
+    <string name="monsterrom_about_credits_category">Crédits</string>
+    <string name="monsterrom_credit_dev_title">aaronthetechie1</string>
+    <string name="monsterrom_credit_dev_summary">Développeur et mainteneur de ce fork MonsterROM</string>
+    <string name="monsterrom_credit_unica_title">salvogiangri</string>
+    <string name="monsterrom_credit_unica_summary">Framework et base UN1CA</string>
+    <string name="monsterrom_credit_oneui_title">devcore94</string>
+    <string name="monsterrom_credit_oneui_summary">Base MonsterROM sous One UI 9.5</string>
+    <string name="monsterrom_credit_knoxpatch_title">nv2500</string>
+    <string name="monsterrom_credit_knoxpatch_summary">KnoxPatch</string>
+    <string name="monsterrom_credit_onerom_title">DaManMikey</string>
+    <string name="monsterrom_credit_onerom_summary">Options de confidentialité d’OneROM</string>
+    <string name="monsterrom_credit_testers_title">Testeurs de la communauté</string>
+    <string name="monsterrom_credit_testers_summary">Merci à tous les membres de la communauté qui testent les versions et signalent des bugs ❤️</string>
 </resources>
 

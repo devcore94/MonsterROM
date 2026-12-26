@@ -28,8 +28,6 @@
     <string name="monsterrom_hma_hint">Wähle die persönlichen Apps aus, die bei aktiviertem Schalter vor normalen App-Abfragen verborgen werden sollen. Android-Dienste, dein Launcher, Geräteadministratoren, Installer für eigene Apps und Apps mit vollständigem Paketzugriff behalten ihre normale Sichtbarkeit.</string>
     <string name="monsterrom_hma_save_error">App-Sichtbarkeitsauswahl konnte nicht gespeichert werden.</string>
     <string name="monsterrom_hma_load_error">Installierte Apps konnten nicht geladen werden.</string>
-    <string name="monsterrom_changelog_title">Änderungsprotokoll</string>
-    <string name="monsterrom_changelog_body"><![CDATA[<b>MonsterROM 9.5.2</b><br/>• Basis: One UI 9.5 / Android 17 QPR2 vom Galaxy S26 (SM-S942B)<br/>• Dual-Signatur-Patch in services.jar (behebt u. a. Routines &amp; System-Signaturprüfungen)<br/>• KernelSU Next: Automatische Erkennung der vorinstallierten KernelSU_Next.apk ab dem ersten Boot + Seccomp-Cache-Fix<br/>• Monster-Einstellungen: Neues One-UI-Monster-Icon auf Lila-Badge, vollständige 33-Sprachen-Übersetzung &amp; Changelog-Button<br/>• Setup-Assistent: Dynamischer Geräte-/Versionshinweis, UN1CA-Credit &amp; Telegram-Gruppenlink<br/>• Exynos 2100: Entduplizierte Plattform-Patches für o1s &amp; t2s<br/><br/><b>MonsterROM 9.5.1</b><br/>• Firmware-Basis auf Galaxy S26 (SM-S942B ZZKV) umgestellt<br/>• Kamera: PreviewAnimationLayerView PixelCopy-Snapshot-Callback gefixt<br/>• Monster-Einstellungen: UN1CA-Multi-Menü-UI &amp; MonsterROM-Branding übernommen<br/>• Setup-Assistent &amp; Hintergrund: MonsterROM-Branding &amp; originales S21-Wallpaper auf o1s<br/>• ROM-Ausgabename auf MonsterROM umgestellt und Version auf 9.5.1 aktualisiert<br/><br/><b>MonsterROM 9.5.0</b><br/>• Erstes Release auf Galaxy S26+ Basis (One UI 9.5 / UN1CA)<br/>• Support für Galaxy S21 5G (o1s) hinzugefügt]]></string>
     <string name="unica_allow_downgrade_title">App-Downgrade erlauben</string>
     <string name="unica_allow_sdkbypass_title">Blockierung von Apps mit zu niedrigem Target-SDK deaktivieren</string>
     <string name="unica_asks_title">ASKS deaktivieren</string>
@@ -61,5 +59,7 @@
     <string name="monsterrom_build_codename">Build-Codename</string>
     <string name="monsterrom_headline_title">[EXPERIMENTAL] Headline-Now-Bar aktivieren</string>
     <string name="monsterrom_headline_summary">Wenn aktiviert, wird die Statusleiste für die Headline-Now-Bar optimiert. Neustart erforderlich.</string>
+    <string name="unica_hide_dev_title">Entwicklerstatus verstecken</string>
+    <string name="unica_launcher_anim_type_title">Launcher-Animationstyp</string>
 </resources>
 

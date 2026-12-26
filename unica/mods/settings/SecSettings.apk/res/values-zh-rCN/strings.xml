@@ -27,8 +27,6 @@
     <string name="unica_menu_item_reboot_fastboot_title">重启到 Fastboot</string>
     <string name="unica_menu_item_reboot_download_title">重启到 Download</string>
     <string name="unica_updates_title">MonsterROM 更新</string>
-    <string name="monsterrom_changelog_title">更新日志</string>
-    <string name="monsterrom_changelog_body"><![CDATA[<b>MonsterROM 9.5.2</b><br/>• One UI 9.5 / Android 17 QPR2 base from Galaxy S26 (SM-S942B)<br/>• Dual-signature platform patch in services.jar (fixes Routines &amp; system signature checks)<br/>• KernelSU Next: automatic detection of preloaded KernelSU_Next.apk on first boot + seccomp cache fix<br/>• Monster Settings: One UI creatures icon on purple badge, full 33-language translations, and changelog button<br/>• Setup Wizard: dynamic device/version notice, UN1CA credit, and Telegram group link<br/>• Exynos 2100: deduplicated shared platform patches for o1s &amp; t2s<br/><br/><b>MonsterROM 9.5.1</b><br/>• Switched source firmware base to Galaxy S26 (SM-S942B ZZKV)<br/>• Camera: fixed PreviewAnimationLayerView PixelCopy snapshot callback<br/>• Monster Settings: adopted UN1CA multi-menu UI and MonsterROM branding<br/>• Setup Wizard &amp; Wallpaper: added MonsterROM branding and stock S21 wallpaper on o1s<br/>• Renamed output zip to MonsterROM and bumped version to 9.5.1<br/><br/><b>MonsterROM 9.5.0</b><br/>• Initial release based on Galaxy S26+ (One UI 9.5 / UN1CA)<br/>• Added Galaxy S21 5G (o1s) support]]></string>
     <string name="unica_allow_downgrade_title">允许应用降级安装</string>
     <string name="unica_allow_sdkbypass_title">允许安装低SDK版本应用</string>
     <string name="unica_asks_title">禁用ASKS</string>
@@ -36,5 +34,31 @@
     <string name="unica_ss_detection_title">禁用屏幕截图检测</string>
     <string name="unica_gphotos_title">Google相册无限备份</string>
     <string name="monsterrom_build_codename">版本代号</string>
+    <string name="unica_hide_dev_title">隐藏开发者选项</string>
+    <string name="unica_launcher_anim_type_title">桌面动画类型</string>
+    <string name="unica_seamless_optout_title">弱光下保持 120 Hz</string>
+    <string name="unica_seamless_optout_summary">优点：消除暗光环境下的 60/120 Hz 闪烁。缺点：由于屏幕保持 120 Hz 而非降至 60 Hz，耗电会略有增加。需要重启。</string>
+    <string name="onerom_show_imei_title">显示 IMEI</string>
+    <string name="onerom_show_serial_title">显示序列号</string>
+    <string name="onerom_show_phone_number_title">显示电话号码</string>
+    <string name="monsterrom_headline_title">[EXPERIMENTAL] 启用 Headline Now Bar</string>
+    <string name="monsterrom_headline_summary">启用后，状态栏将针对 Headline Now Bar 进行优化。需要重启。</string>
+    <string name="monsterrom_about_title">关于 MonsterROM</string>
+    <string name="monsterrom_about_info_category">关于此 ROM</string>
+    <string name="monsterrom_about_rom_title">MonsterROM</string>
+    <string name="monsterrom_about_rom_summary">MonsterROM 是基于 One UI 9.5 与 UN1CA 框架、面向 Exynos 2100 设备的自定义 ROM，结合了 Galaxy S26 功能与 Galaxy AI、Floppy v2.0.0（KernelSU Next）、MonsterUpdater OTA 更新以及丰富的界面与隐私选项。</string>
+    <string name="monsterrom_about_credits_category">致谢</string>
+    <string name="monsterrom_credit_dev_title">aaronthetechie1</string>
+    <string name="monsterrom_credit_dev_summary">此 MonsterROM 分支的开发者与维护者</string>
+    <string name="monsterrom_credit_unica_title">salvogiangri</string>
+    <string name="monsterrom_credit_unica_summary">UN1CA 框架与基础</string>
+    <string name="monsterrom_credit_oneui_title">devcore94</string>
+    <string name="monsterrom_credit_oneui_summary">基于 One UI 9.5 的 MonsterROM 基础</string>
+    <string name="monsterrom_credit_knoxpatch_title">nv2500</string>
+    <string name="monsterrom_credit_knoxpatch_summary">KnoxPatch</string>
+    <string name="monsterrom_credit_onerom_title">DaManMikey</string>
+    <string name="monsterrom_credit_onerom_summary">来自 OneROM 的隐私选项</string>
+    <string name="monsterrom_credit_testers_title">社区测试者</string>
+    <string name="monsterrom_credit_testers_summary">感谢所有测试版本并反馈意见与问题的社区成员 ❤️</string>
 </resources>
 
