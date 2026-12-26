@@ -1,67 +1,67 @@
 {
   "response": [
     {
-      "datetime": 1798286058,
+      "datetime": 1798291740,
       "device": "o1s",
-      "filename": "UN1CA_3.2.1+-f3db3361_20261226_o1s-sign.zip",
-      "id": "b93956a3fbc2b5fe272fddaf0fe413131f3d48850541cee99357a34c71f5888e",
+      "filename": "UN1CA_3.2.1+-5ab2c75f_20261226_o1s-sign.zip",
+      "id": "c6c63d35d8c3ba38a0232ed76371e9478dfaaf7cbf7d9e76e7cf9df30e234aa1",
       "patch": "2026-12-05",
-      "size": 7242926807,
+      "size": 7243369563,
       "urls": [
-        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-f3db3361/UN1CA_3.2.1%2B-f3db3361_20261226_o1s-sign.zip.000",
-        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-f3db3361/UN1CA_3.2.1%2B-f3db3361_20261226_o1s-sign.zip.001",
-        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-f3db3361/UN1CA_3.2.1%2B-f3db3361_20261226_o1s-sign.zip.002",
-        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-f3db3361/UN1CA_3.2.1%2B-f3db3361_20261226_o1s-sign.zip.003"
+        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-5ab2c75f/UN1CA_3.2.1%2B-5ab2c75f_20261226_o1s-sign.zip.000",
+        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-5ab2c75f/UN1CA_3.2.1%2B-5ab2c75f_20261226_o1s-sign.zip.001",
+        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-5ab2c75f/UN1CA_3.2.1%2B-5ab2c75f_20261226_o1s-sign.zip.002",
+        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-5ab2c75f/UN1CA_3.2.1%2B-5ab2c75f_20261226_o1s-sign.zip.003"
       ],
-      "version": "3.2.1+-f3db3361",
+      "version": "3.2.1+-5ab2c75f",
       "incremental": 0
     },
     {
-      "datetime": 1798286698,
+      "datetime": 1798292429,
       "device": "p3s",
-      "filename": "UN1CA_3.2.1+-f3db3361_20261226_p3s-sign.zip",
-      "id": "182f1a9ce6d9454c7bb7f05c42a088ebdf75a311d3afccfd82f40f86d6748dcb",
+      "filename": "UN1CA_3.2.1+-5ab2c75f_20261226_p3s-sign.zip",
+      "id": "25d65d4e478dd3e004e2c24e1c3d9f29aa0fbf39d1a61d1618e56fd66c3cc802",
       "patch": "2026-12-05",
-      "size": 7360610249,
+      "size": 7360539017,
       "urls": [
-        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-f3db3361/UN1CA_3.2.1%2B-f3db3361_20261226_p3s-sign.zip.000",
-        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-f3db3361/UN1CA_3.2.1%2B-f3db3361_20261226_p3s-sign.zip.001",
-        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-f3db3361/UN1CA_3.2.1%2B-f3db3361_20261226_p3s-sign.zip.002",
-        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-f3db3361/UN1CA_3.2.1%2B-f3db3361_20261226_p3s-sign.zip.003"
+        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-5ab2c75f/UN1CA_3.2.1%2B-5ab2c75f_20261226_p3s-sign.zip.000",
+        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-5ab2c75f/UN1CA_3.2.1%2B-5ab2c75f_20261226_p3s-sign.zip.001",
+        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-5ab2c75f/UN1CA_3.2.1%2B-5ab2c75f_20261226_p3s-sign.zip.002",
+        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-5ab2c75f/UN1CA_3.2.1%2B-5ab2c75f_20261226_p3s-sign.zip.003"
       ],
-      "version": "3.2.1+-f3db3361",
+      "version": "3.2.1+-5ab2c75f",
       "incremental": 0
     },
     {
-      "datetime": 1798193644,
+      "datetime": 1798293119,
       "device": "r9s",
-      "filename": "UN1CA_3.2.1+-f3db3361_20261225_r9s-sign.zip",
-      "id": "02fb213829662865d5de7bb15991f9e6bb9aa9a5e680e767fabe0f8d6574ce48",
+      "filename": "UN1CA_3.2.1+-5ab2c75f_20261226_r9s-sign.zip",
+      "id": "02f8500a3438bf767d92e3ca6c1c318a5e33681aaff48222336dbcf8fc2e9949",
       "patch": "2026-12-05",
-      "size": 7160638371,
+      "size": 7160832294,
       "urls": [
-        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-f3db3361/UN1CA_3.2.1%2B-f3db3361_20261225_r9s-sign.zip.000",
-        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-f3db3361/UN1CA_3.2.1%2B-f3db3361_20261225_r9s-sign.zip.001",
-        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-f3db3361/UN1CA_3.2.1%2B-f3db3361_20261225_r9s-sign.zip.002",
-        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-f3db3361/UN1CA_3.2.1%2B-f3db3361_20261225_r9s-sign.zip.003"
+        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-5ab2c75f/UN1CA_3.2.1%2B-5ab2c75f_20261226_r9s-sign.zip.000",
+        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-5ab2c75f/UN1CA_3.2.1%2B-5ab2c75f_20261226_r9s-sign.zip.001",
+        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-5ab2c75f/UN1CA_3.2.1%2B-5ab2c75f_20261226_r9s-sign.zip.002",
+        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-5ab2c75f/UN1CA_3.2.1%2B-5ab2c75f_20261226_r9s-sign.zip.003"
       ],
-      "version": "3.2.1+-f3db3361",
+      "version": "3.2.1+-5ab2c75f",
       "incremental": 0
     },
     {
-      "datetime": 1798192804,
+      "datetime": 1798291085,
       "device": "t2s",
-      "filename": "UN1CA_3.2.1+-f3db3361_20261225_t2s-sign.zip",
-      "id": "ecd014a0cd37cd4eba0149dbe76f71048e6fd2d8742f31b4d9d75629cb8246bf",
+      "filename": "UN1CA_3.2.1+-5ab2c75f_20261226_t2s-sign.zip",
+      "id": "5138c9455713e7cd27e53c15249ec75ae41e5b67fd438a4bad65dd84e0e1e445",
       "patch": "2026-12-05",
-      "size": 7245050638,
+      "size": 7244903904,
       "urls": [
-        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-f3db3361/UN1CA_3.2.1%2B-f3db3361_20261225_t2s-sign.zip.000",
-        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-f3db3361/UN1CA_3.2.1%2B-f3db3361_20261225_t2s-sign.zip.001",
-        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-f3db3361/UN1CA_3.2.1%2B-f3db3361_20261225_t2s-sign.zip.002",
-        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-f3db3361/UN1CA_3.2.1%2B-f3db3361_20261225_t2s-sign.zip.003"
+        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-5ab2c75f/UN1CA_3.2.1%2B-5ab2c75f_20261226_t2s-sign.zip.000",
+        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-5ab2c75f/UN1CA_3.2.1%2B-5ab2c75f_20261226_t2s-sign.zip.001",
+        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-5ab2c75f/UN1CA_3.2.1%2B-5ab2c75f_20261226_t2s-sign.zip.002",
+        "https://github.com/devcore94/MonsterROM/releases/download/3.2.1%2B-5ab2c75f/UN1CA_3.2.1%2B-5ab2c75f_20261226_t2s-sign.zip.003"
       ],
-      "version": "3.2.1+-f3db3361",
+      "version": "3.2.1+-5ab2c75f",
       "incremental": 0
     }
   ]

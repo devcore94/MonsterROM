@@ -14,7 +14,11 @@ Fixes for all devices
 - Fixed refresh rate and screen resolution options that did not match the device
 - Added missing camera libraries
 
+Galaxy S21+ and Galaxy S21 Ultra
+- Added the grip sensor driver to the new kernel
+
 Galaxy S21 and Galaxy S21 FE
+- Enabled the same Galaxy AI version and keyboard shortcuts as on the S21+ and S21 Ultra
 - Added the compatibility fixes for radio, face unlock, video encoding and the vendor partition that only the S21+ and S21 Ultra had
 
 Galaxy S21 FE
