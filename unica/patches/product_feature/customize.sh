@@ -22,6 +22,68 @@ LOG_MISSING_PATCHES()
         ABORT "${MESSAGE}. Aborting"
     fi
 }
+
+# Up to SDK 36 the runes are derived from the HFR mode when the class is loaded.
+# In SDK 37 R8 folded them into constants for the donor's own mode 4 panel.
+# SemImsRune.supportPreferredMinDisplayRefreshRate is already handled by
+# hfr/framework.jar/0005-Use-the-Exynos-2100-panel-refresh-rates.patch.
+SDK37_PATCH_HFR_MODE_RUNES()
+{
+    local RUNE="Lcom/samsung/android/rune/CoreRune;"
+    local PMU="Lcom/android/server/power/PowerManagerUtil;"
+    local FIELD
+    local PATCHES
+
+    if [[ "$SOURCE_LCD_CONFIG_HFR_MODE" != "4" ]] || [[ "$TARGET_LCD_CONFIG_HFR_MODE" != [123] ]]; then
+        LOG_MISSING_PATCHES "SOURCE_LCD_CONFIG_HFR_MODE" "TARGET_LCD_CONFIG_HFR_MODE"
+        return 0
+    fi
+
+    # <field> <source register> <target register>, v5 is true and v6 is false
+    PATCHES="FW_VRR_DISCRETE v5 v6
+        FW_VRR_SEND_TOUCH_HINT v7 v5
+        FW_DVRR_TOOLKIT_POLICY v5 v6
+        FW_DVRR_TOOLKIT_REQUESTED_REFRESH_RATE v5 v6
+        FW_ARR_SUPPORT_DIRTY_HINT v5 v6
+        FW_DVRR_TOOLKIT_SUPPORT_HRR v2 v6
+        FW_DVRR_TOOLKIT_PRIORITIZE_HIGH_HINT v5 v6
+        FW_DVRR_TOOLKIT_PROLONG_TOUCH_BOOST v5 v6
+        FW_ARR_FLING_FLEXIBLE_FRAME_RATE v5 v6
+        FW_DVRR_TOOLKIT_BUG_FIX v5 v6"
+    if [[ "$TARGET_LCD_CONFIG_HFR_MODE" == "1" ]]; then
+        PATCHES+="
+        FW_VRR_SWITCHABLE v6 v5
+        FW_VRR_SEAMLESS v3 v6
+        FW_VRR_SEAMLESS_OPTOUT_PASSIVE v3 v6
+        FW_VRR_HIGH_REFRESH_RATE_BLOCK_LIST v2 v6
+        FW_VRR_HRR_CHINA_DELTA v7 v6
+        FW_VRR_NAVIGATION_LOW_REFRESH_RATE v6 v5"
+    fi
+
+    while read -r FIELD SOURCE_REG TARGET_REG; do
+        SMALI_PATCH "system" "system/framework/framework.jar" \
+            "smali_classes5/com/samsung/android/rune/CoreRune.smali" "replace" \
+            "<clinit>()V" \
+            "sput-boolean $SOURCE_REG, $RUNE->$FIELD:Z" \
+            "sput-boolean $TARGET_REG, $RUNE->$FIELD:Z" || return 1
+    done <<< "$PATCHES"
+    unset SOURCE_REG TARGET_REG
+
+    # v2 is false, v3 is true
+    SMALI_PATCH "system" "system/framework/services.jar" \
+        "smali/com/android/server/power/PowerManagerUtil.smali" "replace" \
+        "<clinit>()V" \
+        "sput-boolean v3, $PMU->SEC_FEATURE_LCD_SUPPORT_ARR:Z" \
+        "sput-boolean v2, $PMU->SEC_FEATURE_LCD_SUPPORT_ARR:Z" || return 1
+    if [[ "$TARGET_LCD_CONFIG_HFR_MODE" != "1" ]]; then
+        # BRIGHTNESS_ANIMATION_MIN_LIMIT_HZ
+        SMALI_PATCH "system" "system/framework/services.jar" \
+            "smali/com/android/server/power/PowerManagerUtil.smali" "replace" \
+            "<clinit>()V" \
+            "const/16 v8, 0x78" \
+            "const/16 v8, 0x3c" || return 1
+    fi
+}
 # ]
 
 # SEC_PRODUCT_FEATURE_BUILD_MAINLINE_API_LEVEL
@@ -517,6 +579,7 @@ if [[ "$TARGET_PLATFORM" == "exynos2100" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" 
         "$MODPATH/hfr/secinputdev-service.jar/0005-Use-the-Exynos-2100-panel-refresh-rates.patch"
     APPLY_PATCH "system" "system/framework/gamemanager.jar" \
         "$MODPATH/hfr/gamemanager.jar/0005-Use-the-Exynos-2100-panel-refresh-rates.patch"
+    SDK37_PATCH_HFR_MODE_RUNES
 else
     . "$MODPATH/hfr/customize.sh"
 fi
