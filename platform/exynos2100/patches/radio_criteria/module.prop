@@ -1,0 +1,4 @@
+id=radio_criteria
+name=radio signal reporting
+author=MonsterROM_NEXT
+description=Sends each signal threshold as a separate request on the Exynos 2100 HIDL 1.5 radio.
