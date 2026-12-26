@@ -7,6 +7,7 @@ source "$SRC_DIR/scripts/utils/firmware_utils.sh" || exit 1
 source "$TOOLS_DIR/venv/bin/activate" || exit 1
 
 FORCE=false
+SKIP_EXTRACTED=false
 
 FIRMWARES=()
 MODEL=""
@@ -29,6 +30,8 @@ PREPARE_SCRIPT()
             IGNORE_SOURCE=true
         elif [[ "$1" == "--ignore-target" ]]; then
             IGNORE_TARGET=true
+        elif [[ "$1" == "--skip-extracted" ]]; then
+            SKIP_EXTRACTED=true
         elif [[ "$1" == "-"* ]]; then
             LOGE "Unknown option: $1"
             PRINT_USAGE
@@ -127,9 +130,9 @@ for i in "${FIRMWARES[@]}"; do
     LOG_STEP_IN
 
     if ! $FORCE; then
-        # Skip if firmware has been extracted and equal/newer than the one in FUS
+        # Skip if firmware has been extracted and equal/newer than the one in FUS (or --skip-extracted)
         if [ -f "$FW_DIR/${MODEL}_${CSC}/.extracted" ]; then
-            if COMPARE_SEC_BUILD_VERSION "$(cat "$FW_DIR/${MODEL}_${CSC}/.extracted")" "$LATEST_FIRMWARE"; then
+            if $SKIP_EXTRACTED || COMPARE_SEC_BUILD_VERSION "$(cat "$FW_DIR/${MODEL}_${CSC}/.extracted")" "$LATEST_FIRMWARE"; then
                 LOG "\033[0;33m! This firmware has already been extracted, skipping\033[0m"
                 LOG_STEP_OUT; LOG_STEP_OUT
                 continue

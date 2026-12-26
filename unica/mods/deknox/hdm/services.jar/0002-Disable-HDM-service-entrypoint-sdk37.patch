@@ -1,0 +1,251 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Date: Sun, 6 Dec 2026 11:30:00 +0000
+Subject: [PATCH] Disable Android 17 HDM service entrypoint
+
+Do not publish the donor HDM service after the HDM client is removed.
+
+---
+ .../enterprise/EnterpriseDeviceManagerServiceImpl.smali | 230 ----------------
+ 1 file changed, 230 deletions(-)
+
+diff --git a/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl.smali b/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl.smali
+--- a/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl.smali
++++ b/smali/com/android/server/enterprise/EnterpriseDeviceManagerServiceImpl.smali
+@@ -2148,236 +2148,6 @@
+ 
+     invoke-static {v0, v3}, Landroid/os/ServiceManager;->addService(Ljava/lang/String;Landroid/os/IBinder;)V
+ 
+-    const-string/jumbo v3, "hdm_service"
+-
+-    new-instance v4, Lcom/android/server/enterprise/hdm/HdmService;
+-
+-    iget-object v0, v2, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl$Injector;->mContext:Landroid/content/Context;
+-
+-    invoke-direct {v4}, Lcom/samsung/android/knox/hdm/IHdmManager$Stub;-><init>()V
+-
+-    iput-object v6, v4, Lcom/android/server/enterprise/hdm/HdmService;->mEDM:Lcom/samsung/android/knox/EnterpriseDeviceManager;
+-
+-    const/4 v7, 0x0
+-
+-    iput-boolean v7, v4, Lcom/android/server/enterprise/hdm/HdmService;->syncSwBlockByBoot:Z
+-
+-    iput-object v0, v4, Lcom/android/server/enterprise/hdm/HdmService;->mContext:Landroid/content/Context;
+-
+-    iput-object v6, v4, Lcom/android/server/enterprise/hdm/HdmService;->mSerialNumber:[B
+-
+-    const-string v2, ""
+-
+-    iput-object v2, v4, Lcom/android/server/enterprise/hdm/HdmService;->mImei0:Ljava/lang/String;
+-
+-    iput-object v6, v4, Lcom/android/server/enterprise/hdm/HdmService;->mHashImei:[B
+-
+-    iput-object v2, v4, Lcom/android/server/enterprise/hdm/HdmService;->mMacAddress:Ljava/lang/String;
+-
+-    new-instance v2, Lcom/android/server/enterprise/hdm/HdmSoftwareBlock;
+-
+-    const-string v7, "HDM - HdmSoftwareBlock"
+-
+-    invoke-direct {v2}, Ljava/lang/Object;-><init>()V
+-
+-    :try_start_c
+-    new-instance v9, Ljava/io/File;
+-
+-    const-string v10, "/data/misc/hdm"
+-
+-    invoke-direct {v9, v10}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v9}, Ljava/io/File;->exists()Z
+-
+-    move-result v10
+-
+-    if-nez v10, :cond_15
+-
+-    invoke-virtual {v9}, Ljava/io/File;->mkdir()Z
+-
+-    :cond_15
+-    iput-object v0, v2, Lcom/android/server/enterprise/hdm/HdmSoftwareBlock;->context:Landroid/content/Context;
+-
+-    invoke-static {v0}, Lcom/samsung/android/knox/EnterpriseDeviceManager;->getInstance(Landroid/content/Context;)Lcom/samsung/android/knox/EnterpriseDeviceManager;
+-
+-    move-result-object v0
+-
+-    iput-object v0, v2, Lcom/android/server/enterprise/hdm/HdmSoftwareBlock;->edm:Lcom/samsung/android/knox/EnterpriseDeviceManager;
+-
+-    invoke-virtual {v0}, Lcom/samsung/android/knox/EnterpriseDeviceManager;->getRestrictionPolicy()Lcom/samsung/android/knox/restriction/RestrictionPolicy;
+-
+-    move-result-object v0
+-
+-    iput-object v0, v2, Lcom/android/server/enterprise/hdm/HdmSoftwareBlock;->restrictionPolicy:Lcom/samsung/android/knox/restriction/RestrictionPolicy;
+-
+-    invoke-virtual {v2}, Lcom/android/server/enterprise/hdm/HdmSoftwareBlock;->initControlMap()Ljava/util/Map;
+-
+-    move-result-object v0
+-
+-    iput-object v0, v2, Lcom/android/server/enterprise/hdm/HdmSoftwareBlock;->supportedFunctionMap:Ljava/util/Map;
+-
+-    new-instance v0, Ljava/util/ArrayList;
+-
+-    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
+-
+-    invoke-static {v8}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-
+-    move-result-object v9
+-
+-    invoke-virtual {v0, v9}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+-
+-    const/16 v9, 0x10
+-
+-    invoke-static {v9}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-
+-    move-result-object v10
+-
+-    invoke-virtual {v0, v10}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+-
+-    invoke-static {v11}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-
+-    move-result-object v10
+-
+-    invoke-virtual {v0, v10}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+-
+-    const/16 v10, 0x40
+-
+-    invoke-static {v10}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-
+-    move-result-object v10
+-
+-    invoke-virtual {v0, v10}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+-
+-    iput-object v0, v2, Lcom/android/server/enterprise/hdm/HdmSoftwareBlock;->swBlockBeforeList:Ljava/util/List;
+-
+-    new-instance v0, Ljava/util/ArrayList;
+-
+-    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
+-
+-    const/16 v10, 0x100
+-
+-    invoke-static {v10}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-
+-    move-result-object v10
+-
+-    invoke-virtual {v0, v10}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+-
+-    iput-object v0, v2, Lcom/android/server/enterprise/hdm/HdmSoftwareBlock;->swRebootList:Ljava/util/List;
+-
+-    invoke-static {}, Lcom/samsung/android/knox/hdm/HdmManager;->getHdmVersion()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    const-string v10, " - "
+-
+-    invoke-virtual {v0, v10}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-static {v0}, Ljava/util/Arrays;->toString([Ljava/lang/Object;)Ljava/lang/String;
+-
+-    move-result-object v10
+-
+-    invoke-static {v7, v10}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    aget-object v0, v0, v5
+-
+-    invoke-static {v0, v9}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;I)I
+-
+-    move-result v0
+-
+-    iput v0, v2, Lcom/android/server/enterprise/hdm/HdmSoftwareBlock;->hdmSubSystem:I
+-
+-    invoke-virtual {v2, v0}, Lcom/android/server/enterprise/hdm/HdmSoftwareBlock;->initTargetSubSystems(I)I
+-
+-    move-result v0
+-
+-    iput v0, v2, Lcom/android/server/enterprise/hdm/HdmSoftwareBlock;->targetSubSystems:I
+-
+-    invoke-virtual {v2}, Lcom/android/server/enterprise/hdm/HdmSoftwareBlock;->isSwBlockEnabled()Z
+-
+-    move-result v5
+-
+-    iput-boolean v5, v2, Lcom/android/server/enterprise/hdm/HdmSoftwareBlock;->swBlockEnabled:Z
+-
+-    const-string/jumbo v5, "sys.hdm.double.protection.subsystem"
+-
+-    invoke-static {v0}, Ljava/lang/Integer;->toString(I)Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-static {v5, v0}, Landroid/os/SystemProperties;->set(Ljava/lang/String;Ljava/lang/String;)V
+-    :try_end_c
+-    .catch Ljava/lang/Exception; {:try_start_c .. :try_end_c} :catch_9
+-
+-    goto :goto_17
+-
+-    :catch_9
+-    move-exception v0
+-
+-    const-string v5, "HdmSoftwareBlock failed: "
+-
+-    invoke-static {v0, v5, v7}, Lcom/android/server/HeapdumpWatcher$$ExternalSyntheticOutline0;->m(Ljava/lang/Exception;Ljava/lang/String;Ljava/lang/String;)V
+-
+-    :goto_17
+-    iput-object v2, v4, Lcom/android/server/enterprise/hdm/HdmService;->hdmSoftwareBlock:Lcom/android/server/enterprise/hdm/HdmSoftwareBlock;
+-
+-    new-instance v0, Lcom/android/server/enterprise/hdm/HdmVendorController;
+-
+-    invoke-direct {v0}, Ljava/lang/Object;-><init>()V
+-
+-    iput-object v6, v0, Lcom/android/server/enterprise/hdm/HdmVendorController;->mISehKhdm:Lvendor/samsung/hardware/khdm/ISehKhdm;
+-
+-    iput-object v0, v4, Lcom/android/server/enterprise/hdm/HdmService;->vendorController:Lcom/android/server/enterprise/hdm/HdmVendorController;
+-
+-    new-instance v0, Lcom/android/server/enterprise/hdm/HdmService$1;
+-
+-    invoke-direct {v0, v4}, Lcom/android/server/enterprise/hdm/HdmService$1;-><init>(Lcom/android/server/enterprise/hdm/HdmService;)V
+-
+-    new-instance v2, Landroid/content/IntentFilter;
+-
+-    invoke-direct {v2}, Landroid/content/IntentFilter;-><init>()V
+-
+-    const-string/jumbo v5, "android.intent.action.PACKAGE_ADDED"
+-
+-    invoke-virtual {v2, v5}, Landroid/content/IntentFilter;->addAction(Ljava/lang/String;)V
+-
+-    const-string/jumbo v5, "android.intent.action.PACKAGE_REPLACED"
+-
+-    invoke-virtual {v2, v5}, Landroid/content/IntentFilter;->addAction(Ljava/lang/String;)V
+-
+-    const-string/jumbo v5, "android.intent.action.PACKAGE_CHANGED"
+-
+-    invoke-virtual {v2, v5}, Landroid/content/IntentFilter;->addAction(Ljava/lang/String;)V
+-
+-    const-string/jumbo v5, "android.intent.action.PACKAGE_REMOVED"
+-
+-    invoke-virtual {v2, v5}, Landroid/content/IntentFilter;->addAction(Ljava/lang/String;)V
+-
+-    const-string/jumbo v5, "package"
+-
+-    invoke-virtual {v2, v5}, Landroid/content/IntentFilter;->addDataScheme(Ljava/lang/String;)V
+-
+-    const-string/jumbo v5, "com.samsung.android.knox.sc"
+-
+-    const/4 v7, 0x0
+-
+-    invoke-virtual {v2, v5, v7}, Landroid/content/IntentFilter;->addDataSchemeSpecificPart(Ljava/lang/String;I)V
+-
+-    iget-object v5, v4, Lcom/android/server/enterprise/hdm/HdmService;->mContext:Landroid/content/Context;
+-
+-    invoke-virtual {v5, v0, v2}, Landroid/content/Context;->registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;)Landroid/content/Intent;
+-
+-    const-string v0, "HDM - HdmService"
+-
+-    const-string v2, "HdmService.java instantiated"
+-
+-    invoke-static {v0, v2}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    invoke-static {}, Ljava/lang/invoke/VarHandle;->storeStoreFence()V
+-
+-    invoke-static {v4, v3}, Lcom/android/server/enterprise/EnterpriseService;->addLazySystemService(Lcom/android/server/enterprise/EnterpriseServiceCallback;Ljava/lang/String;)V
+-
+     iget-object v0, v1, Lcom/android/server/enterprise/EnterpriseDeviceManagerServiceImpl;->mContext:Landroid/content/Context;
+ 
+     const-class v2, Lcom/samsung/android/knox/localservice/ApplicationRestrictionsInternal;

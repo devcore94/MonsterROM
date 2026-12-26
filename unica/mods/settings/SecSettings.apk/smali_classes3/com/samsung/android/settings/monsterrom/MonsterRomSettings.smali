@@ -17,7 +17,7 @@
 .method public final getLogTag()Ljava/lang/String;
     .locals 0
 
-    const-string/jumbo p0, "MonsterROM_NEXT"
+    const-string/jumbo p0, "MonsterROM"
 
     return-object p0
 .end method

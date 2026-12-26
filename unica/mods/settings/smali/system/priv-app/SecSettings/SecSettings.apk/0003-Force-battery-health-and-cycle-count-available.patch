@@ -1,0 +1,101 @@
+From ba20148e25176db1835b3420b4faf63f7435f3d1 Mon Sep 17 00:00:00 2001
+From: aaronthetechie1 <aarongithub@gmx.de>
+Date: Tue, 22 Dec 2026 21:18:53 +0100
+Subject: [PATCH 1/3] Force battery health and cycle count available
+
+---
+ .../batteryinfo/BatteryInfoUtils.smali        | 77 +------------------
+ 1 file changed, 1 insertion(+), 76 deletions(-)
+
+diff --git a/smali_classes3/com/samsung/android/settings/deviceinfo/batteryinfo/BatteryInfoUtils.smali b/smali_classes3/com/samsung/android/settings/deviceinfo/batteryinfo/BatteryInfoUtils.smali
+index 21b8a32..7ebc940 100644
+--- a/smali_classes3/com/samsung/android/settings/deviceinfo/batteryinfo/BatteryInfoUtils.smali
++++ b/smali_classes3/com/samsung/android/settings/deviceinfo/batteryinfo/BatteryInfoUtils.smali
+@@ -180,83 +180,8 @@
+ .end method
+ 
+ .method public static getBatteryRegulatoryStatus(Landroid/content/Context;)Lcom/samsung/android/settings/deviceinfo/batteryinfo/BatteryInfoUtils$RegulatoryStatus;
+-    .locals 1
++    .locals 0
+ 
+-    const-class v0, Landroid/os/BatteryManager;
+-
+-    invoke-virtual {p0, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/Class;)Ljava/lang/Object;
+-
+-    move-result-object p0
+-
+-    check-cast p0, Landroid/os/BatteryManager;
+-
+-    const/16 v0, 0x6a
+-
+-    invoke-virtual {p0, v0}, Landroid/os/BatteryManager;->semGetValueAsBoolean(I)Z
+-
+-    move-result p0
+-
+-    if-nez p0, :cond_1
+-
+-    sget-boolean p0, Lcom/samsung/android/settings/Rune;->FEATURE_BATTERY_INFO_EU_REGULATORY_WITHOUT_BATTERY_IC:Z
+-
+-    if-eqz p0, :cond_0
+-
+-    sget p0, Lcom/samsung/android/settings/deviceinfo/batteryinfo/BatteryInfoUtils;->firstApiLevel:I
+-
+-    const/16 v0, 0x25
+-
+-    if-lt p0, v0, :cond_0
+-
+-    goto :goto_0
+-
+-    :cond_0
+-    sget-object p0, Lcom/samsung/android/settings/deviceinfo/batteryinfo/BatteryInfoUtils$RegulatoryStatus;->IC_AUTH_FAILED:Lcom/samsung/android/settings/deviceinfo/batteryinfo/BatteryInfoUtils$RegulatoryStatus;
+-
+-    return-object p0
+-
+-    :cond_1
+-    :goto_0
+-    sget p0, Lcom/samsung/android/settings/deviceinfo/SecAboutDeviceItems;->ABOUTITEM_STATUS_FCC_CERTIFICATION:I
+-
+-    const/4 p0, -0x1
+-
+-    sget v0, Lcom/samsung/android/settings/deviceinfo/batteryinfo/BatteryInfoUtils;->statusEcoDesign:I
+-
+-    if-eq v0, p0, :cond_3
+-
+-    const/4 p0, 0x1
+-
+-    if-ne v0, p0, :cond_2
+-
+-    sget-object p0, Lcom/samsung/android/settings/deviceinfo/batteryinfo/BatteryInfoUtils$RegulatoryStatus;->SUPPORTED_BY_CSC:Lcom/samsung/android/settings/deviceinfo/batteryinfo/BatteryInfoUtils$RegulatoryStatus;
+-
+-    return-object p0
+-
+-    :cond_2
+-    sget-object p0, Lcom/samsung/android/settings/deviceinfo/batteryinfo/BatteryInfoUtils$RegulatoryStatus;->NOT_SUPPORTED_BY_CSC:Lcom/samsung/android/settings/deviceinfo/batteryinfo/BatteryInfoUtils$RegulatoryStatus;
+-
+-    return-object p0
+-
+-    :cond_3
+-    sget-boolean p0, Lcom/samsung/android/settings/Rune;->FEATURE_BATTERY_INFO_EU_REGULATORY:Z
+-
+-    if-nez p0, :cond_4
+-
+-    sget-object p0, Lcom/samsung/android/settings/deviceinfo/batteryinfo/BatteryInfoUtils$RegulatoryStatus;->BSOH_SBP_FLOATING_FEATURE_OFF:Lcom/samsung/android/settings/deviceinfo/batteryinfo/BatteryInfoUtils$RegulatoryStatus;
+-
+-    return-object p0
+-
+-    :cond_4
+-    sget-boolean p0, Lcom/samsung/android/settings/deviceinfo/batteryinfo/BatteryInfoUtils;->mIsCountryUnderEcoRegulatory:Z
+-
+-    if-nez p0, :cond_5
+-
+-    sget-object p0, Lcom/samsung/android/settings/deviceinfo/batteryinfo/BatteryInfoUtils$RegulatoryStatus;->NOT_TARGET_REGION:Lcom/samsung/android/settings/deviceinfo/batteryinfo/BatteryInfoUtils$RegulatoryStatus;
+-
+-    return-object p0
+-
+-    :cond_5
+     sget-object p0, Lcom/samsung/android/settings/deviceinfo/batteryinfo/BatteryInfoUtils$RegulatoryStatus;->AVAILABLE:Lcom/samsung/android/settings/deviceinfo/batteryinfo/BatteryInfoUtils$RegulatoryStatus;
+ 
+     return-object p0
+-- 
+2.53.0
+

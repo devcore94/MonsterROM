@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Apply the selected sensor privacy tile action directly
 
 diff --git a/smali_classes3/com/android/systemui/qs/tiles/SensorPrivacyToggleTile.smali b/smali_classes3/com/android/systemui/qs/tiles/SensorPrivacyToggleTile.smali
@@ -31,7 +31,7 @@ diff --git a/smali_classes3/com/android/systemui/qs/tiles/SensorPrivacyToggleTil
 -
 -    iget-object v0, p0, Lcom/android/systemui/qs/tileimpl/QSTileImpl;->mContext:Landroid/content/Context;
 -
--    const v1, 0x7e13035a
+-    const v1, 0x7e13035d
 -
 -    invoke-virtual {v0, v1}, Landroid/content/Context;->getString(I)Ljava/lang/String;
 -
@@ -39,7 +39,7 @@ diff --git a/smali_classes3/com/android/systemui/qs/tiles/SensorPrivacyToggleTil
 -
 -    iget-object v1, p0, Lcom/android/systemui/qs/tileimpl/QSTileImpl;->mContext:Landroid/content/Context;
 -
--    const v4, 0x7e131a14
+-    const v4, 0x7e131a44
 -
 -    invoke-virtual {v1, v4}, Landroid/content/Context;->getString(I)Ljava/lang/String;
 -
@@ -56,7 +56,7 @@ diff --git a/smali_classes3/com/android/systemui/qs/tiles/SensorPrivacyToggleTil
 -
 -    iget-object v0, p0, Lcom/android/systemui/qs/tileimpl/QSTileImpl;->mContext:Landroid/content/Context;
 -
--    const v1, 0x7e13035b
+-    const v1, 0x7e13035e
 -
 -    invoke-virtual {v0, v1}, Landroid/content/Context;->getString(I)Ljava/lang/String;
 -
@@ -64,7 +64,7 @@ diff --git a/smali_classes3/com/android/systemui/qs/tiles/SensorPrivacyToggleTil
 -
 -    iget-object v1, p0, Lcom/android/systemui/qs/tileimpl/QSTileImpl;->mContext:Landroid/content/Context;
 -
--    const v4, 0x7e131a15
+-    const v4, 0x7e131a45
 -
 -    invoke-virtual {v1, v4}, Landroid/content/Context;->getString(I)Ljava/lang/String;
 -

@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Disable SUPPORT_XLNA_CONTROL support
 
 diff --git a/smali/com/android/bluetooth/btservice/AdapterService.smali b/smali/com/android/bluetooth/btservice/AdapterService.smali

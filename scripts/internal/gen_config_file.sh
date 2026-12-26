@@ -53,15 +53,17 @@ else
     fi
 fi
 
+SOURCE_CONFIG="${TARGET_SOURCE_CONFIG:-$TARGET_OS_SINGLE_SYSTEM_IMAGE}"
 if [ ! "$TARGET_OS_SINGLE_SYSTEM_IMAGE" ]; then
     LOGE "TARGET_OS_SINGLE_SYSTEM_IMAGE is not set!"
     exit 1
-elif [ ! -f "$SRC_DIR/unica/configs/$TARGET_OS_SINGLE_SYSTEM_IMAGE.sh" ]; then
-    LOGE "\"$TARGET_OS_SINGLE_SYSTEM_IMAGE\" is not a valid system image"
+elif [ ! -f "$SRC_DIR/unica/configs/$SOURCE_CONFIG.sh" ]; then
+    LOGE "\"$SOURCE_CONFIG\" is not a valid system image config"
     exit 1
 else
-    source "$SRC_DIR/unica/configs/$TARGET_OS_SINGLE_SYSTEM_IMAGE.sh" || exit 1
+    source "$SRC_DIR/unica/configs/$SOURCE_CONFIG.sh" || exit 1
 fi
+unset SOURCE_CONFIG
 
 if [ -f "$OUT_DIR/config.sh" ]; then
     LOGW "config.sh already exists. Regenerating"

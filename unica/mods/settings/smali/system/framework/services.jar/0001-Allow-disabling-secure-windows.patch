@@ -1,0 +1,68 @@
+diff --git a/smali_classes2/com/android/server/wm/WindowManagerService$SettingsObserver.smali b/smali_classes2/com/android/server/wm/WindowManagerService$SettingsObserver.smali
+--- a/smali_classes2/com/android/server/wm/WindowManagerService$SettingsObserver.smali
++++ b/smali_classes2/com/android/server/wm/WindowManagerService$SettingsObserver.smali
+@@ -103,9 +103,9 @@
+ 
+     move-result-object v8
+ 
+-    const-string/jumbo v9, "disable_secure_windows"
+-
+-    invoke-static {v9}, Landroid/provider/Settings$Secure;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
++    const-string/jumbo v9, "unica_secure_ss"
++
++    invoke-static {v9}, Landroid/provider/Settings$System;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
+ 
+     move-result-object v9
+ 
+@@ -1550,41 +1550,26 @@
+ .method public final updateDisableSecureWindows()V
+     .locals 3
+ 
+-    const-string/jumbo v0, "ro.debuggable"
++    iget-object v0, p0, Lcom/android/server/wm/WindowManagerService$SettingsObserver;->this$0:Lcom/android/server/wm/WindowManagerService;
++
++    iget-object v0, v0, Lcom/android/server/wm/WindowManagerService;->mContext:Landroid/content/Context;
++
++    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v0
+ 
+     const/4 v1, 0x0
+ 
+-    invoke-static {v0, v1}, Landroid/os/SystemProperties;->getBoolean(Ljava/lang/String;Z)Z
++    const-string/jumbo v2, "unica_secure_ss"
++
++    invoke-static {v0, v2, v1}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+ 
+     move-result v0
+ 
+-    if-nez v0, :cond_0
+-
+-    goto :goto_0
+-
+-    :cond_0
+-    :try_start_0
+-    iget-object v0, p0, Lcom/android/server/wm/WindowManagerService$SettingsObserver;->this$0:Lcom/android/server/wm/WindowManagerService;
+-
+-    iget-object v0, v0, Lcom/android/server/wm/WindowManagerService;->mContext:Landroid/content/Context;
+-
+-    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+-
+-    move-result-object v0
+-
+-    const-string/jumbo v2, "disable_secure_windows"
+-
+-    invoke-static {v0, v2, v1}, Landroid/provider/Settings$Secure;->getIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+-
+-    move-result v0
+-    :try_end_0
+-    .catch Landroid/provider/Settings$SettingNotFoundException; {:try_start_0 .. :try_end_0} :catch_0
+-
+     if-eqz v0, :cond_1
+ 
+     const/4 v1, 0x1
+ 
+-    :catch_0
+     :cond_1
+     iget-object v0, p0, Lcom/android/server/wm/WindowManagerService$SettingsObserver;->this$0:Lcom/android/server/wm/WindowManagerService;
+ 

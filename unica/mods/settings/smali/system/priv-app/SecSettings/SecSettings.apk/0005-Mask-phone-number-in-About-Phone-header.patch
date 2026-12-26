@@ -1,0 +1,42 @@
+From 9feea00104464c0eaa2df759137fa911c3a62ac5 Mon Sep 17 00:00:00 2001
+From: aaronthetechie1 <aarongithub@gmx.de>
+Date: Tue, 22 Dec 2026 21:18:53 +0100
+Subject: [PATCH 3/3] Mask phone number in About Phone header
+
+---
+ .../aboutphone/DeviceInfoHeaderDefault.smali  | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+
+diff --git a/smali_classes3/com/samsung/android/settings/deviceinfo/aboutphone/DeviceInfoHeaderDefault.smali b/smali_classes3/com/samsung/android/settings/deviceinfo/aboutphone/DeviceInfoHeaderDefault.smali
+index d6018d7..1f7f176 100644
+--- a/smali_classes3/com/samsung/android/settings/deviceinfo/aboutphone/DeviceInfoHeaderDefault.smali
++++ b/smali_classes3/com/samsung/android/settings/deviceinfo/aboutphone/DeviceInfoHeaderDefault.smali
+@@ -1812,6 +1812,25 @@
+     :goto_23
+     iget-object v4, v3, Lcom/samsung/android/settings/deviceinfo/aboutphone/SimInfoProvider;->mContext:Landroid/content/Context;
+ 
++    invoke-virtual {v4}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v4
++
++    const-string v9, "onerom_show_phone_number"
++
++    const/4 v10, 0x1
++
++    invoke-static {v4, v9, v10}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
++
++    move-result v4
++
++    if-nez v4, :onerom_show_phone_number
++
++    const-string v0, "********"
++
++    :onerom_show_phone_number
++    iget-object v4, v3, Lcom/samsung/android/settings/deviceinfo/aboutphone/SimInfoProvider;->mContext:Landroid/content/Context;
++
+     iget-object v9, v8, Lcom/samsung/android/settings/deviceinfo/aboutphone/SimInfoProvider$SimSlotSnapshot;->subscription:Landroid/telephony/SubscriptionInfo;
+ 
+     invoke-virtual {v9}, Landroid/telephony/SubscriptionInfo;->getCarrierName()Ljava/lang/CharSequence;
+-- 
+2.53.0
+

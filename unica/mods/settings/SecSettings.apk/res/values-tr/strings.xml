@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="unica_dialog_reboot_msg">Değişikliklerin uygulanabilmesi için cihazın yeniden başlatılması gerekiyor.</string>
     <string name="unica_dialog_reboot_negative">Şimdi değil</string>
@@ -8,4 +8,57 @@
     <string name="unica_games_spoof_title">Oyunlardaki kilitli grafik ayarlarını aç</string>
     <string name="unica_hma_title">Yüklü uygulamaları gizle</string>
     <string name="unica_boot_sound_title">Cihaz açılış sesini etkinleştir</string>
+    <string name="unica_vulkan_title">Vulkan oluşturucuyu etkinleştir</string>
+    <string name="unica_vulkan_summary">Yeniden başlattıktan sonra arayüzü oluşturmak için Vulkan kullan.</string>
+    <string name="monsterrom_hma_hint">Bu anahtar açıkken normal uygulama sorgularından gizlenecek kişisel uygulamaları seçin. Android hizmetleri, başlatıcınız, cihaz yöneticileri, kendi uygulamalarını yöneten yükleyiciler ve tam paket listesi erişimine sahip uygulamalar normal görünürlüğünü korur.</string>
+    <string name="monsterrom_hma_save_error">Uygulama görünürlüğü seçiminiz kaydedilemedi.</string>
+    <string name="monsterrom_hma_load_error">Yüklü uygulamalar yüklenemedi.</string>
+    <string name="monsterrom_name">Monster Ayarları</string>
+    <string name="keywords_unica_settings">MonsterROM Ayarları</string>
+    <string name="unica_rom_version_title">ROM sürümü</string>
+    <string name="unica_developer_name_title">Geliştirici</string>
+    <string name="unica_ui_settings_title">Arayüz ayarları</string>
+    <string name="unica_spoof_settings_title">Sahtecilik ayarları</string>
+    <string name="unica_extra_settings_title">Ekstra ayarlar</string>
+    <string name="unica_hma_summary">Uygulamaların diğer yüklü uygulamaları algılamasını önler.</string>
+    <string name="unica_menu_reboot_title">Yeniden başlatma seçenekleri</string>
+    <string name="unica_menu_item_reboot_title">Yeniden başlat</string>
+    <string name="unica_menu_item_reboot_recovery_title">Recovery modunda yeniden başlat</string>
+    <string name="unica_menu_item_reboot_fastboot_title">Fastboot modunda yeniden başlat</string>
+    <string name="unica_menu_item_reboot_download_title">Download modunda yeniden başlat</string>
+    <string name="unica_updates_title">MonsterROM Güncellemeleri</string>
+    <string name="unica_allow_downgrade_title">Uygulamaların sürümünü düşürmeye izin ver</string>
+    <string name="unica_allow_sdkbypass_title">Uygulamalarda SDK sürüm kısıtlamasını devre dışı bırak</string>
+    <string name="unica_asks_title">"ASKS'yi devre dışı bırak"</string>
+    <string name="unica_secure_ss_title">Güvenli uygulamalarda ekran görüntülerine izin ver</string>
+    <string name="unica_ss_detection_title">Ekran yakalama tespitini devre dışı bırak</string>
+    <string name="unica_gphotos_title">"Google Fotoğraflar'da sınırsız depolama"</string>
+    <string name="monsterrom_build_codename">Derleme kod adı</string>
+    <string name="unica_hide_dev_title">Geliştirici seçeneklerini gizle</string>
+    <string name="unica_launcher_anim_type_title">Ana ekran animasyon stili</string>
+    <string name="unica_seamless_optout_title">Düşük ışıkta 120 Hz koru</string>
+    <string name="unica_seamless_optout_summary">Artıları: karanlık ortamlarda 60/120 Hz titremesini giderir. Eksileri: ekran 60 Hz yerine 120 Hz’de kaldığı için pil tüketimi biraz artabilir. Yeniden başlatma gerekir.</string>
+    <string name="onerom_show_imei_title">IMEI göster</string>
+    <string name="onerom_show_serial_title">Seri numarasını göster</string>
+    <string name="onerom_show_phone_number_title">Telefon numarasını göster</string>
+    <string name="monsterrom_headline_title">[EXPERIMENTAL] Headline Now Bar’ı etkinleştir</string>
+    <string name="monsterrom_headline_summary">Etkinleştirildiğinde durum çubuğu Headline Now Bar için optimize edilir. Yeniden başlatma gerekir.</string>
+    <string name="monsterrom_about_title">MonsterROM hakkında</string>
+    <string name="monsterrom_about_info_category">Bu ROM hakkında</string>
+    <string name="monsterrom_about_rom_title">MonsterROM</string>
+    <string name="monsterrom_about_rom_summary">MonsterROM, Exynos 2100 cihazları için One UI 9.5 ve UN1CA tabanlı özel bir ROM’dur. Galaxy S26 özelliklerini ve Galaxy AI’yi Floppy v2.0.0 (KernelSU Next), MonsterUpdater OTA güncellemeleri ve gizlilik seçenekleriyle birleştirir.</string>
+    <string name="monsterrom_about_credits_category">Katkıda bulunanlar</string>
+    <string name="monsterrom_credit_dev_title">aaronthetechie1</string>
+    <string name="monsterrom_credit_dev_summary">Bu MonsterROM fork’unun geliştiricisi ve sürdürücüsü</string>
+    <string name="monsterrom_credit_unica_title">salvogiangri</string>
+    <string name="monsterrom_credit_unica_summary">UN1CA çerçevesi ve temeli</string>
+    <string name="monsterrom_credit_oneui_title">devcore94</string>
+    <string name="monsterrom_credit_oneui_summary">One UI 9.5 tabanlı MonsterROM temeli</string>
+    <string name="monsterrom_credit_knoxpatch_title">nv2500</string>
+    <string name="monsterrom_credit_knoxpatch_summary">KnoxPatch</string>
+    <string name="monsterrom_credit_onerom_title">DaManMikey</string>
+    <string name="monsterrom_credit_onerom_summary">OneROM gizlilik seçenekleri</string>
+    <string name="monsterrom_credit_testers_title">Topluluk test kullanıcıları</string>
+    <string name="monsterrom_credit_testers_summary">Sürümleri test eden ve geri bildirim ile hata bildiren herkese teşekkürler ❤️</string>
 </resources>
+

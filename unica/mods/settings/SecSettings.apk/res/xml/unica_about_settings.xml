@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen android:title="@string/monsterrom_about_title" settings:hierarchicalParentFragment="io.mesalabs.unica.settings.UnicaSettingsFragment" settings:topLevelPreferenceKey="unica_about_settings"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:settings="http://schemas.android.com/apk/res-auto">
+    <com.android.settingslib.widget.LayoutPreference android:layout="@layout/unica_about_logo_layout" android:selectable="false" android:key="unica_logo" />
+    <com.samsung.android.settings.widget.SecInsetCategoryPreference />
+    <PreferenceCategory android:title="@string/monsterrom_about_info_category" android:key="monsterrom_about_info_cat">
+        <Preference android:key="monsterrom_about_rom" android:summary="@string/monsterrom_about_rom_summary">
+            <intent android:action="android.intent.action.VIEW" android:data="https://github.com/aaronthetechie1/MonsterROM" />
+        </Preference>
+    </PreferenceCategory>
+    <com.samsung.android.settings.widget.SecInsetCategoryPreference />
+    <PreferenceCategory android:title="@string/monsterrom_about_credits_category" android:key="monsterrom_about_credits_cat">
+        <io.mesalabs.unica.settings.preference.IconPreference android:icon="@drawable/ic_credit_dev" android:title="@string/monsterrom_credit_dev_title" android:key="monsterrom_credit_dev" android:summary="@string/monsterrom_credit_dev_summary">
+            <intent android:action="android.intent.action.VIEW" android:data="https://github.com/aaronthetechie1" />
+        </io.mesalabs.unica.settings.preference.IconPreference>
+        <io.mesalabs.unica.settings.preference.IconPreference android:icon="@drawable/ic_credit_oneui" android:title="@string/monsterrom_credit_oneui_title" android:key="monsterrom_credit_oneui" android:summary="@string/monsterrom_credit_oneui_summary">
+            <intent android:action="android.intent.action.VIEW" android:data="https://github.com/devcore94" />
+        </io.mesalabs.unica.settings.preference.IconPreference>
+        <io.mesalabs.unica.settings.preference.IconPreference android:icon="@drawable/ic_credit_unica" android:title="@string/monsterrom_credit_unica_title" android:key="monsterrom_credit_unica" android:summary="@string/monsterrom_credit_unica_summary">
+            <intent android:action="android.intent.action.VIEW" android:data="https://github.com/salvogiangri" />
+        </io.mesalabs.unica.settings.preference.IconPreference>
+        <io.mesalabs.unica.settings.preference.IconPreference android:icon="@drawable/ic_credit_knoxpatch" android:title="@string/monsterrom_credit_knoxpatch_title" android:key="monsterrom_credit_knoxpatch" android:summary="@string/monsterrom_credit_knoxpatch_summary">
+            <intent android:action="android.intent.action.VIEW" android:data="https://github.com/nv2500" />
+        </io.mesalabs.unica.settings.preference.IconPreference>
+        <io.mesalabs.unica.settings.preference.IconPreference android:icon="@drawable/ic_credit_onerom" android:title="@string/monsterrom_credit_onerom_title" android:key="monsterrom_credit_onerom" android:summary="@string/monsterrom_credit_onerom_summary">
+            <intent android:action="android.intent.action.VIEW" android:data="https://github.com/DaDevMikey" />
+        </io.mesalabs.unica.settings.preference.IconPreference>
+        <Preference android:selectable="false" android:title="@string/monsterrom_credit_testers_title" android:key="monsterrom_credit_testers" android:summary="@string/monsterrom_credit_testers_summary" />
+    </PreferenceCategory>
+</PreferenceScreen>

@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Subject: [PATCH] Reject DualDAR startup prerequisites on SDK 37
+
+The SDK 37 KnoxCore provider still exposes the provisioning service. Return
+the original non-success prerequisite code before it starts internal services.
+This preserves the method signature and avoids a startup-side service call.
+
+---
+ smali/com/samsung/android/knox/containercore/provisioning/DualDarStartedService.smali | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/smali/com/samsung/android/knox/containercore/provisioning/DualDarStartedService.smali b/smali/com/samsung/android/knox/containercore/provisioning/DualDarStartedService.smali
+--- a/smali/com/samsung/android/knox/containercore/provisioning/DualDarStartedService.smali
++++ b/smali/com/samsung/android/knox/containercore/provisioning/DualDarStartedService.smali
+@@ -1901,6 +1901,7 @@
+ .method private validatePrerequisiteForDualDar(Landroid/content/Context;Ljava/lang/String;Landroid/os/Bundle;ZZ)I
+     .locals 0
+ 
+-    const-string p0, "KNOXCORE::DualDarStartedService"
++    const/4 p0, 0x5
++    return p0
+ 
+     const/4 p2, 0x0
+-- 
+2.51.1

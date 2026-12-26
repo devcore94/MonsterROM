@@ -21,6 +21,10 @@ fi
 if [ ! -f "$WORK_DIR/vendor/etc/midas/moire_detection/moire_detection.tflite" ]; then
     ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "vendor" "etc/midas/moire_detection/moire_detection.tflite" 0 0 644 "u:object_r:vendor_configs_file:s0"
 fi
+if [ ! -f "$WORK_DIR/vendor/etc/midas/moire_detector.tflite" ] && \
+        [ -f "$FW_DIR/$SOURCE_FIRMWARE_PATH/vendor/etc/midas/moire_detector.tflite" ]; then
+    ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "vendor" "etc/midas/moire_detector.tflite" 0 0 644 "u:object_r:vendor_configs_file:s0"
+fi
 if [ ! "$(find "$WORK_DIR/vendor/etc/midas" -maxdepth 1 -type f -name "SRIBMQA_aiFiQA*" 2> /dev/null)" ]; then
     ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "vendor" "etc/midas/SRIBMQA_aiFiQA_V100_FP32.tflite" 0 0 644 "u:object_r:vendor_configs_file:s0"
 fi
@@ -39,10 +43,12 @@ fi
 # SEC_PRODUCT_FEATURE_GALLERY_CONFIG_IMAGE_TAGGER_VERSION
 SOURCE_GALLERY_CONFIG_IMAGE_TAGGER_VERSION="$(GET_FLOATING_FEATURE_CONFIG "$FW_DIR/$SOURCE_FIRMWARE_PATH/system/system/etc/floating_feature.xml" "SEC_FLOATING_FEATURE_GALLERY_CONFIG_IMAGE_TAGGER_VERSION")"
 TARGET_GALLERY_CONFIG_IMAGE_TAGGER_VERSION="$(GET_FLOATING_FEATURE_CONFIG "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/etc/floating_feature.xml" "SEC_FLOATING_FEATURE_GALLERY_CONFIG_IMAGE_TAGGER_VERSION")"
-if [[ "$TARGET_CODENAME" == "t2s" ]] && [[ "$SOURCE_GALLERY_CONFIG_IMAGE_TAGGER_VERSION" == "V1102" ]]; then
-    # Gallery V1102 and the beta Photo Editor share the S26+ model manifests.
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ] && [[ "$SOURCE_GALLERY_CONFIG_IMAGE_TAGGER_VERSION" == "V1102" ]]; then
+    # Gallery V1102 and the beta Photo Editor share the S26 model manifests.
     ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "system" "system/saiv"
-    for MODEL in hs_segmenter aic_pet_detector slens_classifier slens_detector doc_rectifier SS_segmenter; do
+    # Only copy generic TFLite (TFL3) models; S26 NNC33 models (aic_pet_detector, doc_rectifier, SS_segmenter)
+    # crash S21's eden_runtime@1.0-service with SIGSEGV in validateNNC().
+    for MODEL in hs_segmenter slens_classifier slens_detector; do
         if [ -d "$WORK_DIR/vendor/etc/saiv/image_understanding/db/$MODEL" ]; then
             DELETE_FROM_WORK_DIR "vendor" "etc/saiv/image_understanding/db/$MODEL"
         fi

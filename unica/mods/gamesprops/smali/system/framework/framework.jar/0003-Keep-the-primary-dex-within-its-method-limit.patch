@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Keep the primary framework dex within its method ID limit
 
 The beta fills all 65536 method IDs in its first framework dex. The game

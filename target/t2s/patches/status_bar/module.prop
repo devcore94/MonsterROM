@@ -1,0 +1,4 @@
+id=status_bar
+name=S21+ dynamic headline status bar
+author=MonsterROM
+description=Enables One UI Headline via persist.sys.unica.headline and only applies the taller 98px portrait status bar height, 18px bottom padding, and symmetric pill band when the switch is enabled.

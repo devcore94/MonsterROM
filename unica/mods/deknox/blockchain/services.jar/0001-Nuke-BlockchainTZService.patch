@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Remove the optional BlockchainBasicKit service from system server
 
 diff --git a/smali/com/android/server/SystemServer$$ExternalSyntheticLambda11.smali b/smali/com/android/server/SystemServer$$ExternalSyntheticLambda11.smali

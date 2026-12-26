@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="unica_dialog_reboot_msg">Necessário reiniciar para aplicar as alterações.</string>
     <string name="unica_dialog_reboot_negative">Agora não</string>
@@ -8,4 +8,57 @@
     <string name="unica_games_spoof_title">Desbloquear FPS em jogos</string>
     <string name="unica_hma_title">Ocultar apps instalados</string>
     <string name="unica_boot_sound_title">Tocar som de inicialização</string>
+    <string name="unica_vulkan_title">Ativar renderizador Vulkan</string>
+    <string name="unica_vulkan_summary">Usar Vulkan para renderizar a interface após reiniciar.</string>
+    <string name="monsterrom_hma_hint">Marque os apps pessoais para ocultá-los das consultas comuns quando esta opção estiver ativada. Serviços do Android, seu launcher, administradores do dispositivo, instaladores que gerenciam seus próprios apps e apps com acesso completo aos pacotes mantêm a visibilidade normal.</string>
+    <string name="monsterrom_hma_save_error">Não foi possível salvar sua escolha de visibilidade dos apps.</string>
+    <string name="monsterrom_hma_load_error">Não foi possível carregar os apps instalados.</string>
+    <string name="monsterrom_name">Configurações do Monster</string>
+    <string name="keywords_unica_settings">Configurações do MonsterROM</string>
+    <string name="unica_rom_version_title">Versão da ROM</string>
+    <string name="unica_developer_name_title">Desenvolvedor</string>
+    <string name="unica_ui_settings_title">Configurações de interface</string>
+    <string name="unica_spoof_settings_title">Configurações de simulação</string>
+    <string name="unica_extra_settings_title">Configurações extras</string>
+    <string name="unica_hma_summary">Impede que os apps detectem outros apps instalados.</string>
+    <string name="unica_menu_reboot_title">Opções de reinicialização</string>
+    <string name="unica_menu_item_reboot_title">Reiniciar</string>
+    <string name="unica_menu_item_reboot_recovery_title">Reiniciar para Recovery</string>
+    <string name="unica_menu_item_reboot_fastboot_title">Reiniciar para Fastboot</string>
+    <string name="unica_menu_item_reboot_download_title">Reiniciar para Download</string>
+    <string name="unica_updates_title">Atualizações do MonsterROM</string>
+    <string name="unica_allow_downgrade_title">Permitir “downgrade” de apps</string>
+    <string name="unica_allow_sdkbypass_title">Habilitar instalação de aplicativos para versões anteriores do Android</string>
+    <string name="unica_asks_title">Desabilitar ASKS</string>
+    <string name="unica_secure_ss_title">Permitir captura de tela segura</string>
+    <string name="unica_ss_detection_title">Desativar detecção de captura de tela</string>
+    <string name="unica_gphotos_title">Armazenamento ilimitado no Google Fotos</string>
+    <string name="monsterrom_build_codename">Codinome da compilação</string>
+    <string name="unica_hide_dev_title">Ocultar status de desenvolvedor</string>
+    <string name="unica_launcher_anim_type_title">Tipo de animação do launcher</string>
+    <string name="unica_seamless_optout_title">Manter 120 Hz com pouca luz</string>
+    <string name="unica_seamless_optout_summary">Prós: elimina a cintilação 60/120 Hz em ambientes escuros. Contras: consumo de bateria um pouco maior porque a tela permanece em 120 Hz em vez de cair para 60 Hz. Requer reinicialização.</string>
+    <string name="onerom_show_imei_title">Mostrar IMEI</string>
+    <string name="onerom_show_serial_title">Mostrar número de série</string>
+    <string name="onerom_show_phone_number_title">Mostrar número de telefone</string>
+    <string name="monsterrom_headline_title">[EXPERIMENTAL] Ativar Headline Now Bar</string>
+    <string name="monsterrom_headline_summary">Quando ativado, a barra de status é otimizada para o Headline Now Bar. Requer reinicialização.</string>
+    <string name="monsterrom_about_title">Sobre o MonsterROM</string>
+    <string name="monsterrom_about_info_category">Sobre esta ROM</string>
+    <string name="monsterrom_about_rom_title">MonsterROM</string>
+    <string name="monsterrom_about_rom_summary">MonsterROM é uma ROM personalizada baseada em One UI 9.5 e UN1CA para dispositivos Exynos 2100. Combina recursos do Galaxy S26 e Galaxy AI com Floppy v2.0.0 (KernelSU Next), atualizações OTA pelo MonsterUpdater e opções de UI e privacidade.</string>
+    <string name="monsterrom_about_credits_category">Créditos</string>
+    <string name="monsterrom_credit_dev_title">aaronthetechie1</string>
+    <string name="monsterrom_credit_dev_summary">Desenvolvedor e mantenedor deste fork do MonsterROM</string>
+    <string name="monsterrom_credit_unica_title">salvogiangri</string>
+    <string name="monsterrom_credit_unica_summary">Framework e base UN1CA</string>
+    <string name="monsterrom_credit_oneui_title">devcore94</string>
+    <string name="monsterrom_credit_oneui_summary">Base MonsterROM no One UI 9.5</string>
+    <string name="monsterrom_credit_knoxpatch_title">nv2500</string>
+    <string name="monsterrom_credit_knoxpatch_summary">KnoxPatch</string>
+    <string name="monsterrom_credit_onerom_title">DaManMikey</string>
+    <string name="monsterrom_credit_onerom_summary">Opções de privacidade do OneROM</string>
+    <string name="monsterrom_credit_testers_title">Testadores da comunidade</string>
+    <string name="monsterrom_credit_testers_summary">Obrigado a todos na comunidade que testam builds e enviam feedback e bugs ❤️</string>
 </resources>
+

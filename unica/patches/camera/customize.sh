@@ -103,13 +103,169 @@ if ! grep -q "ENABLE_SINGLE_TAKE_LITE.*true" "$WORK_DIR/system/system/cameradata
             ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "vendor" \
                 "etc/singletake/SmartCrop/SmartCrop.tflite" 0 0 644 "u:object_r:vendor_configs_file:s0"
         fi
-    elif [[ "$TARGET_CODENAME" == "t2s" ]] && [ -f "$WORK_DIR/vendor/etc/singletake/SmartCrop/SmartCrop.tflite" ]; then
+    elif [[ "$TARGET_PLATFORM" == "exynos2100" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ] && [ -f "$WORK_DIR/vendor/etc/singletake/SmartCrop/SmartCrop.tflite" ]; then
         DECODE_APK "system" "system/priv-app/SingleTakeService/SingleTakeService.apk"
         SMART_CROP_READER="$APKTOOL_DIR/system/priv-app/SingleTakeService/SingleTakeService.apk/lib/arm64-v8a/libfixsal.so"
         # SaliencySnapOps::openSnapSession stores the model type before opening SNAP.
-        # Type 2 selects the S21+ TFLite file and its GPU options.
+        # Type 2 selects the S21 TFLite file and its GPU options.
         HEX_PATCH "$SMART_CROP_READER" "891b0094600a00b98b1b0094680a40b9" "40008052600a00b98b1b0094680a40b9"
         unset SMART_CROP_READER
+        SMART_CROP_SMALI="$APKTOOL_DIR/system/priv-app/SingleTakeService/SingleTakeService.apk/smali/com/samsung/android/singletake/service/stc/engines/EngineSalientSmartCrop.smali"
+        if [ -f "$SMART_CROP_SMALI" ]; then
+            python3 - "$SMART_CROP_SMALI" << 'PYEOF'
+import re, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+s = p.read_text()
+old = """.method public final k()V
+    .locals 1
+
+    sget-boolean v0, Lp0/c;->d:Z"""
+new = """.method public final k()V
+    .locals 1
+
+    iget-boolean v0, p0, Lcom/samsung/android/singletake/service/stc/engines/EngineSalientSmartCrop;->b:Z
+
+    if-eqz v0, :cond_0
+
+    sget-boolean v0, Lp0/c;->d:Z"""
+if old in s:
+    p.write_text(s.replace(old, new, 1))
+PYEOF
+        fi
+        unset SMART_CROP_SMALI
+        # Exynos 2100 camera HAL does not provide UNIHAL_RM_SUPPORTED scores,
+        # so ensure FrameInfo.rmScores is non-null and -1.0f clarity does not
+        # reject frames in Z0.a.
+        SINGLETAKE_SMALI_DIR="$APKTOOL_DIR/system/priv-app/SingleTakeService/SingleTakeService.apk/smali"
+        if [ -d "$SINGLETAKE_SMALI_DIR" ]; then
+            python3 - "$SINGLETAKE_SMALI_DIR" << 'PYEOF'
+import sys
+from pathlib import Path
+
+base = Path(sys.argv[1])
+
+fi = base / "com/samsung/android/singletake/service/json/FrameInfo.smali"
+if fi.exists():
+    s = fi.read_text()
+    old_fi = """    iput-object v0, p0, Lcom/samsung/android/singletake/service/json/FrameInfo;->mFileName:Ljava/lang/String;
+
+    return-void"""
+    new_fi = """    iput-object v0, p0, Lcom/samsung/android/singletake/service/json/FrameInfo;->mFileName:Ljava/lang/String;
+
+    new-instance v0, Lcom/samsung/android/singletake/service/json/RMScores;
+
+    invoke-direct {v0}, Lcom/samsung/android/singletake/service/json/RMScores;-><init>()V
+
+    iput-object v0, p0, Lcom/samsung/android/singletake/service/json/FrameInfo;->rmScores:Lcom/samsung/android/singletake/service/json/RMScores;
+
+    return-void"""
+    if old_fi in s:
+        fi.write_text(s.replace(old_fi, new_fi, 1))
+
+jc = base / "j0/c.smali"
+if jc.exists():
+    s = jc.read_text()
+    old_jc = "    iput-object v6, v2, Lcom/samsung/android/singletake/service/json/FrameInfo;->rmScores:Lcom/samsung/android/singletake/service/json/RMScores;"
+    new_jc = """    if-eqz v6, :cond_skip_rm
+
+    iput-object v6, v2, Lcom/samsung/android/singletake/service/json/FrameInfo;->rmScores:Lcom/samsung/android/singletake/service/json/RMScores;
+
+    :cond_skip_rm"""
+    if ":cond_skip_rm" not in s and old_jc in s:
+        jc.write_text(s.replace(old_jc, new_jc, 1))
+
+za = base / "Z0/a.smali"
+if za.exists():
+    s = za.read_text()
+    old_b = """    iget-object v4, p0, Lcom/samsung/android/singletake/service/json/FrameInfo;->rmScores:Lcom/samsung/android/singletake/service/json/RMScores;
+
+    iget v4, v4, Lcom/samsung/android/singletake/service/json/RMScores;->clarityScore:F"""
+    new_b = """    iget-object v4, p0, Lcom/samsung/android/singletake/service/json/FrameInfo;->rmScores:Lcom/samsung/android/singletake/service/json/RMScores;
+
+    if-nez v4, :cond_has_rm_b
+
+    const/4 p0, 0x0
+
+    return p0
+
+    :cond_has_rm_b
+    iget v4, v4, Lcom/samsung/android/singletake/service/json/RMScores;->clarityScore:F"""
+    if ":cond_has_rm_b" not in s and old_b in s:
+        s = s.replace(old_b, new_b, 1)
+
+    old_b2 = """    cmpl-float v1, v0, v1
+
+    if-eqz v1, :cond_2"""
+    new_b2 = """    cmpl-float v1, v0, v1
+
+    if-nez v1, :cond_not_neg1_b
+
+    const/4 p0, 0x0
+
+    return p0
+
+    :cond_not_neg1_b"""
+    if ":cond_not_neg1_b" not in s and old_b2 in s:
+        s = s.replace(old_b2, new_b2, 1)
+
+    old_c = """    iget-object p0, p0, Lcom/samsung/android/singletake/service/json/FrameInfo;->rmScores:Lcom/samsung/android/singletake/service/json/RMScores;
+
+    iget p0, p0, Lcom/samsung/android/singletake/service/json/RMScores;->exposureScore:F"""
+    new_c = """    iget-object p0, p0, Lcom/samsung/android/singletake/service/json/FrameInfo;->rmScores:Lcom/samsung/android/singletake/service/json/RMScores;
+
+    if-eqz p0, :cond_no_rm_c
+
+    iget v0, p0, Lcom/samsung/android/singletake/service/json/RMScores;->clarityScore:F
+
+    const/high16 v1, -0x40800000    # -1.0f
+
+    cmpl-float v0, v0, v1
+
+    if-eqz v0, :cond_no_rm_c
+
+    iget p0, p0, Lcom/samsung/android/singletake/service/json/RMScores;->exposureScore:F
+
+    goto :goto_check_exp_c
+
+    :cond_no_rm_c
+    const/4 p0, 0x0
+
+    return p0
+
+    :goto_check_exp_c
+    const/4 v1, 0x0"""
+    if ":cond_no_rm_c" not in s and old_c in s:
+        s = s.replace(old_c, new_c, 1)
+
+    old_d = """    iget-object p0, p0, Lcom/samsung/android/singletake/service/json/FrameInfo;->rmScores:Lcom/samsung/android/singletake/service/json/RMScores;
+
+    iget p0, p0, Lcom/samsung/android/singletake/service/json/RMScores;->clarityScore:F"""
+    new_d = """    iget-object p0, p0, Lcom/samsung/android/singletake/service/json/FrameInfo;->rmScores:Lcom/samsung/android/singletake/service/json/RMScores;
+
+    if-eqz p0, :cond_no_rm_d
+
+    iget p0, p0, Lcom/samsung/android/singletake/service/json/RMScores;->clarityScore:F
+
+    const/high16 v0, -0x40800000    # -1.0f
+
+    cmpl-float v0, p0, v0
+
+    if-nez v0, :cond_check_clarity_d
+
+    :cond_no_rm_d
+    const/4 p0, 0x0
+
+    return p0
+
+    :cond_check_clarity_d"""
+    if ":cond_no_rm_d" not in s and old_d in s:
+        s = s.replace(old_d, new_d, 1)
+
+    za.write_text(s)
+PYEOF
+        fi
+        unset SINGLETAKE_SMALI_DIR
     else
         # TODO handle this condition
         # shellcheck disable=SC2034
@@ -264,8 +420,8 @@ fi
 SOURCE_CAMERA_CONFIG_VENDOR_LIB_INFO="$(GET_FLOATING_FEATURE_CONFIG "$FW_DIR/$SOURCE_FIRMWARE_PATH/system/system/etc/floating_feature.xml" "SEC_FLOATING_FEATURE_CAMERA_CONFIG_VENDOR_LIB_INFO")"
 TARGET_CAMERA_CONFIG_VENDOR_LIB_INFO="$(GET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_CAMERA_CONFIG_VENDOR_LIB_INFO")"
 
-# Samsung Camera on the S947B beta uses the v2 image codec node.
-if [[ "$TARGET_CODENAME" == "t2s" && "$SOURCE_PLATFORM_SDK_VERSION" == "37" ]]; then
+# Samsung Camera on the S26 uses the v2 image codec node.
+if [[ "$TARGET_PLATFORM" == "exynos2100" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
     UPDATED_CAMERA_CONFIG_VENDOR_LIB_INFO="$(sed -E \
         's/(^|,)([[:space:]]*)image_codec\.samsung\.v1([[:space:]]*)(,|$)/\1\2image_codec.samsung.v2\3\4/' \
         <<< "$TARGET_CAMERA_CONFIG_VENDOR_LIB_INFO")"
@@ -350,6 +506,39 @@ if [[ "$SOURCE_CAMERA_CONFIG_VENDOR_LIB_INFO" == *"super_resolution_raw.arcsoft"
     DELETE_FROM_WORK_DIR "system" "system/lib64/libsuperresolutionraw_wrapper_v2.camera.samsung.so"
     DELETE_FROM_WORK_DIR "system" "system/lib64/libsuperresolution_raw.arcsoft.so"
 fi
+if [[ "$SOURCE_CAMERA_CONFIG_VENDOR_LIB_INFO" == *"image_codec.samsung.v2"* ]] && \
+        [[ "$TARGET_CAMERA_CONFIG_VENDOR_LIB_INFO" == *"image_codec.samsung.v1"* ]]; then
+    TARGET_CAMERA_CONFIG_VENDOR_LIB_INFO="${TARGET_CAMERA_CONFIG_VENDOR_LIB_INFO/image_codec.samsung.v1/image_codec.samsung.v2}"
+    SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_CAMERA_CONFIG_VENDOR_LIB_INFO" "$TARGET_CAMERA_CONFIG_VENDOR_LIB_INFO"
+fi
+if [[ "$TARGET_CAMERA_CONFIG_VENDOR_LIB_INFO" == *"high_res.arcsoft.v1"* ]] && \
+        [ ! -f "$WORK_DIR/system/system/lib64/libhigh_res.arcsoft.so" ] && \
+        [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libhigh_res.arcsoft.so" ]; then
+    LOG "- Adding target libhigh_res.arcsoft.so for high_res.arcsoft.v1"
+    EVAL "cp -a "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libhigh_res.arcsoft.so" "$WORK_DIR/system/system/lib64/libhigh_res.arcsoft.so""
+    SET_METADATA "system" "system/lib64/libhigh_res.arcsoft.so" 0 0 644 "u:object_r:system_lib_file:s0"
+fi
+if [[ "$TARGET_CAMERA_CONFIG_VENDOR_LIB_INFO" == *"super_night.mpi.v2"* ]]; then
+    for lib in \
+        libAIQSolution_MPI.camera.samsung.so \
+        libLocalTM_pcc.camera.samsung.so \
+        libMultiFrameProcessing30.camera.samsung.so \
+        libMultiFrameProcessing30.snapwrapper.camera.samsung.so \
+        libMultiFrameProcessing30Tuning.camera.samsung.so \
+        libObjectDetector_v1.camera.samsung.so \
+        libSwIsp_core.camera.samsung.so \
+        libSwIsp_wrapper_v1.camera.samsung.so; do
+        if [ ! -f "$WORK_DIR/system/system/lib64/$lib" ] && \
+                [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/$lib" ]; then
+            LOG "- Adding target $lib for super_night.mpi.v2"
+            EVAL "cp -a \"$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/$lib\" \"$WORK_DIR/system/system/lib64/$lib\""
+            SET_METADATA "system" "system/lib64/$lib" 0 0 644 "u:object_r:system_lib_file:s0"
+        fi
+    done
+fi
+
+# Replace ARMv8.4 FEAT_LRCPC2 stlur* instructions with ARMv8.0 stur* for ARMv8.2 targets
+python3 "$MODPATH/scripts/patch_lrcpc2.py" "$WORK_DIR/system/system/lib64"
 SOURCE_CAMERA_DOCUMENTSCAN_SOLUTIONS="$(GET_FLOATING_FEATURE_CONFIG "$FW_DIR/$SOURCE_FIRMWARE_PATH/system/system/etc/floating_feature.xml" "SEC_FLOATING_FEATURE_CAMERA_DOCUMENTSCAN_SOLUTIONS")"
 TARGET_CAMERA_DOCUMENTSCAN_SOLUTIONS="$(GET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_CAMERA_DOCUMENTSCAN_SOLUTIONS")"
 if [[ "$SOURCE_CAMERA_DOCUMENTSCAN_SOLUTIONS" == *"AI_DEWARPING"* ]] && \
@@ -364,6 +553,7 @@ if [ -f "$WORK_DIR/system/system/lib64/libImageSegmenter_v1.camera.samsung.so" ]
         [ ! -d "$WORK_DIR/vendor/etc/portrait_data/LF_segmenter" ]; then
     DELETE_FROM_WORK_DIR "system" "system/lib64/libImageSegmenter_v1.camera.samsung.so"
 fi
+
 
 # Fix device model number in photo/video metadata
 while IFS= read -r f; do

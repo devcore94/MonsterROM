@@ -1,0 +1,82 @@
+diff --git a/smali/android/app/ApplicationPackageManager.smali b/smali/android/app/ApplicationPackageManager.smali
+--- a/smali/android/app/ApplicationPackageManager.smali
++++ b/smali/android/app/ApplicationPackageManager.smali
+@@ -36,6 +36,8 @@
+ 
+ .field private static final greylist-max-o DEFAULT_EPHEMERAL_COOKIE_MAX_SIZE_BYTES:I = 0x4000
+ 
++.field private static final blacklist FEATURES_NEXUS:[Ljava/lang/String;
++
+ .field private static final blacklist HAS_SYSTEM_FEATURE_API:Ljava/lang/String; = "has_system_feature"
+ 
+ .field public static final blacklist PERMISSION_CONTROLLER_RESOURCE_PACKAGE:Ljava/lang/String; = "com.android.permissioncontroller"
+@@ -236,6 +238,22 @@
+     invoke-direct {v0, v1, v3, v4}, Landroid/app/ApplicationPackageManager$1;-><init>(Landroid/app/PropertyInvalidatedCache$Args;Ljava/lang/String;Landroid/app/PropertyInvalidatedCache$QueryHandler;)V
+ 
+     sput-object v0, Landroid/app/ApplicationPackageManager;->mHasSystemFeatureCache:Landroid/app/PropertyInvalidatedCache;
++
++    const-string v0, "com.google.android.feature.GOOGLE_BUILD"
++
++    const-string v1, "com.google.android.feature.GOOGLE_EXPERIENCE"
++
++    const-string v3, "com.google.android.apps.photos.NEXUS_PRELOAD"
++
++    const-string v5, "com.google.android.apps.photos.nexus_preload"
++
++    const-string v6, "com.google.android.feature.PIXEL_EXPERIENCE"
++
++    filled-new-array {v3, v5, v6, v0, v1}, [Ljava/lang/String;
++
++    move-result-object v0
++
++    sput-object v0, Landroid/app/ApplicationPackageManager;->FEATURES_NEXUS:[Ljava/lang/String;
+ 
+     new-instance v0, Landroid/app/ApplicationPackageManager$3;
+ 
+@@ -10519,6 +10537,46 @@
+ 
+ .method public whitelist hasSystemFeature(Ljava/lang/String;I)Z
+     .locals 3
++
++    invoke-static {}, Landroid/app/ActivityThread;->currentPackageName()Ljava/lang/String;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_unica_gp
++
++    const-string/jumbo v1, "persist.sys.unica.gphotos"
++
++    const/4 v2, 0x1
++
++    invoke-static {v1, v2}, Landroid/os/SemSystemProperties;->getBoolean(Ljava/lang/String;Z)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_unica_gp
++
++    const-string v1, "com.google.android.apps.photos"
++
++    invoke-virtual {v0, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_unica_gp
++
++    sget-object v0, Landroid/app/ApplicationPackageManager;->FEATURES_NEXUS:[Ljava/lang/String;
++
++    invoke-static {v0}, Ljava/util/Arrays;->asList([Ljava/lang/Object;)Ljava/util/List;
++
++    move-result-object v0
++
++    invoke-interface {v0, p1}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_unica_gp
++
++    return v2
++
++    :cond_unica_gp
+ 
+     invoke-static {}, Lcom/android/internal/hidden_from_bootclasspath/com/android/internal/camera/flags/Flags;->removeSingleCameraCompatTreatment()Z
+ 

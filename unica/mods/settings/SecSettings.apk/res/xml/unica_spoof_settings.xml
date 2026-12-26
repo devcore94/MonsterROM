@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen android:title="@string/unica_spoof_settings_title" settings:hierarchicalParentFragment="io.mesalabs.unica.settings.UnicaSettingsFragment" settings:topLevelPreferenceKey="unica_spoof_settings"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:settings="http://schemas.android.com/apk/res-auto">
+    <SecSwitchPreferenceScreen android:persistent="false" android:title="@string/unica_hma_title" android:key="monsterrom_hma" android:summary="@string/unica_hma_summary" android:fragment="io.mesalabs.unica.settings.hma.HideMyApplistFragment" settings:controller="io.mesalabs.unica.settings.hma.HideMyApplistPreferenceController" />
+    <SecSwitchPreferenceScreen android:title="@string/unica_hide_dev_title" android:key="unica_hide_dev" android:fragment="io.mesalabs.unica.settings.spoof.HideDeveloperStatusFragment" settings:controller="io.mesalabs.unica.settings.spoof.HideDeveloperStatusPreferenceController" />
+    <com.samsung.android.settings.widget.SecInsetCategoryPreference />
+    <SecSwitchPreference android:title="@string/unica_gphotos_title" android:key="unica_gphotos" settings:controller="io.mesalabs.unica.settings.extra.GooglePhotosPreferenceController" />
+    <SecSwitchPreference android:title="@string/unica_games_spoof_title" android:key="unica_games_spoof" settings:controller="io.mesalabs.unica.settings.extra.GamesPropsPreferenceController" />
+</PreferenceScreen>

@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Ellipsize One UI quick panel labels and the carrier name
 
 diff --git a/res/layout/keyguard_status_bar.xml b/res/layout/keyguard_status_bar.xml

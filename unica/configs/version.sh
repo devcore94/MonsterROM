@@ -3,8 +3,8 @@
 
 # Only the below variable(s) need to be changed!
 VERSION_MAJOR=9
-VERSION_MINOR=5
-VERSION_PATCH=0
+VERSION_MINOR=6
+VERSION_PATCH=2
 
 # The below variables will be generated automatically
 #

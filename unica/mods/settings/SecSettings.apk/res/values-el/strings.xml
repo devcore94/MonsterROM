@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="unica_dialog_reboot_msg">Για να εφαρμοστούν οι αλλαγές, απαιτείται επανεκκίνηση.</string>
     <string name="unica_dialog_reboot_negative">Όχι τώρα</string>
@@ -8,4 +8,57 @@
     <string name="unica_games_spoof_title">Ξεκλείδωμα υψηλότερου FPS στα παιχνίδια</string>
     <string name="unica_hma_title">Απόκρυψη εγκατεστημένων εφαρμογών</string>
     <string name="unica_boot_sound_title">Αναπαραγωγή ήχου εκκίνησης</string>
+    <string name="unica_vulkan_title">Ενεργοποίηση απόδοσης Vulkan</string>
+    <string name="unica_vulkan_summary">Χρήση του Vulkan για την απόδοση της διεπαφής μετά από επανεκκίνηση.</string>
+    <string name="monsterrom_hma_hint">Επιλέξτε τις προσωπικές εφαρμογές που θα αποκρύπτονται από συνήθη ερωτήματα εφαρμογών όταν ο διακόπτης είναι ενεργός. Οι υπηρεσίες Android, ο εκκινητής, οι διαχειριστές συσκευής, οι εγκαταστάτες για τις δικές τους εφαρμογές και οι εφαρμογές με πλήρη πρόσβαση πακέτων διατηρούν τη συνήθη ορατότητά τους.</string>
+    <string name="monsterrom_hma_save_error">Αδυναμία αποθήκευσης της επιλογής ορατότητας εφαρμογών.</string>
+    <string name="monsterrom_hma_load_error">Αδυναμία φόρτωσης των εγκατεστημένων εφαρμογών.</string>
+    <string name="monsterrom_name">Ρυθμίσεις Monster</string>
+    <string name="keywords_unica_settings">Ρυθμίσεις MonsterROM</string>
+    <string name="unica_rom_version_title">Έκδοση ROM</string>
+    <string name="unica_developer_name_title">Προγραμματιστής</string>
+    <string name="unica_ui_settings_title">Ρυθμίσεις διεπαφής</string>
+    <string name="unica_spoof_settings_title">Ρυθμίσεις παραποίησης</string>
+    <string name="unica_extra_settings_title">Επιπλέον ρυθμίσεις</string>
+    <string name="unica_hma_summary">Αποτρέπει τις εφαρμογές από τον εντοπισμό άλλων εγκατεστημένων εφαρμογών.</string>
+    <string name="unica_menu_reboot_title">Επιλογές επανεκκίνησης</string>
+    <string name="unica_menu_item_reboot_title">Επανεκκίνηση</string>
+    <string name="unica_menu_item_reboot_recovery_title">Επανεκκίνηση σε Recovery</string>
+    <string name="unica_menu_item_reboot_fastboot_title">Επανεκκίνηση σε Fastboot</string>
+    <string name="unica_menu_item_reboot_download_title">Επανεκκίνηση σε Download</string>
+    <string name="unica_updates_title">Ενημερώσεις MonsterROM</string>
+    <string name="unica_allow_downgrade_title">Να επιτρέπεται η υποβάθμιση εφαρμογών</string>
+    <string name="unica_allow_sdkbypass_title">Απενεργοποίηση αποκλεισμού χαμηλού Target SDK</string>
+    <string name="unica_asks_title">Απενεργοποίηση ASKS</string>
+    <string name="unica_secure_ss_title">Να επιτρέπονται τα στιγμιότυπα σε ασφαλείς εφαρμογές</string>
+    <string name="unica_ss_detection_title">Απενεργοποίηση ανίχνευσης στιγμιότυπου οθόνης</string>
+    <string name="unica_gphotos_title">Απεριόριστος αποθηκευτικός χώρος στο Google Photos</string>
+    <string name="monsterrom_build_codename">Κωδική ονομασία έκδοσης</string>
+    <string name="unica_hide_dev_title">Απόκρυψη κατάστασης προγραμματιστή</string>
+    <string name="unica_launcher_anim_type_title">Τύπος animation του Launcher</string>
+    <string name="unica_seamless_optout_title">Διατήρηση 120 Hz σε χαμηλό φωτισμό</string>
+    <string name="unica_seamless_optout_summary">Πλεονεκτήματα: εξαλείφει το τρεμόπαιγμα 60/120 Hz στο σκοτάδι. Μειονεκτήματα: ελαφρώς υψηλότερη κατανάλωση μπαταρίας επειδή η οθόνη μένει στα 120 Hz. Απαιτείται επανεκκίνηση.</string>
+    <string name="onerom_show_imei_title">Εμφάνιση IMEI</string>
+    <string name="onerom_show_serial_title">Εμφάνιση σειριακού αριθμού</string>
+    <string name="onerom_show_phone_number_title">Εμφάνιση αριθμού τηλεφώνου</string>
+    <string name="monsterrom_headline_title">[EXPERIMENTAL] Ενεργοποίηση Headline Now Bar</string>
+    <string name="monsterrom_headline_summary">Όταν είναι ενεργοποιημένο, η γραμμή κατάστασης βελτιστοποιείται για το Headline Now Bar. Απαιτείται επανεκκίνηση.</string>
+    <string name="monsterrom_about_title">Σχετικά με το MonsterROM</string>
+    <string name="monsterrom_about_info_category">Σχετικά με αυτή τη ROM</string>
+    <string name="monsterrom_about_rom_title">MonsterROM</string>
+    <string name="monsterrom_about_rom_summary">Το MonsterROM είναι μια προσαρμοσμένη ROM βασισμένη στο One UI 9.5 και το UN1CA για συσκευές Exynos 2100. Συνδυάζει λειτουργίες Galaxy S26 και Galaxy AI με Floppy v2.0.0 (KernelSU Next), OTA μέσω MonsterUpdater και επιλογές UI και απορρήτου.</string>
+    <string name="monsterrom_about_credits_category">Ευχαριστίες</string>
+    <string name="monsterrom_credit_dev_title">aaronthetechie1</string>
+    <string name="monsterrom_credit_dev_summary">Προγραμματιστής και συντηρητής αυτού του fork του MonsterROM</string>
+    <string name="monsterrom_credit_unica_title">salvogiangri</string>
+    <string name="monsterrom_credit_unica_summary">Πλαίσιο και βάση UN1CA</string>
+    <string name="monsterrom_credit_oneui_title">devcore94</string>
+    <string name="monsterrom_credit_oneui_summary">Βάση MonsterROM σε One UI 9.5</string>
+    <string name="monsterrom_credit_knoxpatch_title">nv2500</string>
+    <string name="monsterrom_credit_knoxpatch_summary">KnoxPatch</string>
+    <string name="monsterrom_credit_onerom_title">DaManMikey</string>
+    <string name="monsterrom_credit_onerom_summary">Επιλογές απορρήτου από το OneROM</string>
+    <string name="monsterrom_credit_testers_title">Δοκιμαστές κοινότητας</string>
+    <string name="monsterrom_credit_testers_summary">Ευχαριστούμε όλη την κοινότητα που δοκιμάζει εκδόσεις και αναφέρει σχόλια και σφάλματα ❤️</string>
 </resources>
+

@@ -116,9 +116,18 @@ OUTPUT_FILE="$1"
 mkdir -p "$TMP_DIR"
 
 LOG_STEP_IN "- Building OS partitions"
+PARTITIONS=()
 while IFS= read -r f; do
     PARTITION=$(basename "$f")
     IS_VALID_PARTITION_NAME "$PARTITION" || continue
+    PARTITIONS+=("$PARTITION")
+done < <(find "$WORK_DIR" -maxdepth 1 -type d | sort)
+
+PART_IDX=0
+PART_TOTAL="${#PARTITIONS[@]}"
+for PARTITION in "${PARTITIONS[@]}"; do
+    PART_IDX=$((PART_IDX + 1))
+    PART_PCT=$(((PART_IDX * 100) / PART_TOTAL))
 
     if $TARGET_USE_DYNAMIC_PARTITIONS; then
         "$SRC_DIR/scripts/build_fs_image.sh" "$TARGET_OS_FILE_SYSTEM_TYPE" \
@@ -131,7 +140,8 @@ while IFS= read -r f; do
             -o "$TMP_DIR/$PARTITION.img" -m -S -s "$(_GET_PARTITION_SIZE "$PARTITION")" \
             "$WORK_DIR/$PARTITION" "$WORK_DIR/configs/file_context-$PARTITION" "$WORK_DIR/configs/fs_config-$PARTITION" || exit 1
     fi
-done < <(find "$WORK_DIR" -maxdepth 1 -type d)
+    LOG "  [$PART_PCT%] ($PART_IDX/$PART_TOTAL) $PARTITION.img done"
+done
 LOG_STEP_OUT
 
 if $TARGET_USE_DYNAMIC_PARTITIONS; then
@@ -157,8 +167,11 @@ fi
 LOG "- Generating build_info.txt"
 GENERATE_BUILD_INFO
 
-LOG "- Creating zip"
 rm -f "$OUTPUT_FILE"
-EVAL "cd \"$TMP_DIR\" && 7z a -tzip -mx=3 -mmt=$(nproc) -mtc=off -mtm=off \"$OUTPUT_FILE\" -r *" || exit 1
+(
+    cd "$TMP_DIR" || exit 1
+    RUN_7Z_WITH_PROGRESS "- Creating zip" 0 100 a -tzip -mx=3 -mmt="$(nproc)" -mtc=off -mtm=off "$OUTPUT_FILE" -r '*' || exit 1
+) || exit 1
+_FINISH_PROGRESS "- Creating zip"
 
 exit 0

@@ -13,8 +13,29 @@ if ! $SOURCE_HAS_UWB; then
             "overlay/UwbRROverlay.apk" 0 0 644 "u:object_r:system_file:s0"
         ADD_TO_WORK_DIR "b0qxxx" "system" \
             "system/app/UwbTest/UwbTest.apk" 0 0 644 "u:object_r:system_file:s0"
-        ADD_TO_WORK_DIR "$([[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "qssi" ]] && echo "b0qxxx" || echo "b0sxxx")" \
-            "system" "system/etc/classpaths/bootclasspath.pb" 0 0 644 "u:object_r:system_file:s0"
+        LOG "- Adding com.samsung.android.uwb_extras.jar to /system/etc/classpaths/bootclasspath.pb"
+        python3 - "$WORK_DIR/system/system/etc/classpaths/bootclasspath.pb" << 'PYEOF'
+import pathlib, sys
+
+pb_path = pathlib.Path(sys.argv[1])
+data = pb_path.read_bytes()
+jar = b"/system/framework/com.samsung.android.uwb_extras.jar"
+
+if jar not in data:
+    def encode_varint(v: int) -> bytes:
+        out = bytearray()
+        while v >= 0x80:
+            out.append((v & 0x7F) | 0x80)
+            v >>= 7
+        out.append(v)
+        return bytes(out)
+
+    def make_entry(path: bytes, classpath: int) -> bytes:
+        inner = b"\x0a" + encode_varint(len(path)) + path + b"\x10" + encode_varint(classpath)
+        return b"\x0a" + encode_varint(len(inner)) + inner
+
+    pb_path.write_bytes(data + make_entry(jar, 1) + make_entry(jar, 3))
+PYEOF
         ADD_TO_WORK_DIR "b0qxxx" "system" \
             "system/etc/init/init.system.uwb.rc" 0 0 644 "u:object_r:system_file:s0"
         ADD_TO_WORK_DIR "b0qxxx" "system" \
@@ -46,7 +67,17 @@ if ! $SOURCE_HAS_UWB; then
     fi
 else
     if ! $TARGET_HAS_UWB; then
-        ABORT "Missing patch for condition (SOURCE_HAS_UWB: [$SOURCE_HAS_UWB], TARGET_HAS_UWB: [$TARGET_HAS_UWB]). Aborting"
+        LOG "- Removing UWB apps and init configs for non-UWB target"
+        DELETE_FROM_WORK_DIR "product" "overlay/UwbRROverlay.apk"
+        DELETE_FROM_WORK_DIR "system" "system/app/UwbTest"
+        DELETE_FROM_WORK_DIR "system" "system/etc/init/digitalkey_init_uwb_tss2.rc"
+        DELETE_FROM_WORK_DIR "system" "system/etc/init/init.system.uwb.rc"
+        DELETE_FROM_WORK_DIR "system" "system/etc/libuwb-cal.conf"
+        DELETE_FROM_WORK_DIR "system" "system/etc/permissions/com.samsung.android.uwb_extras.xml"
+        DELETE_FROM_WORK_DIR "system" "system/etc/permissions/org.carconnectivity.android.digitalkey.timesync.xml"
+        DELETE_FROM_WORK_DIR "system" "system/etc/permissions/privapp-permissions-com.samsung.android.dcktimesync.xml"
+        DELETE_FROM_WORK_DIR "system" "system/etc/permissions/privapp-permissions-com.sec.android.app.uwbtest.xml"
+        DELETE_FROM_WORK_DIR "system" "system/system_ext/priv-app/DckTimeSyncService"
     fi
 fi
 

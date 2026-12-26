@@ -455,11 +455,11 @@ fi
 mkdir -p "$TMP_DIR/META-INF/com/google/android"
 cp -a "$SRC_DIR/prebuilts/bootable/deprecated-ota/updater" "$TMP_DIR/META-INF/com/google/android/update-binary"
 
-LOG "- Extracting source files"
-EVAL "unzip -o \"$SOURCE_ZIP\" -d \"$TMP_DIR/source\"" || exit 1
+RUN_7Z_WITH_PROGRESS "- Extracting source files" 0 100 x -y -o"$TMP_DIR/source" "$SOURCE_ZIP" || exit 1
+_FINISH_PROGRESS "- Extracting source files"
 
-LOG "- Extracting target files"
-EVAL "unzip -o \"$TARGET_ZIP\" -d \"$TMP_DIR/target\"" || exit 1
+RUN_7Z_WITH_PROGRESS "- Extracting target files" 0 100 x -y -o"$TMP_DIR/target" "$TARGET_ZIP" || exit 1
+_FINISH_PROGRESS "- Extracting target files"
 
 SOURCE_BUILD_INFO="$(cat "$TMP_DIR/source/build_info.txt")"
 TARGET_BUILD_INFO="$(cat "$TMP_DIR/target/build_info.txt")"
@@ -487,14 +487,19 @@ for p in $PARTITIONS_LIST; do
     if [ -f "$TMP_DIR/source/$p.img" ]; then
         if [[ "$(sha1sum "$TMP_DIR/source/$p.img" | cut -d " " -f 1)" != "$(sha1sum "$TMP_DIR/target/$p.img" | cut -d " " -f 1)" ]]; then
             _CHECK_NON_EMPTY_PARAM "TARGET_CACHE_PARTITION_SIZE" "${TARGET_CACHE_PARTITION_SIZE//none/}" || exit 1
-            LOG "- Generating $p.img block diff"
-            EVAL "img2sdat -o \"$TMP_DIR\" -c \"$TARGET_CACHE_PARTITION_SIZE\" --src-image \"$TMP_DIR/source/$p.img\" --src-block-map \"$TMP_DIR/source/$p.map\" --tgt-block-map \"$TMP_DIR/target/$p.map\" \"$TMP_DIR/target/$p.img\"" || exit 1
+            RUN_IMG2SDAT_WITH_PROGRESS "- Generating $p.img block diff" \
+                -o "$TMP_DIR" -c "$TARGET_CACHE_PARTITION_SIZE" \
+                --src-image "$TMP_DIR/source/$p.img" \
+                --src-block-map "$TMP_DIR/source/$p.map" \
+                --tgt-block-map "$TMP_DIR/target/$p.map" \
+                "$TMP_DIR/target/$p.img" || exit 1
         fi
         rm -f "$TMP_DIR/source/$p.img" "$TMP_DIR/source/$p.map" \
             "$TMP_DIR/target/$p.img" "$TMP_DIR/target/$p.map"
     else
-        LOG "- Converting $p.img to $p.new.dat"
-        EVAL "img2sdat -o \"$TMP_DIR\" --tgt-block-map \"$TMP_DIR/target/$p.map\" \"$TMP_DIR/target/$p.img\"" || exit 1
+        RUN_IMG2SDAT_WITH_PROGRESS "- Converting $p.img to $p.new.dat" \
+            -o "$TMP_DIR" --tgt-block-map "$TMP_DIR/target/$p.map" \
+            "$TMP_DIR/target/$p.img" || exit 1
         rm -f "$TMP_DIR/target/$p.img" "$TMP_DIR/target/$p.map"
 
         if ! $DEBUG; then
@@ -540,18 +545,21 @@ if [ -f "$SRC_DIR/target/$TARGET_CODENAME/installer/customize.sh" ]; then
     LOG_STEP_OUT
 fi
 
-LOG "- Creating zip"
 EVAL "rm -f \"$TMP_DIR/rom.zip\"" || exit 1
 # https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/tools/releasetools/common.py#3601
 # https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/tools/releasetools/common.py#3609
 # https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/tools/releasetools/ota_utils.py#184
 # https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/tools/releasetools/ota_utils.py#186
-EVAL "cd \"$TMP_DIR\" && 7z a -tzip -mx=0 -mmt=$(nproc) $TMP_DIR/rom.zip -r *.patch.dat -ir!META-INF/com/android/* -i!*.new.dat.br" || exit 1
-EVAL "cd \"$TMP_DIR\" && 7z a -tzip -mx=3 -mmt=$(nproc) $TMP_DIR/rom.zip -r * -xr!META-INF/com/android/* -x!*.new.dat.br -x!*.patch.dat -x!rom.zip" || exit 1
+(
+    cd "$TMP_DIR" || exit 1
+    RUN_7Z_WITH_PROGRESS "- Creating zip" 0 50 a -tzip -mx=0 -mmt="$(nproc)" "$TMP_DIR/rom.zip" -r '*.patch.dat' '-ir!META-INF/com/android/*' '-i!*.new.dat.br' || exit 1
+    RUN_7Z_WITH_PROGRESS "- Creating zip" 50 100 a -tzip -mx=3 -mmt="$(nproc)" "$TMP_DIR/rom.zip" -r '*' '-xr!META-INF/com/android/*' '-x!*.new.dat.br' '-x!*.patch.dat' '-x!rom.zip' || exit 1
+) || exit 1
+_FINISH_PROGRESS "- Creating zip"
 
 if ! $DEBUG || $ROM_IS_OFFICIAL; then
     LOG "- Signing zip"
-    EVAL "signapk -w \"$PUBLIC_KEY_PATH\" \"$PRIVATE_KEY_PATH\" \"$TMP_DIR/rom.zip\" \"$OUTPUT_FILE\"" || exit 1
+    EVAL "signapk -JDjava.io.tmpdir=\"$TMP_DIR\" -w \"$PUBLIC_KEY_PATH\" \"$PRIVATE_KEY_PATH\" \"$TMP_DIR/rom.zip\" \"$OUTPUT_FILE\"" || exit 1
     rm -f "$TMP_DIR/rom.zip"
 else
     mv -f "$TMP_DIR/rom.zip" "$OUTPUT_FILE"

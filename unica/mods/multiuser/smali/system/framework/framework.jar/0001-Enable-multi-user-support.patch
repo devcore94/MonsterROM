@@ -1,4 +1,4 @@
-From: MonsterROM_NEXT <monsterrom@localhost>
+From: MonsterROM <monsterrom@localhost>
 Subject: [PATCH] Enable multi-user support on phones
 
 diff --git a/smali_classes3/com/samsung/android/core/pm/multiuser/MultiUserSupportsHelper.smali b/smali_classes3/com/samsung/android/core/pm/multiuser/MultiUserSupportsHelper.smali

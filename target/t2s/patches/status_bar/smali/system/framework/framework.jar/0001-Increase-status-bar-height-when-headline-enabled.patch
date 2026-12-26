@@ -1,0 +1,35 @@
+From: MonsterROM <monsterrom@localhost>
+Subject: [PATCH] Use 98px portrait status bar height when Headline is enabled
+
+Keep stock status_bar_height_portrait whenever persist.sys.unica.headline
+is disabled. When enabled, enforce a minimum portrait status bar height
+and inset of 98px (18px top + 62px cutout + 18px bottom on t2s) so the
+Headline pill has enough vertical space.
+
+diff --git a/smali_classes5/com/android/internal/policy/SystemBarUtils.smali b/smali_classes5/com/android/internal/policy/SystemBarUtils.smali
+--- a/smali_classes5/com/android/internal/policy/SystemBarUtils.smali
++++ b/smali_classes5/com/android/internal/policy/SystemBarUtils.smali
+@@ -299,6 +299,23 @@
+ 
+     invoke-static {v8, p0}, Ljava/lang/Math;->max(II)I
+ 
+     move-result p1
+ 
++    const-string/jumbo v0, "persist.sys.unica.headline"
++
++    const/4 v1, 0x0
++
++    invoke-static {v0, v1}, Landroid/os/SystemProperties;->getBoolean(Ljava/lang/String;Z)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_hl_off
++
++    const/16 v0, 0x62
++
++    invoke-static {p1, v0}, Ljava/lang/Math;->max(II)I
++
++    move-result p1
++
++    :cond_hl_off
+     const-string/jumbo v0, "status_bar_height_portrait"

@@ -22,14 +22,76 @@ LOG_MISSING_PATCHES()
         ABORT "${MESSAGE}. Aborting"
     fi
 }
+
+# Up to SDK 36 the runes are derived from the HFR mode when the class is loaded.
+# In SDK 37 R8 folded them into constants for the donor's own mode 4 panel.
+# SemImsRune.supportPreferredMinDisplayRefreshRate is already handled by
+# hfr/framework.jar/0005-Use-the-Exynos-2100-panel-refresh-rates.patch.
+SDK37_PATCH_HFR_MODE_RUNES()
+{
+    local RUNE="Lcom/samsung/android/rune/CoreRune;"
+    local PMU="Lcom/android/server/power/PowerManagerUtil;"
+    local FIELD
+    local PATCHES
+
+    if [[ "$SOURCE_LCD_CONFIG_HFR_MODE" != "4" ]] || [[ "$TARGET_LCD_CONFIG_HFR_MODE" != [123] ]]; then
+        LOG_MISSING_PATCHES "SOURCE_LCD_CONFIG_HFR_MODE" "TARGET_LCD_CONFIG_HFR_MODE"
+        return 0
+    fi
+
+    # <field> <source register> <target register>, v5 is true and v6 is false
+    PATCHES="FW_VRR_DISCRETE v5 v6
+        FW_VRR_SEND_TOUCH_HINT v7 v5
+        FW_DVRR_TOOLKIT_POLICY v5 v6
+        FW_DVRR_TOOLKIT_REQUESTED_REFRESH_RATE v5 v6
+        FW_ARR_SUPPORT_DIRTY_HINT v5 v6
+        FW_DVRR_TOOLKIT_SUPPORT_HRR v2 v6
+        FW_DVRR_TOOLKIT_PRIORITIZE_HIGH_HINT v5 v6
+        FW_DVRR_TOOLKIT_PROLONG_TOUCH_BOOST v5 v6
+        FW_ARR_FLING_FLEXIBLE_FRAME_RATE v5 v6
+        FW_DVRR_TOOLKIT_BUG_FIX v5 v6"
+    if [[ "$TARGET_LCD_CONFIG_HFR_MODE" == "1" ]]; then
+        PATCHES+="
+        FW_VRR_SWITCHABLE v6 v5
+        FW_VRR_SEAMLESS v3 v6
+        FW_VRR_SEAMLESS_OPTOUT_PASSIVE v3 v6
+        FW_VRR_HIGH_REFRESH_RATE_BLOCK_LIST v2 v6
+        FW_VRR_HRR_CHINA_DELTA v7 v6
+        FW_VRR_NAVIGATION_LOW_REFRESH_RATE v6 v5"
+    fi
+
+    while read -r FIELD SOURCE_REG TARGET_REG; do
+        SMALI_PATCH "system" "system/framework/framework.jar" \
+            "smali_classes5/com/samsung/android/rune/CoreRune.smali" "replace" \
+            "<clinit>()V" \
+            "sput-boolean $SOURCE_REG, $RUNE->$FIELD:Z" \
+            "sput-boolean $TARGET_REG, $RUNE->$FIELD:Z" || return 1
+    done <<< "$PATCHES"
+    unset SOURCE_REG TARGET_REG
+
+    # v2 is false, v3 is true
+    SMALI_PATCH "system" "system/framework/services.jar" \
+        "smali/com/android/server/power/PowerManagerUtil.smali" "replace" \
+        "<clinit>()V" \
+        "sput-boolean v3, $PMU->SEC_FEATURE_LCD_SUPPORT_ARR:Z" \
+        "sput-boolean v2, $PMU->SEC_FEATURE_LCD_SUPPORT_ARR:Z" || return 1
+    if [[ "$TARGET_LCD_CONFIG_HFR_MODE" != "1" ]]; then
+        # BRIGHTNESS_ANIMATION_MIN_LIMIT_HZ
+        SMALI_PATCH "system" "system/framework/services.jar" \
+            "smali/com/android/server/power/PowerManagerUtil.smali" "replace" \
+            "<clinit>()V" \
+            "const/16 v8, 0x78" \
+            "const/16 v8, 0x3c" || return 1
+    fi
+}
 # ]
 
 # SEC_PRODUCT_FEATURE_BUILD_MAINLINE_API_LEVEL
-if [[ "$TARGET_CODENAME" == "t2s" ]]; then
+if [[ "$TARGET_PLATFORM" == "exynos2100" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
     # The beta probes HDM and DDAR through ServiceManager. Its UCM adapter still needs
     # the matching vendor transport and JNI library.
     APPLY_PATCH "system" "system/framework/esecomm.jar" \
-        "$MODPATH/ese/esecomm.jar/0001-Use-the-t2s-HIDL-secure-element-client.patch"
+        "$MODPATH/ese/esecomm.jar/0001-Use-the-Exynos-2100-HIDL-secure-element-client.patch"
     for LIB in libucm_esecomm_adapter.so libucm_tlc_hidl_api.so vendor.samsung.hardware.tlc.ucm@2.0.so; do
         ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib64/$LIB" 0 0 644 "u:object_r:system_lib_file:s0"
     done
@@ -83,9 +145,9 @@ elif [[ "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" != "$TARGET_PRODUCT_SHIPPING_API_LE
 fi
 
 # SEC_PRODUCT_FEATURE_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION
-if [[ "$TARGET_CODENAME" == "t2s" ]]; then
+if [[ "$TARGET_PLATFORM" == "exynos2100" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
     APPLY_PATCH "system" "system/framework/framework.jar" \
-        "$MODPATH/audio/recordalive/framework.jar/0001-Match-the-t2s-RecordAlive-microphone-modes.patch"
+        "$MODPATH/audio/recordalive/framework.jar/0001-Match-the-Exynos-2100-RecordAlive-microphone-modes.patch"
 elif [[ "$SOURCE_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" != "$TARGET_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" ]]; then
     if [[ "$SOURCE_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" != "none" ]]; then
         SMALI_PATCH "system" "system/framework/framework.jar" \
@@ -105,9 +167,9 @@ elif [[ "$SOURCE_AUDIO_CONFIG_RECORDALIVE_LIB_VERSION" != "$TARGET_AUDIO_CONFIG_
 fi
 
 # SEC_PRODUCT_FEATURE_AUDIO_CONFIG_HAPTIC
-if [[ "$TARGET_CODENAME" == "t2s" ]]; then
+if [[ "$TARGET_PLATFORM" == "exynos2100" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
     APPLY_PATCH "system" "system/framework/framework.jar" \
-        "$MODPATH/audio/ach/framework.jar/0002-Use-the-t2s-ringtone-haptic-capabilities.patch"
+        "$MODPATH/audio/ach/framework.jar/0002-Use-the-Exynos-2100-ringtone-haptic-capabilities.patch"
 elif $SOURCE_AUDIO_SUPPORT_ACH_RINGTONE; then
     if ! $TARGET_AUDIO_SUPPORT_ACH_RINGTONE; then
         APPLY_PATCH "system" "system/framework/framework.jar" \
@@ -138,15 +200,15 @@ else
 fi
 
 # SEC_PRODUCT_FEATURE_AUDIO_SUPPORT_VIRTUAL_VIBRATION_SOUND
-if [[ "$TARGET_CODENAME" == "t2s" ]]; then
+if [[ "$TARGET_PLATFORM" == "exynos2100" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
     APPLY_PATCH "system" "system/framework/framework.jar" \
-        "$MODPATH/audio/virtual_vib/framework.jar/0003-Match-the-G996B-physical-vibrator.patch"
+        "$MODPATH/audio/virtual_vib/framework.jar/0003-Match-the-Exynos-2100-physical-vibrator.patch"
     APPLY_PATCH "system" "system/framework/services.jar" \
-        "$MODPATH/audio/virtual_vib/services.jar/0003-Match-the-G996B-physical-vibrator.patch"
+        "$MODPATH/audio/virtual_vib/services.jar/0003-Match-the-Exynos-2100-physical-vibrator.patch"
     APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-        "$MODPATH/audio/virtual_vib/SecSettings.apk/0003-Match-the-G996B-physical-vibrator.patch"
+        "$MODPATH/audio/virtual_vib/SecSettings.apk/0003-Match-the-Exynos-2100-physical-vibrator.patch"
     APPLY_PATCH "system" "system/priv-app/SettingsProvider/SettingsProvider.apk" \
-        "$MODPATH/audio/virtual_vib/SettingsProvider.apk/0003-Match-the-G996B-physical-vibrator.patch"
+        "$MODPATH/audio/virtual_vib/SettingsProvider.apk/0003-Match-the-Exynos-2100-physical-vibrator.patch"
 elif $SOURCE_AUDIO_SUPPORT_VIRTUAL_VIBRATION_SOUND; then
     if ! $TARGET_AUDIO_SUPPORT_VIRTUAL_VIBRATION_SOUND; then
         APPLY_PATCH "system" "system/framework/framework.jar" \
@@ -184,13 +246,15 @@ if [[ "$SOURCE_COMMON_CONFIG_MDNIE_MODE" != "$TARGET_COMMON_CONFIG_MDNIE_MODE" ]
 fi
 
 # SEC_PRODUCT_FEATURE_COMMON_CONFIG_DYN_RESOLUTION_CONTROL
-if [[ "$TARGET_CODENAME" == "t2s" ]]; then
+if [[ "$TARGET_PLATFORM" == "exynos2100" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
     SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_COMMON_CONFIG_DYN_RESOLUTION_CONTROL" --delete
 
-    APPLY_PATCH "system" "system/framework/framework.jar" \
-        "$MODPATH/resolution/framework.jar/0004-Match-the-fixed-resolution-G996B-panel.patch"
-    APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-        "$MODPATH/resolution/SecSettings.apk/0004-Match-the-fixed-resolution-G996B-panel.patch"
+    if $SOURCE_COMMON_SUPPORT_DYN_RESOLUTION_CONTROL; then
+        APPLY_PATCH "system" "system/framework/framework.jar" \
+            "$MODPATH/resolution/framework.jar/0004-Match-the-fixed-resolution-Exynos-2100-panel.patch"
+        APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+            "$MODPATH/resolution/SecSettings.apk/0004-Match-the-fixed-resolution-Exynos-2100-panel.patch"
+    fi
 
     TARGET_FIRMWARE_PATH="$(cut -d "/" -f 1 -s <<< "$TARGET_FIRMWARE")_$(cut -d "/" -f 2 -s <<< "$TARGET_FIRMWARE")"
     for FILE in "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/media/"*.spi "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/media/lcd_density.txt"; do
@@ -496,7 +560,7 @@ if [[ "$SOURCE_LCD_CONFIG_CONTROL_AUTO_BRIGHTNESS" != "$TARGET_LCD_CONFIG_CONTRO
         "$TARGET_LCD_CONFIG_CONTROL_AUTO_BRIGHTNESS"
 fi
 
-if [[ "$TARGET_CODENAME" == "t2s" ]]; then
+if [[ "$TARGET_PLATFORM" == "exynos2100" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
     SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_LCD_CONFIG_HFR_MODE" "$TARGET_LCD_CONFIG_HFR_MODE"
     SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE" "$TARGET_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE"
     SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE_NS" "$TARGET_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE_NS"
@@ -515,6 +579,7 @@ if [[ "$TARGET_CODENAME" == "t2s" ]]; then
         "$MODPATH/hfr/secinputdev-service.jar/0005-Use-the-Exynos-2100-panel-refresh-rates.patch"
     APPLY_PATCH "system" "system/framework/gamemanager.jar" \
         "$MODPATH/hfr/gamemanager.jar/0005-Use-the-Exynos-2100-panel-refresh-rates.patch"
+    SDK37_PATCH_HFR_MODE_RUNES
 else
     . "$MODPATH/hfr/customize.sh"
 fi
@@ -548,7 +613,7 @@ else
 fi
 
 # SEC_PRODUCT_FEATURE_RIL_FEATURES
-if [[ "$TARGET_CODENAME" == "t2s" ]]; then
+if [[ "$TARGET_PLATFORM" == "exynos2100" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
     SMALI_PATCH "system" "system/framework/framework.jar" \
         "smali_classes4/com/android/internal/telephony/TelephonyFeatures.smali" "replaceall" \
         "$SOURCE_RIL_FEATURES" "$TARGET_RIL_FEATURES"
@@ -616,7 +681,7 @@ TARGET_FIRMWARE_PATH="$(cut -d "/" -f 1 -s <<< "$TARGET_FIRMWARE")_$(cut -d "/" 
 
 if [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/vendor/etc/permissions/android.hardware.strongbox_keystore.xml" ]; then
     SMALI_PATCH "system" "system/framework/framework.jar" \
-        "smali_classes6/com/samsung/android/service/DeviceIDProvisionService/DeviceIDProvisionManager\$DeviceIDProvisionWorker.smali" "return" \
+        "smali_classes7/com/samsung/android/service/DeviceIDProvisionService/DeviceIDProvisionManager\$DeviceIDProvisionWorker.smali" "return" \
         "isSupportStrongboxDeviceID()Z" \
         "false"
 fi
@@ -624,9 +689,9 @@ fi
 # SEC_PRODUCT_FEATURE_WLAN_CONFIG_CPU_CSTATE_DISABLE_THRESHOLD
 # SEC_PRODUCT_FEATURE_WLAN_CONFIG_DATA_ACTIVITY_AFFINITY_BOOSTER_THRESHOLD
 # SEC_PRODUCT_FEATURE_WLAN_CONFIG_L1SS_DISABLE_THRESHOLD
-if [[ "$TARGET_CODENAME" == "t2s" ]]; then
+if [[ "$TARGET_PLATFORM" == "exynos2100" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
     APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
-        "$MODPATH/wifi/thresholds/semwifi-service.jar/0001-Use-the-G996B-radio-booster-thresholds.patch"
+        "$MODPATH/wifi/thresholds/semwifi-service.jar/0001-Use-the-Exynos-2100-radio-booster-thresholds.patch"
 elif [[ "$SOURCE_WLAN_CONFIG_CPU_CSTATE_DISABLE_THRESHOLD" != "$TARGET_WLAN_CONFIG_CPU_CSTATE_DISABLE_THRESHOLD" ]] || \
         [[ "$SOURCE_WLAN_CONFIG_DATA_ACTIVITY_AFFINITY_BOOSTER_THRESHOLD" != "$TARGET_WLAN_CONFIG_DATA_ACTIVITY_AFFINITY_BOOSTER_THRESHOLD" ]] || \
         [[ "$SOURCE_WLAN_CONFIG_L1SS_DISABLE_THRESHOLD" != "$TARGET_WLAN_CONFIG_L1SS_DISABLE_THRESHOLD" ]]; then
@@ -662,9 +727,9 @@ elif [[ "$SOURCE_WLAN_CONFIG_CPU_CSTATE_DISABLE_THRESHOLD" != "$TARGET_WLAN_CONF
 fi
 
 # SEC_PRODUCT_FEATURE_WLAN_CONFIG_CUSTOM_BACKOFF
-if [[ "$TARGET_CODENAME" == "t2s" ]]; then
+if [[ "$TARGET_PLATFORM" == "exynos2100" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
     APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
-        "$MODPATH/wifi/custom_backoff/semwifi-service.jar/0003-Use-the-G996B-coexistence-configuration.patch"
+        "$MODPATH/wifi/custom_backoff/semwifi-service.jar/0003-Use-the-Exynos-2100-coexistence-configuration.patch"
 elif [[ "$SOURCE_WLAN_CONFIG_CUSTOM_BACKOFF" != "$TARGET_WLAN_CONFIG_CUSTOM_BACKOFF" ]]; then
     if [[ "$SOURCE_WLAN_CONFIG_CUSTOM_BACKOFF" != "none" ]] && [[ "$TARGET_WLAN_CONFIG_CUSTOM_BACKOFF" != "none" ]]; then
         SMALI_PATCH "system" "system/framework/semwifi-service.jar" \
@@ -707,9 +772,9 @@ fi
 
 # SEC_PRODUCT_FEATURE_WLAN_SUPPORT_80211AX
 # SEC_PRODUCT_FEATURE_WLAN_SUPPORT_80211AX_6GHZ
-if [[ "$TARGET_CODENAME" == "t2s" ]]; then
+if [[ "$TARGET_PLATFORM" == "exynos2100" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
     APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
-        "$MODPATH/wifi/80211ax_6ghz/semwifi-service.jar/0004-Advertise-the-G996B-Wi-Fi-6-bands.patch"
+        "$MODPATH/wifi/80211ax_6ghz/semwifi-service.jar/0004-Advertise-the-Exynos-2100-Wi-Fi-6-bands.patch"
 elif $SOURCE_WLAN_SUPPORT_80211AX; then
     if $TARGET_WLAN_SUPPORT_80211AX; then
         if ! $SOURCE_WLAN_SUPPORT_80211AX_6GHZ; then
@@ -758,9 +823,9 @@ fi
 # SEC_PRODUCT_FEATURE_WLAN_SUPPORT_APE_SERVICE
 # SEC_PRODUCT_FEATURE_WLAN_CONFIG_CONNECTION_PERSONALIZATION
 # SEC_PRODUCT_FEATURE_WLAN_CONFIG_DYNAMIC_SWITCH
-if [[ "$TARGET_CODENAME" == "t2s" ]]; then
+if [[ "$TARGET_PLATFORM" == "exynos2100" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
     APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
-        "$MODPATH/wifi/connection_personalization/semwifi-service.jar/0006-Use-the-G996B-connection-optimizer.patch"
+        "$MODPATH/wifi/connection_personalization/semwifi-service.jar/0006-Use-the-Exynos-2100-connection-optimizer.patch"
 elif [[ "$SOURCE_WLAN_CONFIG_CONNECTION_PERSONALIZATION" != "$TARGET_WLAN_CONFIG_CONNECTION_PERSONALIZATION" ]] || \
         [[ "$SOURCE_WLAN_CONFIG_DYNAMIC_SWITCH" != "$TARGET_WLAN_CONFIG_DYNAMIC_SWITCH" ]] || \
         [[ "$SOURCE_WLAN_SUPPORT_APE_SERVICE" != "$TARGET_WLAN_SUPPORT_APE_SERVICE" ]]; then
@@ -869,7 +934,7 @@ else
 fi
 
 # SEC_PRODUCT_FEATURE_WLAN_SUPPORT_MOBILEAP_5G_BASEDON_COUNTRY
-if [[ "$TARGET_CODENAME" == "t2s" ]]; then
+if [[ "$TARGET_PLATFORM" == "exynos2100" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
     APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
         "$MODPATH/wifi/5g_basedon_country/semwifi-service.jar/0002-Require-declared-chip-support-for-5-GHz-hotspot.patch"
 elif ! $SOURCE_WLAN_SUPPORT_MOBILEAP_5G_BASEDON_COUNTRY; then
@@ -914,11 +979,11 @@ elif $SOURCE_WLAN_SUPPORT_MOBILEAP_6G && ! $TARGET_WLAN_SUPPORT_MOBILEAP_6G; the
 fi
 
 # SEC_PRODUCT_FEATURE_WLAN_SUPPORT_MOBILEAP_DUALAP
-if [[ "$TARGET_CODENAME" == "t2s" ]]; then
+if [[ "$TARGET_PLATFORM" == "exynos2100" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
     APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
-        "$MODPATH/wifi/dualap/semwifi-service.jar/0007-Expose-the-hotspot-modes-supported-by-t2s.patch"
+        "$MODPATH/wifi/dualap/semwifi-service.jar/0007-Expose-the-hotspot-modes-supported-by-Exynos-2100.patch"
     APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-        "$MODPATH/wifi/dualap/SecSettings.apk/0007-Expose-the-hotspot-modes-supported-by-t2s.patch"
+        "$MODPATH/wifi/dualap/SecSettings.apk/0007-Expose-the-hotspot-modes-supported-by-Exynos-2100.patch"
     SMALI_PATCH "system" "system/framework/semwifi-service.jar" \
         "smali/com/samsung/android/server/wifi/ap/SemSoftApConfiguration.smali" "replaceall" \
         "SPF_DualAp=true" "SPF_DualAp=false"
@@ -956,7 +1021,7 @@ else
 fi
 
 # SEC_PRODUCT_FEATURE_WLAN_SUPPORT_MOBILEAP_OWE
-if [[ "$TARGET_CODENAME" == "t2s" ]]; then
+if [[ "$TARGET_PLATFORM" == "exynos2100" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
     SMALI_PATCH "system" "system/framework/semwifi-service.jar" \
         "smali/com/samsung/android/server/wifi/ap/SemSoftApConfiguration.smali" "replaceall" \
         "SPF_OWE=true" "SPF_OWE=false"
@@ -1071,9 +1136,9 @@ fi
 
 # SEC_PRODUCT_FEATURE_WLAN_SUPPORT_TWT_CONTROL
 # SEC_PRODUCT_FEATURE_WLAN_SUPPORT_LOWLATENCY
-if [[ "$TARGET_CODENAME" == "t2s" ]]; then
+if [[ "$TARGET_PLATFORM" == "exynos2100" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
     APPLY_PATCH "system" "system/framework/semwifi-service.jar" \
-        "$MODPATH/wifi/twt_control/semwifi-service.jar/0005-Use-the-G996B-Wi-Fi-driver-feature-defaults.patch"
+        "$MODPATH/wifi/twt_control/semwifi-service.jar/0005-Use-the-Exynos-2100-Wi-Fi-driver-feature-defaults.patch"
 elif $SOURCE_WLAN_SUPPORT_TWT_CONTROL && $SOURCE_WLAN_SUPPORT_LOWLATENCY; then
     if ! $TARGET_WLAN_SUPPORT_TWT_CONTROL; then
         APPLY_PATCH "system" "system/framework/semwifi-service.jar" \

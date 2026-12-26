@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="unica_dialog_reboot_msg">변경 사항을 적용하려면 재시작해야 합니다.</string>
     <string name="unica_dialog_reboot_negative">나중에</string>
@@ -8,4 +8,57 @@
     <string name="unica_games_spoof_title">게임에서 더 높은 FPS를 잠금 해제</string>
     <string name="unica_hma_title">설치된 앱 숨기기</string>
     <string name="unica_boot_sound_title">부팅 소리 활성화</string>
+    <string name="unica_vulkan_title">Vulkan 렌더러 사용</string>
+    <string name="unica_vulkan_summary">다시 시작한 후 인터페이스 렌더링에 Vulkan을 사용합니다.</string>
+    <string name="monsterrom_hma_hint">이 스위치가 켜져 있을 때 일반 앱 쿼리에서 숨길 개인 앱을 선택하세요. Android 서비스, 런처, 기기 관리자, 자체 앱을 관리하는 설치 프로그램 및 전체 패키지 목록 접근 권한이 있는 앱은 일반 표시 상태를 유지합니다.</string>
+    <string name="monsterrom_hma_save_error">앱 표시 여부 선택을 저장할 수 없습니다.</string>
+    <string name="monsterrom_hma_load_error">설치된 앱을 불러올 수 없습니다.</string>
+    <string name="monsterrom_name">Monster 설정</string>
+    <string name="keywords_unica_settings">MonsterROM 설정</string>
+    <string name="unica_rom_version_title">ROM 버전</string>
+    <string name="unica_developer_name_title">개발자</string>
+    <string name="unica_ui_settings_title">UI 설정</string>
+    <string name="unica_spoof_settings_title">스푸핑 설정</string>
+    <string name="unica_extra_settings_title">추가 설정</string>
+    <string name="unica_hma_summary">앱이 설치된 다른 앱을 감지하지 못하도록 합니다.</string>
+    <string name="unica_menu_reboot_title">다시 시작 옵션</string>
+    <string name="unica_menu_item_reboot_title">다시 시작</string>
+    <string name="unica_menu_item_reboot_recovery_title">Recovery 모드로 다시 시작</string>
+    <string name="unica_menu_item_reboot_fastboot_title">Fastboot 모드로 다시 시작</string>
+    <string name="unica_menu_item_reboot_download_title">Download 모드로 다시 시작</string>
+    <string name="unica_updates_title">MonsterROM 업데이트</string>
+    <string name="unica_allow_downgrade_title">앱 다운그레이드 허용</string>
+    <string name="unica_allow_sdkbypass_title">낮은 대상의 SDK 차단 해제</string>
+    <string name="unica_asks_title">ASKS 비활성화</string>
+    <string name="unica_secure_ss_title">보안 스크린샷 허용</string>
+    <string name="unica_ss_detection_title">화면 캡처 감지 비활성화</string>
+    <string name="unica_gphotos_title">Google 포토 무제한 저장 공간</string>
+    <string name="monsterrom_build_codename">빌드 코드명</string>
+    <string name="unica_hide_dev_title">개발자 상태 숨기기</string>
+    <string name="unica_launcher_anim_type_title">런처 애니메이션 스타일</string>
+    <string name="unica_seamless_optout_title">어두운 곳에서 120Hz 유지</string>
+    <string name="unica_seamless_optout_summary">장점: 어두운 환경에서의 60/120Hz 깜박임을 줄입니다. 단점: 60Hz로 내려가지 않고 120Hz를 유지해 배터리를 약간 더 사용할 수 있습니다. 재시작이 필요합니다.</string>
+    <string name="onerom_show_imei_title">IMEI 표시</string>
+    <string name="onerom_show_serial_title">일련번호 표시</string>
+    <string name="onerom_show_phone_number_title">전화번호 표시</string>
+    <string name="monsterrom_headline_title">[EXPERIMENTAL] Headline Now Bar 사용</string>
+    <string name="monsterrom_headline_summary">활성화하면 Headline Now Bar에 맞게 상태 표시줄이 최적화됩니다. 재시작이 필요합니다.</string>
+    <string name="monsterrom_about_title">MonsterROM 정보</string>
+    <string name="monsterrom_about_info_category">이 ROM 정보</string>
+    <string name="monsterrom_about_rom_title">MonsterROM</string>
+    <string name="monsterrom_about_rom_summary">MonsterROM은 Exynos 2100 기기용 One UI 9.5 및 UN1CA 기반 커스텀 ROM입니다. Galaxy S26 기능과 Galaxy AI, Floppy v2.0.0(KernelSU Next), MonsterUpdater OTA 및 UI·개인정보 옵션을 제공합니다.</string>
+    <string name="monsterrom_about_credits_category">크레딧</string>
+    <string name="monsterrom_credit_dev_title">aaronthetechie1</string>
+    <string name="monsterrom_credit_dev_summary">이 MonsterROM 포크의 개발자 및 유지 관리자</string>
+    <string name="monsterrom_credit_unica_title">salvogiangri</string>
+    <string name="monsterrom_credit_unica_summary">UN1CA 프레임워크 및 기반</string>
+    <string name="monsterrom_credit_oneui_title">devcore94</string>
+    <string name="monsterrom_credit_oneui_summary">One UI 9.5 기반 MonsterROM</string>
+    <string name="monsterrom_credit_knoxpatch_title">nv2500</string>
+    <string name="monsterrom_credit_knoxpatch_summary">KnoxPatch</string>
+    <string name="monsterrom_credit_onerom_title">DaManMikey</string>
+    <string name="monsterrom_credit_onerom_summary">OneROM 개인정보 보호 옵션</string>
+    <string name="monsterrom_credit_testers_title">커뮤니티 테스터</string>
+    <string name="monsterrom_credit_testers_summary">빌드를 테스트하고 피드백과 버그를 제보해 주신 모든 분들께 감사합니다 ❤️</string>
 </resources>
+

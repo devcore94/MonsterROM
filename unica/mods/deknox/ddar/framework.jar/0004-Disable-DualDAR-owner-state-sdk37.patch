@@ -1,0 +1,70 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UN1CA <unica@localhost>
+Subject: [PATCH] Disable persisted DualDAR state on SDK 37
+
+Match the original UN1CA behavior for owner properties and user flags.
+
+---
+diff --git a/smali_classes7/com/samsung/android/knox/SemPersonaManager.smali b/smali_classes7/com/samsung/android/knox/SemPersonaManager.smali
+index a6076f0..fc4c8cd 100644
+--- a/smali_classes7/com/samsung/android/knox/SemPersonaManager.smali
++++ b/smali_classes7/com/samsung/android/knox/SemPersonaManager.smali
+@@ -2947,28 +2947,9 @@
+
+ .method public static whitelist isDarDualEncryptionEnabled(I)Z
+-    .locals 2
+-
+-    invoke-static {p0}, Lcom/samsung/android/knox/SemPersonaManager;->getUserInfo(I)Landroid/content/pm/UserInfo;
+-
+-    move-result-object p0
+-
+-    const/4 v0, 0x0
+-
+-    if-eqz p0, :cond_0
+-
+-    iget p0, p0, Landroid/content/pm/UserInfo;->flags:I
+-
+-    const/high16 v1, 0x6000000
+-
+-    and-int/2addr p0, v1
+-
+-    if-lez p0, :cond_0
++    .locals 0
+
+-    const/4 p0, 0x1
++    const/4 p0, 0x0
+
+     return p0
+-
+-    :cond_0
+-    return v0
+ .end method
+
+diff --git a/smali_classes7/com/samsung/android/knox/dar/ddar/DualDarManager.smali b/smali_classes7/com/samsung/android/knox/dar/ddar/DualDarManager.smali
+index 9204170..4186631 100644
+--- a/smali_classes7/com/samsung/android/knox/dar/ddar/DualDarManager.smali
++++ b/smali_classes7/com/samsung/android/knox/dar/ddar/DualDarManager.smali
+@@ -167,21 +167,8 @@
+
+ .method public static blacklist isOnDeviceOwnerEnabled()Z
+-    .locals 2
+-
+-    const-string/jumbo v0, "persist.sys.dualdar.do"
+-
+-    const/4 v1, 0x0
+-
+-    invoke-static {v0, v1}, Landroid/os/SystemProperties;->getInt(Ljava/lang/String;I)I
+-
+-    move-result v0
+-
+-    if-eqz v0, :cond_0
++    .locals 1
+
+-    const/4 v0, 0x1
++    const/4 v0, 0x0
+
+     return v0
+-
+-    :cond_0
+-    return v1
+ .end method
