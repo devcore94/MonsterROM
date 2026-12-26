@@ -1,0 +1,24 @@
+MonsterROM for One UI 9.5 (Android 17 QPR2)
+
+Updates
+- Fixed the MonsterROM Updates app and its update channel
+- Fixed the MonsterROM entry in Settings
+
+Kernel
+- All devices now use the Floppy 5.10 kernel with KernelSU Next (experimental)
+
+Fixes for all devices
+- Fixed crashes in Settings
+- Fixed Knox removal in native libraries
+- Fixed the available mobile hotspot options
+- Fixed refresh rate and screen resolution options that did not match the device
+- Added missing camera libraries
+
+Galaxy S21 and Galaxy S21 FE
+- Added the compatibility fixes for radio, face unlock, video encoding and the vendor partition that only the S21+ and S21 Ultra had
+
+Galaxy S21 FE
+- Fixed NFC
+- Fixed the fingerprint screens for the optical sensor
+- Fixed the refresh rate mode
+- Removed the audio zoom option, which this device does not support
