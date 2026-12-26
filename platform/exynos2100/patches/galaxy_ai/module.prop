@@ -1,4 +1,4 @@
-id=t2s_galaxy_ai
-name=t2s Galaxy AI
+id=galaxy_ai
+name=Galaxy AI
 author=MonsterROM_NEXT
 description=Selects the SDK 37 feature levels and restores missing Galaxy AI components from the S948B donor.
