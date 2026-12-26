@@ -19,7 +19,7 @@ diff --git a/smali_classes6/io/mesalabs/unica/FloatingFeatureHooks.smali b/smali
 new file mode 100644
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/FloatingFeatureHooks.smali
-@@ -0,0 +1,56 @@
+@@ -0,0 +1,102 @@
 +.class public final Lio/mesalabs/unica/FloatingFeatureHooks;
 +.super Ljava/lang/Object;
 +.source "FloatingFeatureHooks.java"
@@ -64,6 +64,52 @@ new file mode 100644
 +    invoke-virtual {p0, v0, v1}, Ljava/util/Hashtable;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 +
 +    :done
++    const-string v0, "persist.sys.unica.launcher_anim_type"
++
++    const/4 v1, 0x1
++
++    invoke-static {v0, v1}, Landroid/os/SemSystemProperties;->getInt(Ljava/lang/String;I)I
++
++    move-result v0
++
++    if-eqz v0, :anim_high
++
++    if-eq v0, v1, :anim_mass
++
++    const/4 v1, 0x2
++
++    if-eq v0, v1, :anim_low
++
++    const/4 v1, 0x3
++
++    if-eq v0, v1, :anim_lowest
++
++    goto :anim_done
++
++    :anim_high
++    const-string v0, "HighEnd"
++
++    goto :anim_put
++
++    :anim_mass
++    const-string v0, "Mass"
++
++    goto :anim_put
++
++    :anim_low
++    const-string v0, "LowEnd"
++
++    goto :anim_put
++
++    :anim_lowest
++    const-string v0, "LowestEnd"
++
++    :anim_put
++    const-string v1, "SEC_FLOATING_FEATURE_LAUNCHER_CONFIG_ANIMATION_TYPE"
++
++    invoke-virtual {p0, v1, v0}, Ljava/util/Hashtable;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++
++    :anim_done
 +    return-void
 +.end method
 +
