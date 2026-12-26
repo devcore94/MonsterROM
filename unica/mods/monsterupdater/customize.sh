@@ -2,7 +2,7 @@
 SKIPUNZIP=1
 
 LOG_STEP_IN "- Checking for latest MonsterUpdater APK on updater branch"
-MU_APK_PATH="$MODPATH/system/priv-app/MonsterUpdater/MonsterUpdater.apk"
+MU_APK_PATH="$MODPATH/system/preload/MonsterUpdater/MonsterUpdater.apk"
 MU_META_URL="https://raw.githubusercontent.com/aaronthetechie1/MonsterROM/updater/updater.json?t=$(date +%s)"
 if command -v curl >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1; then
     MU_TMP_APK="$(mktemp)"
@@ -55,6 +55,10 @@ LOG_STEP_OUT
 
 
 ADD_TO_WORK_DIR "$MODPATH" "system" "." 0 0 755 "u:object_r:system_file:s0"
+if ! grep -q "system/preload/MonsterUpdater/MonsterUpdater.apk" "$WORK_DIR/system/system/etc/vpl_apks_count_list.txt" 2>/dev/null; then
+    LOG "- Adding \"system/preload/MonsterUpdater/MonsterUpdater.apk\" to /system/system/etc/vpl_apks_count_list.txt"
+    EVAL "echo \"system/preload/MonsterUpdater/MonsterUpdater.apk\" >> \"$WORK_DIR/system/system/etc/vpl_apks_count_list.txt\""
+fi
 
 LOG_STEP_IN "- Patching SecSettings to use MonsterUpdater"
 DECODE_APK "system" "system/priv-app/SecSettings/SecSettings.apk"
