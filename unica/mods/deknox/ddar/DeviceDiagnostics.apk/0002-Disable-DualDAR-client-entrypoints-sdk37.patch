@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Subject: [PATCH] Disable DualDAR client entrypoints on SDK 37
+
+Keep the public wrappers ABI-compatible while preventing a client from
+instantiating the disabled DualDAR policy service.
+
+---
+ smali/com/samsung/android/knox/container/KnoxContainerManager.smali | 2 +-
+ smali/com/samsung/android/knox/ddar/DualDARPolicy.smali | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/smali/com/samsung/android/knox/container/KnoxContainerManager.smali b/smali/com/samsung/android/knox/container/KnoxContainerManager.smali
+--- a/smali/com/samsung/android/knox/container/KnoxContainerManager.smali
++++ b/smali/com/samsung/android/knox/container/KnoxContainerManager.smali
+@@ -3476,5 +3476,5 @@
+     iget-object v0, p0, Lcom/samsung/android/knox/container/KnoxContainerManager;->mDualDARPolicy:Lcom/samsung/android/knox/ddar/DualDARPolicy;
+ 
+-    if-nez v0, :cond_1
++    goto :cond_1
+ 
+     monitor-enter p0
+diff --git a/smali/com/samsung/android/knox/ddar/DualDARPolicy.smali b/smali/com/samsung/android/knox/ddar/DualDARPolicy.smali
+--- a/smali/com/samsung/android/knox/ddar/DualDARPolicy.smali
++++ b/smali/com/samsung/android/knox/ddar/DualDARPolicy.smali
+@@ -76,7 +76,7 @@
+ .method public static getDualDARVersion()Ljava/lang/String;
+     .locals 1
+ 
+-    const-string v0, "1.9.0"
++    const/4 v0, 0x0
+ 
+     return-object v0
+ .end method
+@@ -107,7 +107,7 @@
+ .method public static isDualDarSupportedForManagedDevice()Z
+     .locals 1
+ 
+-    const/4 v0, 0x1
++    const/4 v0, 0x0
+ 
+     return v0
+ .end method
+-- 
+2.51.1
