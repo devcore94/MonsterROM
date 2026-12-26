@@ -17,6 +17,8 @@ and copy boot_oneui.img (as boot.img), vendor_boot.img and the dtbo images from 
 - 0002 keeps reporting KernelSU Next UAPI 6 to match ../ksud. UAPI 7 only
   adds new calls.
 - 0003 enables the laser AF driver of p3s, which the unified config leaves out.
+- 0004 adds the SX9360 grip sensor driver of p3s and t2s, ported from the 5.4
+  kernel.
 
 Patches 0006 and 0007 below are not needed anymore. That revision registers the
 extra firmware controls of ABOX when the sound component is probed instead of
