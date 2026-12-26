@@ -10,6 +10,6 @@ bash platform/exynos2100/patches/radio_criteria/refresh_metadata.sh "$WORK_DIR/s
 make_rom -z
 ```
 
-The helper requires the host `fsverity` program. It accepts the existing unsigned Android version 1 sidecar and regenerates its descriptor and Merkle tree from the final JAR. The flashable radio update already contains the regenerated sidecar.
+The helper requires the host `fsverity` program. It accepts the existing unsigned Android version 1 sidecar and regenerates its descriptor and Merkle tree from the final JAR.
 
-The port retains Samsung's signed CompOS build manifest. Its telephony digest describes the stock S948B donor. The Exynos 2100 device does not advertise protected VM support. Android's CompOS client checks for that support before opening this manifest. The radio update preserves the existing verifier and the signed AVB hash trees on system and vendor.
+The port retains Samsung's signed CompOS build manifest. Its telephony digest describes the stock S942B donor. The Exynos 2100 device does not advertise protected VM support. Android's CompOS client checks for that support before opening this manifest. The radio update preserves the existing verifier and the signed AVB hash trees on system and vendor.
